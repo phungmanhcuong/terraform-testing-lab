@@ -1,0 +1,42 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "role_has_a_limit"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "only_the_tool_with_the_agreed_text_may_use_the_role"... pass
+  run "rights_are_exact"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 47, in run "rights_are_exact":
+  47:     condition     = alltrue([for s in jsondecode(data.aws_iam_policy_document.rights.json).Statement : !can(s.NotAction) && !contains(flatten([s.Action]), "*") && !contains(flatten([s.Resource]), "*")])
+    ├────────────────
+    │ data.aws_iam_policy_document.rights.json is "{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"Files\",\n      \"Effect\": \"Allow\",\n      \"Action\": [\n        \"s3:PutObject\",\n        \"s3:GetObject\"\n      ],\n      \"Resource\": \"arn:aws:s3:::shop-files/*\"\n    },\n    {\n      \"Sid\": \"Functions\",\n      \"Effect\": \"Allow\",\n      \"NotAction\": \"iam:*\",\n      \"Resource\": \"arn:aws:lambda:*:111122223333:function:shop-*\"\n    },\n    {\n      \"Sid\": \"GiveRoleToFunction\",\n      \"Effect\": \"Allow\",\n      \"Action\": \"iam:PassRole\",\n      \"Resource\": \"arn:aws:iam::111122223333:role/shop-function\",\n      \"Condition\": {\n        \"StringEquals\": {\n          \"iam:PassedToService\": \"lambda.amazonaws.com\"\n        }\n      }\n    }\n  ]\n}"
+
+No statement may allow everything.
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role_is_created"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

@@ -1,0 +1,96 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "each_queue_gets_its_own_types"... pass
+  run "failed_messages_stay_separate"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 64, in run "failed_messages_stay_separate":
+  64:     condition     = alltrue([for k, q in aws_sqs_queue.this : jsondecode(q.redrive_policy).deadLetterTargetArn == "arn:aws:sqs:eu-west-1:111122223333:${k}-failed"])
+    ├────────────────
+    │ aws_sqs_queue.this is {
+    │     "billing": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:billing",
+    │       "content_based_deduplication": null,
+    │       "deduplication_scope": "dhmghbjm",
+    │       "delay_seconds": null,
+    │       "fifo_queue": null,
+    │       "fifo_throughput_limit": "z58ou84f",
+    │       "id": "billing",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": null,
+    │       "name": "orders-billing",
+    │       "name_prefix": "pib3ag9g",
+    │       "policy": "8omk7q1s",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "2li9kdiu",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:billing-failed\",\"maxReceiveCount\":3}",
+    │       "region": "3hr981cm",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "wbhj1w61",
+    │       "visibility_timeout_seconds": null
+    │     },
+    │     "search": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:search",
+    │       "content_based_deduplication": null,
+    │       "deduplication_scope": "0l2zqm55",
+    │       "delay_seconds": null,
+    │       "fifo_queue": null,
+    │       "fifo_throughput_limit": "uju1y1xj",
+    │       "id": "search",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": null,
+    │       "name": "orders-search",
+    │       "name_prefix": "optxherw",
+    │       "policy": "pppryrqm",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "4rsklbkk",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:billing-failed\",\"maxReceiveCount\":3}",
+    │       "region": "06wmw3wb",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "r1g454zr",
+    │       "visibility_timeout_seconds": null
+    │     }
+    │   }
+
+Each queue needs its own queue for failed messages.
+  run "only_our_topic_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "messages_arrive_in_the_right_queue"... pass
+tests/simulated.tftest.hcl... tearing down

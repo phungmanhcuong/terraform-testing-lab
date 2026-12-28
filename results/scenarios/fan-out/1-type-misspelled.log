@@ -1,0 +1,81 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "each_queue_gets_its_own_types"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 45, in run "each_queue_gets_its_own_types":
+  45:     condition     = jsondecode(aws_sns_topic_subscription.this["billing"].filter_policy) == { type = ["order_paid"] }
+    ├────────────────
+    │ Warning: LHS and RHS values are of different types
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   {
+    │ -   "kind": [
+    │ +   "type": [
+    │       "order_paid"
+    │     ]
+    │   }
+
+
+Billing wants paid orders only.
+  run "failed_messages_stay_separate"... pass
+  run "only_our_topic_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "messages_arrive_in_the_right_queue"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 37, in run "messages_arrive_in_the_right_queue":
+  37:     condition     = output.billing == "order_paid"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - ""
+    │ + "order_paid"
+
+
+Billing must get the paid order only.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 42, in run "messages_arrive_in_the_right_queue":
+  42:     condition     = output.search == "order_paid,product_changed"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - ""
+    │ + "order_paid,product_changed"
+
+
+Search must get both messages, unwrapped.
+tests/simulated.tftest.hcl... tearing down

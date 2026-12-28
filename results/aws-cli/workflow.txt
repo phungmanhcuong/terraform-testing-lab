@@ -1,0 +1,7 @@
+0-good|OK
+1-next-step-misspelled|FAILERROR: MISSING_TRANSITION_TARGET: Missing 'Next' target: Shipping, ERROR: MISSING_TRANSITION_TARGET: State "Ship" is not reachable.
+2-error-not-handled|FAILERROR: MISSING_TRANSITION_TARGET: State "Undo" is not reachable.
+3-failed-order-looks-good|FAILERROR: MISSING_TRANSITION_TARGET: State "OrderFailed" is not reachable.
+4-no-time-limit|OK
+5-payment-done-twice|OK
+6-express-workflow|OK

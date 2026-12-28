@@ -1,0 +1,62 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "production_is_safe"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 12, in run "production_is_safe":
+  12:     condition     = aws_db_instance.this.multi_az && aws_db_instance.this.backup_retention_period == 14 && aws_db_instance.this.instance_class == "db.m7g.large"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Production needs a standby, 14 days of backups and the large size.
+  run "development_is_cheap"... pass
+  run "one_change_keeps_the_other_defaults"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 48, in run "one_change_keeps_the_other_defaults":
+  48:     condition     = aws_db_instance.this.multi_az && aws_db_instance.this.backup_retention_period == 14
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+The other defaults must stay.
+  run "password_is_not_in_the_state"... pass
+  run "production_without_backups_is_refused"... pass
+  run "development_without_backups_is_accepted"... pass
+  run "unknown_environment_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 5 passed, 2 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

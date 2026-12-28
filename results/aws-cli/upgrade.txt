@@ -1,0 +1,6 @@
+upgrade 0-good|version 2 applied|order and invoice: order-1,invoice|recovery: ENABLED
+upgrade 1-table-renamed-only|version 2 failed: Error: creating AWS DynamoDB Table (tftest-d5a7efb3-u1-orders): o|order and invoice: error,invoice|recovery: aws: [ERROR]: An error occurred (TableNotFoundException) whe
+upgrade 2-buckets-swapped|version 2 failed: Error: deleting S3 Bucket (tftest-d5a7efb3-u2-invoices): operatio|order and invoice: order-1,invoice|recovery: ENABLED
+upgrade 3-key-renamed|version 2 applied|order and invoice: error,invoice|recovery: ENABLED
+upgrade 4-bucket-names-changed|version 2 failed: Error: deleting S3 Bucket (tftest-d5a7efb3-u4-invoices): operatio|order and invoice: order-1,invoice|recovery: ENABLED
+upgrade 5-recovery-lost|version 2 applied|order and invoice: order-1,invoice|recovery: DISABLED

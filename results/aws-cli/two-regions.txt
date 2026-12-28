@@ -1,0 +1,2 @@
+two-regions 0-good|applied|versions: main Enabled, copy Enabled
+two-regions 2-region-forgotten-once|failed: Error: creating S3 Bucket (tftest-d5a7efb3-r2-copy) Versioning: operation error S3: PutBucketVersioning, https response error StatusCode: 307, RequestID: DAYSKD577NWRT06R, HostID: hil7qiTR0kYPRLYdbguSfIvlf09rRTPHQa9ldaH+hRZ6V4oB3qNBaDXtdqrU2eUo2SxDraUCKFdYlk7U|versions: main Enabled, copy None

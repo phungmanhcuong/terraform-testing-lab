@@ -1,0 +1,35 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "six_different_ranges_in_three_zones"... pass
+  run "private_traffic_leaves_through_its_own_zone"... pass
+  run "only_the_application_reaches_the_database"... pass
+  run "smallest_range_is_accepted"... pass
+  run "too_small_range_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 5 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "network_is_created"... pass
+tests/simulated.tftest.hcl... tearing down

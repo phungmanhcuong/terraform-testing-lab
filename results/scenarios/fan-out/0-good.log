@@ -1,0 +1,34 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "each_queue_gets_its_own_types"... pass
+  run "failed_messages_stay_separate"... pass
+  run "only_our_topic_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "messages_arrive_in_the_right_queue"... pass
+tests/simulated.tftest.hcl... tearing down

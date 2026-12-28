@@ -1,0 +1,6 @@
+fan-out 0-good|billing got: order_paid|search got: order_paid product_changed
+fan-out 1-type-misspelled|billing got: |search got: 
+fan-out 2-any-topic-may-send|billing got: order_paid|search got: order_paid product_changed
+fan-out 3-all-go-to-one-queue|billing got: order_paid|search got: 
+fan-out 4-message-is-wrapped|billing got: wrapped messages|search got: wrapped messages
+fan-out 5-failed-messages-are-mixed|billing got: order_paid|search got: order_paid product_changed

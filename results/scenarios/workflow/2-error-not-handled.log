@@ -1,0 +1,46 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "every_step_exists_and_is_used"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 23, in run "every_step_exists_and_is_used":
+  23:     condition     = length(setsubtract(keys(jsondecode(aws_sfn_state_machine.this.definition).States), toset(concat([jsondecode(aws_sfn_state_machine.this.definition).StartAt], [for s in values(jsondecode(aws_sfn_state_machine.this.definition).States) : s.Next if can(s.Next)], flatten([for s in values(jsondecode(aws_sfn_state_machine.this.definition).States) : [for c in s.Catch : c.Next] if can(s.Catch)]))))) == 0
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 1
+    │ + 0
+
+
+A step is never used.
+  run "failed_payment_undoes_the_reservation"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 32, in run "failed_payment_undoes_the_reservation":
+  32:     condition     = try(jsondecode(aws_sfn_state_machine.this.definition).States.Pay.Catch[0].Next, "") == "Undo" && try(jsondecode(aws_sfn_state_machine.this.definition).States.Pay.Catch[0].ErrorEquals, []) == ["States.ALL"]
+    ├────────────────
+
+
+Every error of the payment must lead to Undo.
+  run "no_step_waits_forever"... pass
+  run "payment_is_not_done_twice"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 2 failed.

@@ -1,0 +1,8 @@
+0-good|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny
+1-external-id-not-checked|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny
+2-whole-account-trusted|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny
+3-condition-turned-around|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny
+4-any-role-can-be-passed|analyzer: no findings|read a file: allowed|pass admin role: allowed|delete a table: implicitDeny
+5-files-path-missing|analyzer: no findings|read a file: implicitDeny|pass admin role: implicitDeny|delete a table: implicitDeny
+6-everything-except-iam|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny
+7-limit-forgotten|analyzer: no findings|read a file: allowed|pass admin role: implicitDeny|delete a table: implicitDeny

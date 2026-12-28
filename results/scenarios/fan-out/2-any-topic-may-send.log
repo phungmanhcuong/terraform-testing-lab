@@ -1,0 +1,56 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "each_queue_gets_its_own_types"... pass
+  run "failed_messages_stay_separate"... pass
+  run "only_our_topic_may_send"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 73, in run "only_our_topic_may_send":
+  73:     condition     = alltrue([for p in aws_sqs_queue_policy.topic_may_send : try(jsondecode(p.policy).Statement[0].Condition.ArnEquals["aws:SourceArn"], "") == "arn:aws:sns:eu-west-1:111122223333:orders"])
+    ├────────────────
+    │ aws_sqs_queue_policy.topic_may_send is {
+    │     "billing": {
+    │       "id": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:billing\"}],\"Version\":\"2012-10-17\"}",
+    │       "queue_url": "billing",
+    │       "region": "(not yet known)"
+    │     },
+    │     "search": {
+    │       "id": "(not yet known)",
+    │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:search\"}],\"Version\":\"2012-10-17\"}",
+    │       "queue_url": "search",
+    │       "region": "(not yet known)"
+    │     }
+    │   }
+
+Without the condition any topic in any account may send.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "messages_arrive_in_the_right_queue"... pass
+tests/simulated.tftest.hcl... tearing down

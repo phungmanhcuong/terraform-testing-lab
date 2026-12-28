@@ -1,0 +1,52 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "copy_is_in_the_other_region"... pass
+  run "files_and_deletions_are_copied"... pass
+  run "both_sides_can_be_restored"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 50, in run "both_sides_can_be_restored":
+  50:     condition     = aws_dynamodb_table.this.point_in_time_recovery[0].enabled && one(aws_dynamodb_table.this.replica).point_in_time_recovery
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - true
+    │ + false
+
+
+Both tables need recovery.
+  run "settings_go_to_the_region_of_their_bucket"... pass
+  run "same_region_twice_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 4 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "both_sides_are_created"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

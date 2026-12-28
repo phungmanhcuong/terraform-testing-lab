@@ -1,0 +1,68 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "copy_is_in_the_other_region"... pass
+  run "files_and_deletions_are_copied"... pass
+  run "both_sides_can_be_restored"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 45, in run "both_sides_can_be_restored":
+  45:     condition     = alltrue([for v in aws_s3_bucket_versioning.this : v.versioning_configuration[0].status == "Enabled"]) && length(aws_s3_bucket_versioning.this) == 2
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - true
+    │ + false
+
+
+Both buckets need versions.
+  run "settings_go_to_the_region_of_their_bucket"... fail
+
+Error: Invalid index
+
+  on tests/mocked.tftest.hcl line 59, in run "settings_go_to_the_region_of_their_bucket":
+  59:     condition     = alltrue([for k, r in var.regions : aws_s3_bucket_versioning.this[k].region == r && aws_s3_bucket_public_access_block.this[k].region == r])
+    ├────────────────
+    │ aws_s3_bucket_versioning.this is object with 1 attribute "copy"
+
+The given key does not identify an element in this collection value.
+  run "same_region_twice_is_refused"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 2 failed, 1 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "both_sides_are_created"... fail
+
+Error: creating S3 Bucket (shop-files-main) Replication Configuration: operation error S3: PutBucketReplication, https response error StatusCode: 400, RequestID: IN7LNd9A1AbmFMiDBiQevvk5BERxH5b2tCmkefmkN59UGw3N3vr4, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error InvalidRequest: Versioning must be 'Enabled' on the bucket to apply a replication configuration
+
+  with aws_s3_bucket_replication_configuration.this,
+  on main.tf line 59, in resource "aws_s3_bucket_replication_configuration" "this":
+  59: resource "aws_s3_bucket_replication_configuration" "this" {
+
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

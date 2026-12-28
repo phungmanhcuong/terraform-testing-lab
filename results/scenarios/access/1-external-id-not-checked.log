@@ -1,0 +1,44 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "external_id" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 27:
+  27: variable "external_id" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "role_has_a_limit"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "only_the_tool_with_the_agreed_text_may_use_the_role"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 28, in run "only_the_tool_with_the_agreed_text_may_use_the_role":
+  28:     condition     = try(jsondecode(data.aws_iam_policy_document.trust.json).Statement[0].Condition.StringEquals["sts:ExternalId"], "") == var.external_id
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - ""
+    │ + "agreed-text"
+
+
+The external ID must be checked.
+  run "rights_are_exact"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role_is_created"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

@@ -1,0 +1,33 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "role_has_a_limit"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "only_the_tool_with_the_agreed_text_may_use_the_role"... pass
+  run "rights_are_exact"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role_is_created"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

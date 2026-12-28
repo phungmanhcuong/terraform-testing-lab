@@ -25,6 +25,7 @@ The numbers are the faults caught so far. Blue needs no AWS login and costs noth
 |---|---|
 | [How the tests work](docs/how-the-tests-work.md) | the module, each kind of test, each fault |
 | [Tests for six AWS services](services/README.md) | Lambda, API Gateway, OpenSearch, DynamoDB events, SQS and S3, with 38 more faults |
+| [Seven complex scenarios](scenarios/README.md) | upgrades without data loss, fan-out, network, access, workflow, environments and two regions, with 45 faults, a simulated AWS and a double check on real AWS |
 | [GitLab CI lab](gitlab-ci/README.md) | a pipeline with a limited runner and IAM roles made by hand |
 | [Expected results](EXPECTED.md) | what was predicted before the first AWS run |
 | `page/index.html` | the full guide for faults 1 to 7; clone the repository and open it in a browser |
@@ -65,9 +66,12 @@ flowchart LR
 |---|---|---|---|
 | `./run-offline.sh` | good module and 23 faults: static checks, mocked tests, offline plan | about 1 minute | none, no login |
 | `./run-services.sh` | six service modules and their 38 faults, offline | about 1 minute | none, no login |
+| `./run-scenarios.sh` | seven complex scenarios and their 45 faults, with a simulated AWS | about 5 minutes | none, no login |
 | `./run-aws.sh good` | creates 2 tables, writes and reads one item, deletes them | about 1.5 minutes | under US$0.01 |
 | `./run-aws.sh all` | faults 1 to 7, deletion protection and the policy check | about 5 minutes | under US$0.01 |
 | `./run-aws.sh more` | faults 8 to 23 | about 5.5 minutes | under US$0.01 |
+| `./run-aws-cli.sh read` | asks AWS to check workflows, policies and sizes | about 1.5 minutes | none |
+| `./run-aws-cli.sh live` | sends real messages and does real upgrades, then deletes everything | about 9 minutes | estimated under US$0.01 |
 | `./check-clean.sh` | lists test tables still in AWS (should be 0) | seconds | none |
 
 ## What protects your AWS account
@@ -137,6 +141,7 @@ flowchart LR
     root --> faults["<code>faults/</code><br/>the 23 faults, as patches"]
     root --> aws["<code>aws/</code><br/>the tests on real AWS"]
     root --> svc["<code>services/</code><br/>six services, 38 faults"]
+    root --> sce["<code>scenarios/</code><br/>seven scenarios, 45 faults"]
     root --> ci["<code>gitlab-ci/</code><br/>the pipeline lab"]
     root --> results["<code>results/</code><br/>all logs and tables"]
     root --> page["<code>page/</code><br/>the guide"]

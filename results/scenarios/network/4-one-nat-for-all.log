@@ -1,0 +1,197 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "six_different_ranges_in_three_zones"... pass
+  run "private_traffic_leaves_through_its_own_zone"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 27, in run "private_traffic_leaves_through_its_own_zone":
+  27:     condition     = alltrue([for k, r in aws_route.private : r.nat_gateway_id == aws_nat_gateway.this[k].id])
+    ├────────────────
+    │ aws_nat_gateway.this is {
+    │     "a": {
+    │       "allocation_id": "z7stwx6f",
+    │       "association_id": "wq5shj4u",
+    │       "auto_provision_zones": "j47ehxis",
+    │       "auto_scaling_ips": "9fh8fley",
+    │       "availability_mode": "ia7ile9h",
+    │       "availability_zone_address": [],
+    │       "connectivity_type": null,
+    │       "id": "wlsogf6t",
+    │       "network_interface_id": "aafvrze9",
+    │       "private_ip": "y9s9dmmq",
+    │       "public_ip": "gp0zisi7",
+    │       "region": "7um77v05",
+    │       "regional_nat_gateway_address": [],
+    │       "regional_nat_gateway_auto_mode": "sdu3wq28",
+    │       "route_table_id": "1xn7skjv",
+    │       "secondary_allocation_ids": [],
+    │       "secondary_private_ip_address_count": 0,
+    │       "secondary_private_ip_addresses": [],
+    │       "subnet_id": "ze3zfy3l",
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "vpc_id": "t3hw354t"
+    │     },
+    │     "b": {
+    │       "allocation_id": "opy1ocsy",
+    │       "association_id": "s3fdaqul",
+    │       "auto_provision_zones": "no2arg8j",
+    │       "auto_scaling_ips": "ea0n96m1",
+    │       "availability_mode": "j6l5e6gw",
+    │       "availability_zone_address": [],
+    │       "connectivity_type": null,
+    │       "id": "xxxxrpsn",
+    │       "network_interface_id": "oc8l0a9f",
+    │       "private_ip": "zk6l3l7h",
+    │       "public_ip": "tb2vi403",
+    │       "region": "d5lqezb1",
+    │       "regional_nat_gateway_address": [],
+    │       "regional_nat_gateway_auto_mode": "8x3b6rj8",
+    │       "route_table_id": "h5dt182l",
+    │       "secondary_allocation_ids": [],
+    │       "secondary_private_ip_address_count": 0,
+    │       "secondary_private_ip_addresses": [],
+    │       "subnet_id": "h2hfv0i3",
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "vpc_id": "6ibo2h0i"
+    │     },
+    │     "c": {
+    │       "allocation_id": "738efkur",
+    │       "association_id": "l9482i4k",
+    │       "auto_provision_zones": "0m2sn9p4",
+    │       "auto_scaling_ips": "8fg9ntoo",
+    │       "availability_mode": "dgly2q6p",
+    │       "availability_zone_address": [],
+    │       "connectivity_type": null,
+    │       "id": "aalt77wu",
+    │       "network_interface_id": "lxg6ed75",
+    │       "private_ip": "3of52n2w",
+    │       "public_ip": "0e0njunv",
+    │       "region": "shlsvcfv",
+    │       "regional_nat_gateway_address": [],
+    │       "regional_nat_gateway_auto_mode": "34iwlymd",
+    │       "route_table_id": "aidycb9u",
+    │       "secondary_allocation_ids": [],
+    │       "secondary_private_ip_address_count": 0,
+    │       "secondary_private_ip_addresses": [],
+    │       "subnet_id": "i54jnmaj",
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "vpc_id": "37rxtwpv"
+    │     }
+    │   }
+    │ aws_route.private is {
+    │     "a": {
+    │       "carrier_gateway_id": null,
+    │       "core_network_arn": null,
+    │       "destination_cidr_block": "0.0.0.0/0",
+    │       "destination_ipv6_cidr_block": null,
+    │       "destination_prefix_list_id": null,
+    │       "egress_only_gateway_id": null,
+    │       "gateway_id": null,
+    │       "id": "9e1wz9p3",
+    │       "igw_firewall": [],
+    │       "instance_id": "k27ai575",
+    │       "instance_owner_id": "4m98dml4",
+    │       "local_gateway_id": null,
+    │       "nat_gateway_id": "wlsogf6t",
+    │       "network_interface_id": "bfj2m481",
+    │       "odb_network_arn": null,
+    │       "origin": "841uktnn",
+    │       "region": "zxwta1j0",
+    │       "route_table_id": "r1kjs80v",
+    │       "state": "2b73cdt5",
+    │       "timeouts": null,
+    │       "transit_gateway_id": null,
+    │       "vpc_endpoint_id": null,
+    │       "vpc_peering_connection_id": null
+    │     },
+    │     "b": {
+    │       "carrier_gateway_id": null,
+    │       "core_network_arn": null,
+    │       "destination_cidr_block": "0.0.0.0/0",
+    │       "destination_ipv6_cidr_block": null,
+    │       "destination_prefix_list_id": null,
+    │       "egress_only_gateway_id": null,
+    │       "gateway_id": null,
+    │       "id": "jxb90pal",
+    │       "igw_firewall": [],
+    │       "instance_id": "f2yse1zk",
+    │       "instance_owner_id": "cqd3fibd",
+    │       "local_gateway_id": null,
+    │       "nat_gateway_id": "wlsogf6t",
+    │       "network_interface_id": "qk05sppw",
+    │       "odb_network_arn": null,
+    │       "origin": "c6yiy2yi",
+    │       "region": "67y0pyty",
+    │       "route_table_id": "c17997uk",
+    │       "state": "tzdowmhh",
+    │       "timeouts": null,
+    │       "transit_gateway_id": null,
+    │       "vpc_endpoint_id": null,
+    │       "vpc_peering_connection_id": null
+    │     },
+    │     "c": {
+    │       "carrier_gateway_id": null,
+    │       "core_network_arn": null,
+    │       "destination_cidr_block": "0.0.0.0/0",
+    │       "destination_ipv6_cidr_block": null,
+    │       "destination_prefix_list_id": null,
+    │       "egress_only_gateway_id": null,
+    │       "gateway_id": null,
+    │       "id": "9wj6st33",
+    │       "igw_firewall": [],
+    │       "instance_id": "t3mvpvxx",
+    │       "instance_owner_id": "axm16lew",
+    │       "local_gateway_id": null,
+    │       "nat_gateway_id": "wlsogf6t",
+    │       "network_interface_id": "hmu3421l",
+    │       "odb_network_arn": null,
+    │       "origin": "oe75gkhx",
+    │       "region": "9ookr6bh",
+    │       "route_table_id": "hi3etx00",
+    │       "state": "oisrgdn5",
+    │       "timeouts": null,
+    │       "transit_gateway_id": null,
+    │       "vpc_endpoint_id": null,
+    │       "vpc_peering_connection_id": null
+    │     }
+    │   }
+
+Each zone must use its own NAT gateway, or one broken zone stops all.
+  run "only_the_application_reaches_the_database"... pass
+  run "smallest_range_is_accepted"... pass
+  run "too_small_range_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 4 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "network_is_created"... pass
+tests/simulated.tftest.hcl... tearing down

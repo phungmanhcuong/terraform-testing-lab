@@ -1,0 +1,4 @@
+db.t4g.micro with PostgreSQL 17|offers: 24|with standby: 24
+db.m7g.large with PostgreSQL 17|offers: 24|with standby: 24
+OpenSearch 2.19 with t3.small.search|10 
+OpenSearch 2.19 with t3.small| aws: [ERROR]: An error occurred (ValidationException) when calling the DescribeInstanceTypeLimits operation: 1 validation error detected: Value 't3.small' at 'instanceType' failed to satisfy constraint: Member must sati

@@ -1,0 +1,48 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "production_is_safe"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 17, in run "production_is_safe":
+  17:     condition     = aws_db_instance.this.deletion_protection && !aws_db_instance.this.skip_final_snapshot
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Production must not be deleted by mistake.
+  run "development_is_cheap"... pass
+  run "one_change_keeps_the_other_defaults"... pass
+  run "password_is_not_in_the_state"... pass
+  run "production_without_backups_is_refused"... pass
+  run "development_without_backups_is_accepted"... pass
+  run "unknown_environment_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 6 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

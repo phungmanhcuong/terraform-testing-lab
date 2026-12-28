@@ -1,0 +1,78 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "version_2_keeps_everything"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 27, in run "version_2_keeps_everything":
+  27:     condition     = output.bucket_ids == run.version_1_exists.bucket_ids
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   {
+    │ -   "invoices": "09304nbu",
+    │ -   "photos": "xjj35oxz"
+    │ +   "invoices": "xjj35oxz",
+    │ +   "photos": "09304nbu"
+    │   }
+
+
+A bucket was deleted and made again.
+  run "recovery_stays_on"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "data_is_written"... pass
+  run "version_2_is_applied"... fail
+
+Error: deleting S3 Bucket (shop-invoices): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: BVevtGFcWRF8qXcSWniDEkRZilSSSHBCJj5Jmm33U8gIKWEVq9pY, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Error: creating S3 Bucket (shop-invoices): operation error S3: CreateBucket, https response error StatusCode: 409, RequestID: kjhLgrLjbh6b2FpQ5hNQJXXufJYQMhnjL4bbOU47Poh9Br4eCLkR, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.
+
+  with aws_s3_bucket.files["invoices"],
+  on main.tf line 53, in resource "aws_s3_bucket" "files":
+  53: resource "aws_s3_bucket" "files" {
+
+  run "data_is_still_there"... skip
+  run "buckets_are_emptied_for_the_clean_up"... skip
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/version_2_is_applied.
+
+Error: deleting S3 Bucket (shop-invoices): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: cgBlHA3Kwe8ae6LZznvzzCPACteTyWIalEH9s9IeLvjWbhwr0URQ, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/version_2_is_applied, and they need to be cleaned
+up manually:
+  - aws_s3_bucket.files["photos"]
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed, 2 skipped.

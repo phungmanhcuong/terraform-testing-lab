@@ -1,0 +1,54 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "version_2_keeps_everything"... pass
+  run "recovery_stays_on"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "data_is_written"... pass
+  run "version_2_is_applied"... pass
+  run "data_is_still_there"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 61, in run "data_is_still_there":
+  61:     condition     = output.found == "order-1,invoice"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "error,invoice"
+    │ + "order-1,invoice"
+
+
+The upgrade lost data.
+  run "buckets_are_emptied_for_the_clean_up"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 4 passed, 1 failed.

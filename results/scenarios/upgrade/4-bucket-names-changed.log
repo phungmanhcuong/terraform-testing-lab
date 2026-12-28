@@ -1,0 +1,53 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "version_2_keeps_everything"... pass
+  run "recovery_stays_on"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "version_1_exists"... pass
+  run "data_is_written"... pass
+  run "version_2_is_applied"... fail
+
+Error: deleting S3 Bucket (shop-invoices): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 9XG8lXvKvErFr2OGyRajhvgQHVI07hJltgKPqARb1Jjp79rUZbFS, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+  run "data_is_still_there"... skip
+  run "buckets_are_emptied_for_the_clean_up"... skip
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/version_2_is_applied.
+
+Error: deleting S3 Bucket (shop-invoices): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 7xyKu0kabI2bxT5wOkovwc8uve9COTvxc5Ym5A1CDpDgjkwpIyaD, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/version_2_is_applied, and they need to be cleaned
+up manually:
+  - aws_s3_bucket.files["invoices"]
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed, 2 skipped.

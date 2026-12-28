@@ -1,0 +1,32 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "every_step_exists_and_is_used"... pass
+  run "failed_payment_undoes_the_reservation"... pass
+  run "no_step_waits_forever"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 46, in run "no_step_waits_forever":
+  46:     condition     = alltrue([for s in values(jsondecode(aws_sfn_state_machine.this.definition).States) : can(s.TimeoutSeconds) if s.Type == "Task"])
+    ├────────────────
+    │ aws_sfn_state_machine.this.definition is "{\"StartAt\":\"Reserve\",\"States\":{\"OrderFailed\":{\"Error\":\"PaymentFailed\",\"Type\":\"Fail\"},\"Pay\":{\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"Undo\",\"ResultPath\":\"$.error\"}],\"Next\":\"Ship\",\"Resource\":\"arn:aws:lambda:eu-west-1:111122223333:function:pay\",\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"Lambda.TooManyRequestsException\"],\"IntervalSeconds\":2,\"MaxAttempts\":4}],\"Type\":\"Task\"},\"Reserve\":{\"Next\":\"Pay\",\"Resource\":\"arn:aws:lambda:eu-west-1:111122223333:function:reserve\",\"TimeoutSeconds\":30,\"Type\":\"Task\"},\"Ship\":{\"End\":true,\"Resource\":\"arn:aws:lambda:eu-west-1:111122223333:function:ship\",\"TimeoutSeconds\":30,\"Type\":\"Task\"},\"Undo\":{\"Next\":\"OrderFailed\",\"Resource\":\"arn:aws:lambda:eu-west-1:111122223333:function:undo\",\"TimeoutSeconds\":30,\"Type\":\"Task\"}}}"
+
+A task without a time limit can wait for one year.
+  run "payment_is_not_done_twice"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.

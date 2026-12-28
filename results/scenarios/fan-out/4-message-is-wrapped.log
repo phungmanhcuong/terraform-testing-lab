@@ -1,0 +1,112 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "each_queue_gets_its_own_types"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 55, in run "each_queue_gets_its_own_types":
+  55:     condition     = alltrue([for s in aws_sns_topic_subscription.this : s.raw_message_delivery])
+    ├────────────────
+    │ aws_sns_topic_subscription.this is {
+    │     "billing": {
+    │       "arn": "(not yet known)",
+    │       "confirmation_timeout_in_minutes": null,
+    │       "confirmation_was_authenticated": "(not yet known)",
+    │       "delivery_policy": null,
+    │       "endpoint": "arn:aws:sqs:eu-west-1:111122223333:billing",
+    │       "endpoint_auto_confirms": null,
+    │       "filter_policy": "{\"type\":[\"order_paid\"]}",
+    │       "filter_policy_scope": "(not yet known)",
+    │       "id": "(not yet known)",
+    │       "owner_id": "(not yet known)",
+    │       "pending_confirmation": "(not yet known)",
+    │       "protocol": "sqs",
+    │       "raw_message_delivery": false,
+    │       "redrive_policy": null,
+    │       "region": "(not yet known)",
+    │       "replay_policy": null,
+    │       "subscription_role_arn": null,
+    │       "topic_arn": "arn:aws:sns:eu-west-1:111122223333:orders"
+    │     },
+    │     "search": {
+    │       "arn": "(not yet known)",
+    │       "confirmation_timeout_in_minutes": null,
+    │       "confirmation_was_authenticated": "(not yet known)",
+    │       "delivery_policy": null,
+    │       "endpoint": "arn:aws:sqs:eu-west-1:111122223333:search",
+    │       "endpoint_auto_confirms": null,
+    │       "filter_policy": "{\"type\":[\"order_paid\",\"product_changed\"]}",
+    │       "filter_policy_scope": "(not yet known)",
+    │       "id": "(not yet known)",
+    │       "owner_id": "(not yet known)",
+    │       "pending_confirmation": "(not yet known)",
+    │       "protocol": "sqs",
+    │       "raw_message_delivery": false,
+    │       "redrive_policy": null,
+    │       "region": "(not yet known)",
+    │       "replay_policy": null,
+    │       "subscription_role_arn": null,
+    │       "topic_arn": "arn:aws:sns:eu-west-1:111122223333:orders"
+    │     }
+    │   }
+
+The reader expects the plain message.
+  run "failed_messages_stay_separate"... pass
+  run "only_our_topic_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "messages_arrive_in_the_right_queue"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 37, in run "messages_arrive_in_the_right_queue":
+  37:     condition     = output.billing == "order_paid"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "{  Message: order_paid,  MessageAttributes: {    type: {      Type: String,      Value: order_paid    }  },  MessageId: cc568583-2274-4326-839f-e613dd1a5e1c,  Signature: bJFWGKCoJYkDMhdzp31/rrlHMqHdQh"
+    │ + "order_paid"
+
+
+Billing must get the paid order only.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 42, in run "messages_arrive_in_the_right_queue":
+  42:     condition     = output.search == "order_paid,product_changed"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "{  Message: order_paid,  MessageAttributes: {    type: {      Type: String,      Value: order_paid    }  },  MessageId: cc568583-2274-4326-839f-e613dd1a5e1c,  Signature: S8ZhMJZpBJa8vn0cpduUohwLawJiEb"
+    │ + "order_paid,product_changed"
+
+
+Search must get both messages, unwrapped.
+tests/simulated.tftest.hcl... tearing down

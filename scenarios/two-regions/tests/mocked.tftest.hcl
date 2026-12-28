@@ -52,6 +52,15 @@ run "both_sides_can_be_restored" {
   }
 }
 
+run "settings_go_to_the_region_of_their_bucket" {
+  command = apply
+
+  assert {
+    condition     = alltrue([for k, r in var.regions : aws_s3_bucket_versioning.this[k].region == r && aws_s3_bucket_public_access_block.this[k].region == r])
+    error_message = "A setting without a region goes to the default region, where the bucket does not exist."
+  }
+}
+
 run "same_region_twice_is_refused" {
   command = plan
 

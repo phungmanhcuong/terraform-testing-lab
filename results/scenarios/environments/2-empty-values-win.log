@@ -1,0 +1,50 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "production_is_safe"... fail
+
+Error: Missing required argument
+
+  with aws_db_instance.this,
+  on main.tf line 54, in resource "aws_db_instance" "this":
+  54:   instance_class                      = local.settings.size
+
+The argument "instance_class" is required, but no definition was found.
+  run "development_is_cheap"... skip
+  run "one_change_keeps_the_other_defaults"... skip
+  run "password_is_not_in_the_state"... skip
+  run "production_without_backups_is_refused"... skip
+  run "development_without_backups_is_accepted"... skip
+  run "unknown_environment_is_refused"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 6 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... fail
+
+Error: Missing required argument
+
+  with aws_db_instance.this,
+  on main.tf line 54, in resource "aws_db_instance" "this":
+  54:   instance_class                      = local.settings.size
+
+The argument "instance_class" is required, but no definition was found.
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

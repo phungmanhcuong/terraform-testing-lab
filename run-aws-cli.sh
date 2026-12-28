@@ -18,26 +18,26 @@ if [ "$1" = read ]; then
     kind=STANDARD; grep -q '"EXPRESS"' "$d/main.tf" && kind=EXPRESS
     echo "$n|$(aws stepfunctions validate-state-machine-definition --type $kind --definition "file://$d/definition.json" --severity WARNING --query 'join(` `, [result, join(`, `, diagnostics[].join(`: `, [severity, code, message]))])' --output text 2>&1)" | say; done < <(each workflow)
   F=$O/access.txt; : >"$F"
-  while read -r n p; do d=$W/cli/access-$n; variant access "$n" "$d" "$p"
+  while read -r n p; do { d=$W/cli/access-$n; variant access "$n" "$d" "$p"
     (cd "$d" && printf 'provider "aws" {\n region="us-east-1"\n access_key="fake"\n secret_key="fake"\n skip_credentials_validation=true\n skip_requesting_account_id=true\n skip_metadata_api_check=true\n}\n' >p.tf
       "$T" plan -input=false -no-color -refresh=false -out=plan -var name=shop -var account_id=111122223333 -var tool_role_arn=arn:aws:iam::444455556666:role/tool -var external_id=agreed-text -var boundary_arn=arn:aws:iam::111122223333:policy/limit >/dev/null
       "$T" show -json plan | python3 -c 'import json,sys
-for r in json.load(sys.stdin)["prior_state"]["values"]["root_module"]["resources"]: open(r["name"]+".json","w").write(r["values"]["json"])')
+for r in json.load(sys.stdin)["prior_state"]["values"]["root_module"]["resources"]: open(r["name"]+".json","w").write(r["values"]["json"]); json.dump([r["values"]["json"]],open(r["name"]+"-list.json","w"))')
     a=$(for k in rights:IDENTITY_POLICY trust:RESOURCE_POLICY; do x=(); [ "${k%%:*}" = trust ] && x=(--validate-policy-resource-type AWS::IAM::AssumeRolePolicyDocument); aws accessanalyzer validate-policy --policy-type ${k##*:} ${x[@]+"${x[@]}"} --policy-document "file://$d/${k%%:*}.json" --query 'findings[].[findingType,issueCode]' --output text | tr '\t\n' ': '; done)
-    sim() { aws iam simulate-custom-policy --policy-input-list "file://$d/rights.json" --action-names "$1" --resource-arns "$2" ${3:+--context-entries "$3"} --query 'EvaluationResults[0].EvalDecision' --output text; }
-    echo "$n|analyzer: ${a:-no findings}|read a file: $(sim s3:GetObject arn:aws:s3:::shop-files/a.txt)|pass admin role: $(sim iam:PassRole arn:aws:iam::111122223333:role/admin ContextKeyName=iam:PassedToService,ContextKeyType=string,ContextKeyValues=lambda.amazonaws.com)|delete a table: $(sim dynamodb:DeleteTable arn:aws:dynamodb:us-east-1:111122223333:table/orders)" | say; done < <(each access)
+    sim() { aws iam simulate-custom-policy --policy-input-list "file://$d/rights-list.json" --action-names "$1" --resource-arns "$2" ${3:+--context-entries "$3"} --query 'EvaluationResults[0].EvalDecision' --output text; }
+    echo "$n|analyzer: ${a:-no findings}|read a file: $(sim s3:GetObject arn:aws:s3:::shop-files/a.txt)|pass admin role: $(sim iam:PassRole arn:aws:iam::111122223333:role/admin ContextKeyName=iam:PassedToService,ContextKeyType=string,ContextKeyValues=lambda.amazonaws.com)|delete a table: $(sim dynamodb:DeleteTable arn:aws:dynamodb:us-east-1:111122223333:table/orders)" | hide >"$O/access-$n.row"; } & done < <(each access); wait; cat "$O"/access-*.row | tee "$F"; rm -f "$O"/access-*.row
   F=$O/sizes.txt; : >"$F"
-  for c in db.t4g.micro db.m7g.large; do echo "$c with PostgreSQL 17|offers: $(aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class $c --query "OrderableDBInstanceOptions[?starts_with(EngineVersion,'17')]|length(@)" --output text)|with standby: $(aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class $c --query "OrderableDBInstanceOptions[?starts_with(EngineVersion,'17')&&MultiAZCapable]|length(@)" --output text)" | say; done
+  for c in db.t4g.micro db.m7g.large; do echo "$c with PostgreSQL 17|offers: $(aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class $c --query "OrderableDBInstanceOptions[?starts_with(EngineVersion,'17')].Engine" --output text | wc -w | tr -d ' ')|with standby: $(aws rds describe-orderable-db-instance-options --engine postgres --db-instance-class $c --query "OrderableDBInstanceOptions[?starts_with(EngineVersion,'17')&&MultiAZCapable].Engine" --output text | wc -w | tr -d ' ')" | say; done
   for c in t3.small.search t3.small; do echo "OpenSearch 2.19 with $c|$(aws opensearch describe-instance-type-limits --instance-type $c --engine-version OpenSearch_2.19 --query 'LimitsByRole.data.InstanceLimits.InstanceCountLimits.MaximumInstanceCount' --output text 2>&1 | tr '\n' ' ' | cut -c1-220)" | say; done
   exit
 fi
-[ "$1" = live ] || { echo "say read or live"; exit 2; }
+[ "$1" = live ] || { echo "say read, or live [single|regions|fan-out|upgrade]"; exit 2; }; part=${2:-all}; is() { [ "$part" = all ] || [ "$part" = "$1" ]; }
 P=tftest-$(openssl rand -hex 4); echo "this run: $P"
 left() { { aws sns list-topics --query 'Topics[].TopicArn' --output text; aws sqs list-queues --queue-name-prefix "$P" --query QueueUrls --output text; aws dynamodb list-tables --query TableNames --output text; aws s3api list-buckets --query 'Buckets[].Name' --output text; aws ec2 describe-vpcs --filters "Name=tag:Name,Values=$P*" --query 'Vpcs[].VpcId' --output text; } | tr '\t' '\n' | grep -E "$P|^vpc-"; }
 clean() { trap '' INT TERM; for x in $(left); do echo "removing left-over $x" | hide; case $x in
     arn:*sns*) aws sns delete-topic --topic-arn "$x";; https:*) aws sqs delete-queue --queue-url "$x";;
     vpc-*) for s in $(aws ec2 describe-subnets --filters "Name=vpc-id,Values=$x" --query 'Subnets[].SubnetId' --output text); do aws ec2 delete-subnet --subnet-id "$s"; done; aws ec2 delete-vpc --vpc-id "$x";;
-    *) if aws s3api head-bucket --bucket "$x" >/dev/null 2>&1; then aws s3 rb "s3://$x" --force >/dev/null; else aws dynamodb delete-table --table-name "$x" >/dev/null; fi;; esac; done
+    *) if aws s3api list-buckets --query "Buckets[].Name" --output text | tr "\t" "\n" | grep -qx "$x"; then aws s3 rb "s3://$x" --force >/dev/null; else aws dynamodb delete-table --table-name "$x" >/dev/null; fi;; esac; done
   sleep 5; echo "left in AWS after the run: $(left | wc -l | tr -d ' ')" | tee "$O/clean.txt"; }
 trap clean EXIT; trap 'exit 130' INT TERM
 prov='provider "aws" {\n region="us-east-1"\n default_tags {\n tags = { purpose = "terraform-testing-lab" }\n }\n}\n'
@@ -58,7 +58,15 @@ upgrade() { local n=$1 d=$W/cli/upgrade-$1 F=$O/upgrade-$1.row N=$P-u${1%%-*} r;
 single() { local v a b; F=$O/single.txt; : >"$F"
   v=$(aws ec2 create-vpc --cidr-block 10.0.0.0/16 --tag-specifications "ResourceType=vpc,Tags=[{Key=Name,Value=$P}]" --query Vpc.VpcId --output text); for i in 1 2; do echo "same subnet range, try $i|$(aws ec2 create-subnet --vpc-id "$v" --cidr-block 10.0.32.0/20 --query 'Subnet.State' --output text 2>&1 | tail -1 | grep -oE 'InvalidSubnet.Conflict|available|pending' )" | say; done
   aws s3api create-bucket --bucket "$P-rule" >/dev/null; aws s3api put-bucket-versioning --bucket "$P-rule" --versioning-configuration Status=Enabled
-  for a in 30 10; do b=$(aws s3api put-bucket-lifecycle-configuration --bucket "$P-rule" --lifecycle-configuration "{\"Rules\":[{\"ID\":\"x\",\"Status\":\"Enabled\",\"Filter\":{},\"NoncurrentVersionTransitions\":[{\"NoncurrentDays\":$a,\"StorageClass\":\"STANDARD_IA\"}]}]}" 2>&1 >/dev/null | tail -1 | cut -c1-260); echo "old versions to STANDARD_IA after $a days|${b:-accepted}" | say; done; }
-rm -f "$O"/*.row; single & while read -r n p; do fanout "$n" "$p" & done < <(each fan-out); wait
-while read -r n p; do upgrade "$n" "$p" & done < <(each upgrade); wait
-cat "$O"/*.row | tee "$O/live.txt"; rm -f "$O"/*.row
+  for k in NoncurrentVersionTransitions:NoncurrentDays Transitions:Days; do for a in 30 10; do b=$(aws s3api put-bucket-lifecycle-configuration --bucket "$P-rule" --lifecycle-configuration "{\"Rules\":[{\"ID\":\"x\",\"Status\":\"Enabled\",\"Filter\":{},\"${k%:*}\":[{\"${k#*:}\":$a,\"StorageClass\":\"STANDARD_IA\"}]}]}" 2>&1 >/dev/null | tail -1 | cut -c1-260); echo "${k%:*} to STANDARD_IA after $a days|${b:-accepted, saved as $(aws s3api get-bucket-lifecycle-configuration --bucket "$P-rule" --query "Rules[0].${k%:*}[0].${k#*:}" --output text) days}" | say; done; done; }
+regions() { local n=$1 d=$W/cli/two-regions-$1 F=$O/two-regions-$1.row; variant two-regions "$n" "$d" "$2"; cd "$d" || return; printf "$prov" >p.tf # only the buckets and their versions: copying would need an IAM role
+  printf 'name = "%s-r%s"\ncopy_role_arn = "arn:aws:iam::111122223333:role/copy"\nregions = { main = "us-east-1", copy = "us-west-2" }\n' "$P" "${n%%-*}" >terraform.tfvars
+  local r=applied; tfrun apply -target=aws_s3_bucket_versioning.this || r="failed: $(grep -A1 -m1 '^Error' log.txt | tr '\n' ' ' | cut -c1-260)"
+  echo "two-regions $n|$r|versions: main $(aws s3api get-bucket-versioning --bucket "$P-r${n%%-*}-main" --query Status --output text 2>&1 | tail -1 | cut -c1-80), copy $(aws s3api get-bucket-versioning --region us-west-2 --bucket "$P-r${n%%-*}-copy" --query Status --output text 2>&1 | tail -1 | cut -c1-80)" | hide >"$F"; tfrun destroy; }
+rm -f "$O"/*.row
+is single && single &
+is regions && while read -r n p; do case $n in 0*|2*) regions "$n" "$p" & ;; esac; done < <(each two-regions)
+is fan-out && while read -r n p; do fanout "$n" "$p" & done < <(each fan-out)
+wait # then the next group, to keep the number of programs low
+is upgrade && while read -r n p; do upgrade "$n" "$p" & done < <(each upgrade); wait
+for k in fan-out upgrade two-regions; do ls "$O/$k"-*.row >/dev/null 2>&1 && cat "$O/$k"-*.row | tee "$O/$k.txt"; done; rm -f "$O"/*.row

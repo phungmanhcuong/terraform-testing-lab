@@ -1,0 +1,44 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "boundary_arn" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 32:
+  32: variable "boundary_arn" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "role_has_a_limit"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 19, in run "role_has_a_limit":
+  19:     condition     = aws_iam_role.this.permissions_boundary == var.boundary_arn
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - null
+    │ + "arn:aws:iam::111122223333:policy/limit"
+
+
+The role needs its upper limit.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "only_the_tool_with_the_agreed_text_may_use_the_role"... pass
+  run "rights_are_exact"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role_is_created"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

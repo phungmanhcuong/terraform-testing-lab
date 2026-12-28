@@ -7,7 +7,7 @@ Six small modules, 38 faults. All checks here run **without an AWS login and cos
 ```mermaid
 flowchart LR
     f["38 faults"] --> c["<b>33 caught</b><br/>static 11, mocked 32,<br/>offline plan 4"]
-    f --> n["<b>5 not caught</b><br/>need a test on real AWS"]
+    f --> n["<b>5 not caught</b><br/>3 need a test on real AWS"]
     classDef good fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
     classDef bad fill:#fde3cf,stroke:#b34700,color:#3d1a00
     class c good
@@ -23,7 +23,12 @@ flowchart LR
 | [SQS](#sqs) | 5 of 5 | |
 | [S3](#s3) | 4 of 5 | cheaper storage too early |
 
-**These modules have not been created on real AWS yet.** That AWS refuses the 5 faults is expected, not measured.
+**These modules have not been created on real AWS.** Two of the 5 faults were checked with the AWS CLI (`results/aws-cli/`):
+
+- **OpenSearch, incomplete instance type:** AWS does not know `t3.small`.
+- **S3, cheaper storage too early:** AWS **accepts** 10 days. So this is a question of cost, not an error, and only a test that states the wanted value can find it.
+
+For the other three (handler name, retired runtime, no start position) it is expected, not measured, that AWS shows the fault.
 
 ## How the services fit together
 
@@ -180,7 +185,7 @@ flowchart LR
 | 2 versions not kept | versioning is off | - | **caught** | - |
 | 3 current files are deleted | the rule deletes current files after 90 days | - | **caught** | - |
 | 4 name rule too loose | capital letters are accepted | - | **caught** | - |
-| 5 cheaper storage too early | move to STANDARD_IA after 10 days; AWS asks for 30 | - | - | - |
+| 5 cheaper storage too early | move to STANDARD_IA after 10 days | - | - | - |
 
 ## About the results
 

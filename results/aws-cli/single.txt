@@ -1,0 +1,6 @@
+same subnet range, try 1|available
+same subnet range, try 2|InvalidSubnet.Conflict
+NoncurrentVersionTransitions to STANDARD_IA after 30 days|accepted, saved as 30 days
+NoncurrentVersionTransitions to STANDARD_IA after 10 days|accepted, saved as 10 days
+Transitions to STANDARD_IA after 30 days|accepted, saved as 30 days
+Transitions to STANDARD_IA after 10 days|accepted, saved as 10 days
