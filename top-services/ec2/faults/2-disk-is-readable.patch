@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -114,7 +114,7 @@
+     ebs {
+       volume_type           = "gp3"
+       volume_size           = 20
+-      encrypted             = true
++      encrypted             = false
+       delete_on_termination = true
+     }
+   }

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -57,8 +57,6 @@
+ 
+ resource "aws_kms_key" "this" {
+   description             = "Data of ${var.name}"
+-  enable_key_rotation     = true
+-  rotation_period_in_days = 365
+   deletion_window_in_days = 30
+ 
+   policy = jsonencode({

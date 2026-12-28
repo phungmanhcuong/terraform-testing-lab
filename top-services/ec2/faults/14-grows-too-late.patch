@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -160,7 +160,7 @@
+   policy_type            = "TargetTrackingScaling"
+ 
+   target_tracking_configuration {
+-    target_value = 60
++    target_value = 95
+     predefined_metric_specification {
+       predefined_metric_type = "ASGAverageCPUUtilization"
+     }

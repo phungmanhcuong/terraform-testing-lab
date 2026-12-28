@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -105,7 +105,7 @@
+ 
+   metadata_options {
+     http_endpoint               = "enabled"
+-    http_tokens                 = "required"
++    http_tokens                 = "optional"
+     http_put_response_hop_limit = 1
+   }
+ 

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,7 +59,7 @@
+   description             = "Data of ${var.name}"
+   enable_key_rotation     = true
+   rotation_period_in_days = 365
+-  deletion_window_in_days = 30
++  deletion_window_in_days = 7
+ 
+   policy = jsonencode({
+     Version   = "2012-10-17"

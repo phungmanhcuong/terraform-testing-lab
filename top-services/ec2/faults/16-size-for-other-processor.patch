@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -42,7 +42,7 @@
+ variable "instance_type" {
+   description = "Size of a server. It must fit the processor of the image"
+   type        = string
+-  default     = "t3.micro"
++  default     = "t4g.micro"
+ }
+ 
+ variable "servers" {

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -125,7 +125,7 @@
+   min_size                  = var.servers.min
+   max_size                  = var.servers.max
+   desired_capacity          = var.servers.min
+-  vpc_zone_identifier       = var.network.subnets
++  vpc_zone_identifier       = slice(var.network.subnets, 0, 1)
+   target_group_arns         = [var.network.target_group_arn]
+   health_check_type         = "ELB"
+   health_check_grace_period = 120

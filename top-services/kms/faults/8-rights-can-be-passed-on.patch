@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -50,7 +50,6 @@
+     Services = {
+       Principal = { AWS = var.user_role_arns }
+       Action    = ["kms:CreateGrant"]
+-      Condition = { Bool = { "kms:GrantIsForAWSResource" = "true" } }
+     }
+   }
+ }

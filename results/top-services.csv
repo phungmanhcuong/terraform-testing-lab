@@ -1,0 +1,4 @@
+scenario,module,static,mocked,offline_plan,simulated_aws
+cloudfront,0-good,pass,pass,pass,pass
+ec2,0-good,pass,pass,pass,pass
+kms,0-good,pass,pass,pass,pass

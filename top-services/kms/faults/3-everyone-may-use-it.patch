@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -43,7 +43,7 @@
+       ]
+     }
+     Users = {
+-      Principal = { AWS = var.user_role_arns }
++      Principal = { AWS = "*" }
+       Action    = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
+       Condition = { StringEquals = { "kms:EncryptionContext:app" = var.name } }
+     }

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -51,7 +51,7 @@
+   default     = { min = 2, max = 6 }
+ 
+   validation {
+-    condition     = var.servers.min >= 2 && var.servers.max > var.servers.min
++    condition     = var.servers.max >= var.servers.min
+     error_message = "Use at least 2 servers, and leave room to grow."
+   }
+ }

@@ -1,0 +1,14 @@
+--- a/main.tf
++++ b/main.tf
+@@ -96,9 +96,8 @@
+   web_acl_id          = var.firewall_arn
+ 
+   origin {
+-    origin_id                = "site"
+-    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+-    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
++    origin_id   = "site"
++    domain_name = aws_s3_bucket.site.bucket_regional_domain_name
+   }
+ 
+   origin {

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -128,7 +128,7 @@
+   vpc_zone_identifier       = var.network.subnets
+   target_group_arns         = [var.network.target_group_arn]
+   health_check_type         = "ELB"
+-  health_check_grace_period = 120
++  health_check_grace_period = 0
+ 
+   launch_template {
+     id      = aws_launch_template.server.id

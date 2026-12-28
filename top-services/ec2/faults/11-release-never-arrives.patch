@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -132,7 +132,7 @@
+ 
+   launch_template {
+     id      = aws_launch_template.server.id
+-    version = aws_launch_template.server.latest_version
++    version = "1"
+   }
+ 
+   instance_refresh {

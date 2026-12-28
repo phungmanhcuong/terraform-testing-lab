@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -68,7 +68,7 @@
+ }
+ 
+ resource "aws_kms_alias" "this" {
+-  name          = "alias/${var.name}"
++  name          = var.name
+   target_key_id = aws_kms_key.this.key_id
+ }
+ 

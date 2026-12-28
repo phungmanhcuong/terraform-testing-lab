@@ -1,0 +1,17 @@
+--- a/main.tf
++++ b/main.tf
+@@ -135,14 +135,6 @@
+     version = aws_launch_template.server.latest_version
+   }
+ 
+-  instance_refresh {
+-    strategy = "Rolling"
+-    preferences {
+-      min_healthy_percentage = 100
+-      auto_rollback          = true
+-    }
+-  }
+-
+   tag {
+     key                 = "Name"
+     value               = var.name

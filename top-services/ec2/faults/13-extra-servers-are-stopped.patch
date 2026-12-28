@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -148,10 +148,6 @@
+     value               = var.name
+     propagate_at_launch = true
+   }
+-
+-  lifecycle {
+-    ignore_changes = [desired_capacity]
+-  }
+ }
+ 
+ resource "aws_autoscaling_policy" "processor" {

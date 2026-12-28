@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -129,7 +129,7 @@
+     viewer_protocol_policy     = "https-only"
+     allowed_methods            = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+     cached_methods             = ["GET", "HEAD"]
+-    cache_policy_id            = local.policies.no_cache
++    cache_policy_id            = local.policies.cache
+     origin_request_policy_id   = local.policies.except_host
+     response_headers_policy_id = local.policies.headers
+   }

@@ -1,0 +1,24 @@
+--- a/main.tf
++++ b/main.tf
+@@ -86,14 +86,13 @@
+ 
+ #trivy:ignore:AWS-0010
+ resource "aws_cloudfront_distribution" "this" {
+-  comment             = var.name
+-  enabled             = true
+-  is_ipv6_enabled     = true
+-  http_version        = "http2and3"
+-  price_class         = "PriceClass_100"
+-  aliases             = [var.domain]
+-  default_root_object = "index.html"
+-  web_acl_id          = var.firewall_arn
++  comment         = var.name
++  enabled         = true
++  is_ipv6_enabled = true
++  http_version    = "http2and3"
++  price_class     = "PriceClass_100"
++  aliases         = [var.domain]
++  web_acl_id      = var.firewall_arn
+ 
+   origin {
+     origin_id                = "site"

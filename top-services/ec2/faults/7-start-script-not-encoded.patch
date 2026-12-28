@@ -1,0 +1,16 @@
+--- a/main.tf
++++ b/main.tf
+@@ -92,12 +92,11 @@
+   update_default_version = true
+   vpc_security_group_ids = [aws_security_group.server.id]
+ 
+-  user_data = base64encode(<<-START
++  user_data = <<-START
+     #!/bin/bash
+     export PORT=${local.port} RELEASE=${var.release}
+     exec /opt/shop/start
+   START
+-  )
+ 
+   iam_instance_profile {
+     name = var.profile

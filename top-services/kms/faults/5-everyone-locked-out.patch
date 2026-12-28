@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -31,10 +31,6 @@
+ 
+ locals {
+   statements = {
+-    Account = {
+-      Principal = { AWS = "arn:aws:iam::${var.account_id}:root" }
+-      Action    = ["kms:Describe*", "kms:Get*", "kms:List*", "kms:PutKeyPolicy"]
+-    }
+     Admins = {
+       Principal = { AWS = var.admin_role_arn }
+       Action = [

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -29,7 +29,7 @@
+   type        = string
+ 
+   validation {
+-    condition     = can(regex("^arn:aws:acm:us-east-1:", var.certificate_arn))
++    condition     = can(regex("^arn:aws:acm:", var.certificate_arn))
+     error_message = "CloudFront only takes certificates from us-east-1."
+   }
+ }
