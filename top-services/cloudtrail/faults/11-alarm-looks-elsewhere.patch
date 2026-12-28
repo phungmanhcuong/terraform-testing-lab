@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -183,7 +183,7 @@
+ resource "aws_cloudwatch_metric_alarm" "alert" {
+   for_each            = local.alerts
+   alarm_name          = "${var.name}-${each.key}"
+-  namespace           = var.name
++  namespace           = "trail"
+   metric_name         = aws_cloudwatch_log_metric_filter.alert[each.key].metric_transformation[0].name
+   statistic           = "Sum"
+   period              = 300

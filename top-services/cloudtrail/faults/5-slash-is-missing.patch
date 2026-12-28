@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -159,7 +159,7 @@
+ 
+     data_resource {
+       type   = "AWS::S3::Object"
+-      values = ["${var.watched_bucket_arn}/"]
++      values = ["${var.watched_bucket_arn}"]
+     }
+   }
+ 

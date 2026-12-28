@@ -1,0 +1,7 @@
+{
+  "root_logs_in": {"eventName": "ConsoleLogin", "eventType": "AwsConsoleSignIn", "userIdentity": {"type": "Root"}},
+  "trail_is_stopped": {"eventName": "StopLogging", "eventType": "AwsApiCall", "userIdentity": {"type": "IAMUser"}},
+  "access_is_denied": {"eventName": "GetObject", "eventType": "AwsApiCall", "errorCode": "AccessDenied", "userIdentity": {"type": "AssumedRole"}},
+  "normal_work": {"eventName": "PutItem", "eventType": "AwsApiCall", "userIdentity": {"type": "AssumedRole"}},
+  "aws_itself": {"eventName": "RotateKey", "eventType": "AwsServiceEvent", "userIdentity": {"type": "Root"}}
+}

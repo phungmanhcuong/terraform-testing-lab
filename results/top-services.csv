@@ -15,6 +15,7 @@ cloudfront,6-api-path-too-short,pass,pass,pass,CAUGHT
 cloudfront,7-orders-cannot-be-placed,pass,pass,pass,CAUGHT
 cloudfront,8-api-gets-wrong-host,pass,pass,pass,CAUGHT
 cloudfront,9-no-start-page,pass,pass,pass,CAUGHT
+cloudtrail,0-good,pass,pass,pass,pass
 ec2,0-good,pass,pass,pass,pass
 ec2,1-metadata-without-token,CAUGHT,CAUGHT,pass,CAUGHT
 ec2,10-all-in-one-zone,pass,CAUGHT,pass,CAUGHT

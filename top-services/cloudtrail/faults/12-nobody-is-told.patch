@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -191,7 +191,6 @@
+   threshold           = 1
+   comparison_operator = "GreaterThanOrEqualToThreshold"
+   treat_missing_data  = "notBreaching"
+-  alarm_actions       = [var.alert_topic_arn]
+ }
+ 
+ output "trail" {

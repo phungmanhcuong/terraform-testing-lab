@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -50,7 +50,7 @@
+   default     = 400
+ 
+   validation {
+-    condition     = var.keep_days >= 365
++    condition     = var.keep_days >= 1
+     error_message = "Keep the log for at least one year."
+   }
+ }

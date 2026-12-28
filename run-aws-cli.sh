@@ -47,6 +47,18 @@ if [ "$1" = top ]; then
     x=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document "file://$d/policy.json" --query 'findings[].[findingType,issueCode]' --output text 2>&1 | tr '\n\t' '  ')
     case $n in good|3-*|7-*) pub=$(aws accessanalyzer check-no-public-access --resource-type AWS::KMS::Key --policy-document "file://$d/policy.json" --query result --output text 2>&1);; *) pub="not asked";; esac
     echo "kms $n|findings: ${x:-none}|not public: $pub" | say; done
+  ev=$L/top-services/cloudtrail/tests/probe/events.json
+  for p in good "$L"/top-services/cloudtrail/faults/*.patch; do n=$(basename "$p" .patch); d=$W/cli/trail-$n; rm -rf "$d"; mkdir -p "$d"; cp "$L/top-services/cloudtrail/main.tf" "$d/"; [ "$p" = good ] || patch -s "$d/main.tf" "$p"
+    sed -n '/alerts = {/,/^  }/p' "$d/main.tf" >"$d/filters.txt"; cmp -s "$d/filters.txt" "$W/cli/trail-good/filters.txt" && [ "$p" != good ] && continue # this fault does not change the filters
+    python3 - "$d/filters.txt" "$ev" "$d" <<'PY'
+import json, re, sys
+events = json.load(open(sys.argv[2]))
+json.dump([json.dumps(e) for e in events.values()], open(sys.argv[3] + "/events.json", "w"))
+for name, text in re.findall(r'^    ([\w-]+) *= (".*")$', open(sys.argv[1]).read(), re.M):
+    open(f"{sys.argv[3]}/{name}.filter", "w").write(json.loads(text))
+PY
+    hits=$(for f in "$d"/*.filter; do echo "$(basename "$f" .filter): $(aws logs test-metric-filter --filter-pattern "file://$f" --log-event-messages "file://$d/events.json" --query 'matches[].eventNumber' --output text | tr '\t' ' ')"; done | paste -sd ';' -)
+    echo "cloudtrail $n|events found by each filter: $hits" | say; done
   exit
 fi
 [ "$1" = live ] || { echo "say read, top, or live [single|regions|fan-out|upgrade]"; exit 2; }; part=${2:-all}; is() { [ "$part" = all ] || [ "$part" = "$1" ]; }

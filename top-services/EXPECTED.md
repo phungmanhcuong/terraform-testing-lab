@@ -49,3 +49,22 @@
 | cloudfront | 13 certificate from any region | the rule for us-east-1 is gone | - | yes | - | - |
 | cloudfront | 14 firewall forgotten | no web firewall in front | yes | yes | - | - |
 | cloudfront | 15 headers forgotten | the API answers without security headers | - | yes | - | - |
+
+# CloudTrail, added later, also written before its first run with faults (28 Dec 2026)
+
+| Service | Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS |
+|---|---|---|---|---|---|---|
+| cloudtrail | 1 trail is off | the trail exists, but logs nothing | - | yes | - | yes |
+| cloudtrail | 2 one region only | nobody sees what happens in the other regions | yes | yes | - | yes |
+| cloudtrail | 3 changed files not noticed | no check of the log files | yes | yes | - | yes |
+| cloudtrail | 4 reading not logged | only changes are logged | - | yes | - | yes |
+| cloudtrail | 5 slash is missing | the bucket without `/` at the end | - | yes | - | - |
+| cloudtrail | 6 any trail may write | trails of other accounts can write into the bucket | - | yes | - | - |
+| cloudtrail | 7 log without own key | the log files use the key of AWS | yes | yes | - | - |
+| cloudtrail | 8 root alert misspelled | the filter looks for `root`, the events say `Root` | - | - | - | yes |
+| cloudtrail | 9 and instead of or | the log must be stopped and deleted in the same event | - | - | - | yes |
+| cloudtrail | 10 aws wakes you up | work of AWS itself also raises the root alert | - | - | - | yes |
+| cloudtrail | 11 alarm looks elsewhere | the alarm reads another namespace than the filter writes | - | - | - | yes |
+| cloudtrail | 12 nobody is told | the alarms have no receiver | yes | yes | - | yes |
+| cloudtrail | 13 log kept for a month | the rule for one year is gone | - | yes | - | - |
+| cloudtrail | 14 log group forever | the log group never deletes anything, and costs more each month | - | yes | - | - |

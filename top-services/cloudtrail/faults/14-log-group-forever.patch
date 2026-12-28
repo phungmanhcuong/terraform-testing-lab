@@ -1,0 +1,12 @@
+--- a/main.tf
++++ b/main.tf
+@@ -138,8 +138,7 @@
+ }
+ 
+ resource "aws_cloudwatch_log_group" "log" {
+-  name              = "/trail/${var.name}"
+-  retention_in_days = 90
++  name = "/trail/${var.name}"
+ }
+ 
+ resource "aws_cloudtrail" "this" {

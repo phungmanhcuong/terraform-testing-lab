@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -146,7 +146,7 @@
+   name                          = var.name
+   s3_bucket_name                = aws_s3_bucket.log.id
+   kms_key_id                    = var.key_arn
+-  is_multi_region_trail         = true
++  is_multi_region_trail         = false
+   include_global_service_events = true
+   enable_log_file_validation    = true
+   enable_logging                = true

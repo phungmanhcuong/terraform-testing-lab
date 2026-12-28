@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -60,7 +60,7 @@
+ 
+   alerts = {
+     root-user     = "{ ($.userIdentity.type = \"Root\") && ($.eventType != \"AwsServiceEvent\") }"
+-    log-stopped   = "{ ($.eventName = \"StopLogging\") || ($.eventName = \"DeleteTrail\") || ($.eventName = \"UpdateTrail\") }"
++    log-stopped   = "{ ($.eventName = \"StopLogging\") && ($.eventName = \"DeleteTrail\") && ($.eventName = \"UpdateTrail\") }"
+     access-denied = "{ ($.errorCode = \"AccessDenied\") || ($.errorCode = \"Client.UnauthorizedOperation\") }"
+   }
+ }

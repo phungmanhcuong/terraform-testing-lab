@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -131,7 +131,7 @@
+         Action    = "s3:PutObject"
+         Resource  = "arn:aws:s3:::${var.name}-log/AWSLogs/${var.account_id}/*"
+         Principal = { Service = "cloudtrail.amazonaws.com" }
+-        Condition = { StringEquals = { "aws:SourceArn" = local.trail_arn, "s3:x-amz-acl" = "bucket-owner-full-control" } }
++        Condition = { StringEquals = { "s3:x-amz-acl" = "bucket-owner-full-control" } }
+       },
+     ]
+   })

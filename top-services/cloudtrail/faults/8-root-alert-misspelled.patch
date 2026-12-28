@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,7 +59,7 @@
+   trail_arn = "arn:aws:cloudtrail:${var.region}:${var.account_id}:trail/${var.name}"
+ 
+   alerts = {
+-    root-user     = "{ ($.userIdentity.type = \"Root\") && ($.eventType != \"AwsServiceEvent\") }"
++    root-user     = "{ ($.userIdentity.type = \"root\") && ($.eventType != \"AwsServiceEvent\") }"
+     log-stopped   = "{ ($.eventName = \"StopLogging\") || ($.eventName = \"DeleteTrail\") || ($.eventName = \"UpdateTrail\") }"
+     access-denied = "{ ($.errorCode = \"AccessDenied\") || ($.errorCode = \"Client.UnauthorizedOperation\") }"
+   }

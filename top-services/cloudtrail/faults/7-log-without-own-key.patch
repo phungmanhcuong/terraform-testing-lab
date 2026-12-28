@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -145,7 +145,6 @@
+ resource "aws_cloudtrail" "this" {
+   name                          = var.name
+   s3_bucket_name                = aws_s3_bucket.log.id
+-  kms_key_id                    = var.key_arn
+   is_multi_region_trail         = true
+   include_global_service_events = true
+   enable_log_file_validation    = true
