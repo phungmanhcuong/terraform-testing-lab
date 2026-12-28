@@ -1,0 +1,17 @@
+--- a/main.tf
++++ b/main.tf
+@@ -40,14 +40,6 @@
+     type = "S"
+   }
+ 
+-  dynamic "attribute" {
+-    for_each = var.orders_shape ? [1] : []
+-    content {
+-      name = "status"
+-      type = "S"
+-    }
+-  }
+-
+   dynamic "global_secondary_index" {
+     for_each = var.orders_shape ? [1] : []
+     content {

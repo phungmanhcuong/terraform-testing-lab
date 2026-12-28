@@ -1,0 +1,42 @@
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/table.tftest.hcl... in progress
+  run "table_is_protected_by_default"... fail
+
+Error: Test assertion failed
+
+  on tests/table.tftest.hcl line 12, in run "table_is_protected_by_default":
+  12:     condition     = aws_dynamodb_table.this.deletion_protection_enabled
+    ├────────────────
+    │ aws_dynamodb_table.this.deletion_protection_enabled is false
+
+A new table must refuse deletion by default.
+  run "plain_table_has_no_index"... pass
+  run "orders_shape_adds_index_and_recovery"... pass
+  run "upper_case_name_is_refused"... pass
+  run "index_arn_covers_only_this_table"... pass
+  run "copy_gets_its_own_name"... pass
+tests/table.tftest.hcl... tearing down
+tests/table.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/provider.tftest.hcl... in progress
+  run "aws_provider_accepts_the_orders_shape"... pass
+tests/provider.tftest.hcl... tearing down
+tests/provider.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

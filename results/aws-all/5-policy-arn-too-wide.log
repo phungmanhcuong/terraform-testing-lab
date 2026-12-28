@@ -1,0 +1,17 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... fail
+
+Error: Test assertion failed
+
+  on tests/real.tftest.hcl line 26, in run "orders_table_is_created":
+  26:     condition     = startswith(output.index_arn, "arn:aws:dynamodb:us-east-1:")
+    ├────────────────
+    │ output.index_arn is "*"
+
+The index ARN is not a DynamoDB ARN.
+  run "item_is_found_through_the_index"... pass
+  run "plain_table_is_created"... pass
+tests/real.tftest.hcl... tearing down
+tests/real.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.

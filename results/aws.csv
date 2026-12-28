@@ -1,0 +1,8 @@
+0-good,pass,85 s
+1-protection-off-by-default,pass,73 s
+2-plain-table-gets-index,CAUGHT in plain_table_is_created,51 s
+3-recovery-never-on,pass,79 s
+4-name-rule-too-loose,pass,72 s
+5-policy-arn-too-wide,CAUGHT in orders_table_is_created,72 s
+6-output-is-fixed,CAUGHT in item_is_found_through_the_index,49 s
+7-index-column-not-declared,CAUGHT in orders_table_is_created,7 s

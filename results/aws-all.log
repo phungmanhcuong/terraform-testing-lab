@@ -1,0 +1,24 @@
+tftest- tables in AWS now: 0
+this run: tftest-0841fec5-
+
+aws: [ERROR]: An error occurred (ValidationException) when calling the CreateTable operation: One or more parameter values were invalid: Some index key attributes are not defined in AttributeDefinitions. Keys: [status], AttributeDefinitions: [pk]
+policy resource: arn:aws:dynamodb:us-east-1:<account>:table/orders/index/*
+arn:aws:dynamodb:us-east-1:<account>:table/orders/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/orders	implicitDeny
+arn:aws:dynamodb:us-east-1:<account>:table/payments/index/status-index	implicitDeny
+arn:aws:dynamodb:us-east-1:<account>:table/payments	implicitDeny
+policy resource: *
+arn:aws:dynamodb:us-east-1:<account>:table/orders/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/orders	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/payments/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/payments	allowed
+after the clean-up, the table is: ACTIVE	True
+7-index-column-not-declared,CAUGHT in orders_table_is_created,7 s
+3-recovery-never-on,pass,79 s
+2-plain-table-gets-index,CAUGHT in plain_table_is_created,51 s
+4-name-rule-too-loose,pass,72 s
+1-protection-off-by-default,pass,73 s
+5-policy-arn-too-wide,CAUGHT in orders_table_is_created,72 s
+6-output-is-fixed,CAUGHT in item_is_found_through_the_index,49 s
+deleting left-over tftest-0841fec5-protected
+tftest- tables in AWS now: 0

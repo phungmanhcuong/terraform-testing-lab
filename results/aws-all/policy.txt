@@ -1,0 +1,10 @@
+policy resource: arn:aws:dynamodb:us-east-1:<account>:table/orders/index/*
+arn:aws:dynamodb:us-east-1:<account>:table/orders/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/orders	implicitDeny
+arn:aws:dynamodb:us-east-1:<account>:table/payments/index/status-index	implicitDeny
+arn:aws:dynamodb:us-east-1:<account>:table/payments	implicitDeny
+policy resource: *
+arn:aws:dynamodb:us-east-1:<account>:table/orders/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/orders	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/payments/index/status-index	allowed
+arn:aws:dynamodb:us-east-1:<account>:table/payments	allowed

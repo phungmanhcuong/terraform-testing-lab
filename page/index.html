@@ -1,0 +1,511 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>How to test Terraform</title>
+<meta name="claude:search" content="A guide to writing tests for Terraform: which check catches which fault, five copyable terraform test examples with a mocked AWS provider, the limits of mocks, real AWS tests, a GitLab pipeline with a limited runner and hand-made IAM roles and a version history. The reader compares the check layers and copies the code. Map-like look in pale blue with magenta markers. Also known as a terraform test tutorial, tftest guide or infrastructure as code testing guide.">
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#14323d);--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e8f1f3);--mut:light-dark(#41535d,#a9bdc5);--brown:light-dark(#8f4513,#e0a06f);--line:light-dark(#c9cdbd,#36505c);--mag:light-dark(#c00f6c,#ff7dbb);--onmag:light-dark(#ffffff,#0d1c24);--card:light-dark(#ffffff,#132831)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1160px;margin:auto;padding:0 20px}.band{padding:56px 0}.sea{background:var(--sea)}
+h1{font-size:clamp(34px,5.4vw,52px);line-height:1.05;margin:0 0 16px;font-weight:800;text-wrap:balance}h2{font-size:clamp(26px,3.4vw,34px);line-height:1.15;margin:0 0 14px;font-weight:800;text-wrap:balance}h3{font-size:20px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}a{color:inherit;text-decoration-color:var(--mag);text-underline-offset:3px}a:focus-visible,button:focus-visible,pre:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+.map{background:var(--card);padding:22px 24px;border-radius:6px}.map ul{list-style:none;margin:0;padding:0}.map li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;align-items:center;min-height:46px;font-size:15px;line-height:1.25}
+.zones{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;font-size:14px;font-weight:600;line-height:1.2}.zones div{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+.track{display:grid;grid-template-columns:repeat(4,1fr);height:46px;align-items:center;justify-items:center;background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0/25% 100%;border-right:1px solid var(--line)}.track b{width:20px;height:20px;border-radius:50%;background:var(--mag)}.track i{width:14px;height:2px;background:var(--mut)}
+.five{grid-template-columns:repeat(5,1fr)!important;background-size:20% 100%!important}.zones .z5,.score .z5{grid-template-columns:repeat(5,1fr)}.track em{display:flex;gap:5px}.track u,.key u{display:inline-block;width:20px;height:20px;border:5px solid var(--brown);border-radius:3px}.key b{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--mag)}.key{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 14px;padding:0;list-style:none;font-size:15px}.key li{display:flex;gap:8px;align-items:center}
+.times{list-style:none;margin:20px 0;padding:0;max-width:820px}.times li{display:grid;grid-template-columns:170px minmax(0,1fr) 64px;gap:14px;align-items:center;padding:7px 0}.times i{display:block;height:18px;background:var(--brown);min-width:3px}.times b{text-align:right}
+.score{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:14px;border-top:2px solid var(--ink);margin-top:8px;padding-top:10px;font-weight:600;font-size:15px}.score div{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:24px;font-weight:800;line-height:1.1}
+small,.note{font-size:14px;color:var(--mut);line-height:1.45}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px;list-style:none;margin:26px 0;padding:0}.flow li{position:relative;background:var(--sea);border-radius:6px;padding:16px;font-size:15px;line-height:1.4}.flow li+li::before{content:"→";position:absolute;left:-23px;top:14px;font-weight:800;font-size:20px;color:var(--brown)}.flow b{display:block;font-size:17px}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;padding:24px 0;border-top:1px solid var(--line)}
+.code{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}.bar{display:flex;justify-content:space-between;align-items:center;padding:0 6px 0 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}button{font:600 14px Overpass,sans-serif;color:var(--ink);background:none;border:0;min-height:44px;min-width:64px;cursor:pointer}
+pre{margin:0;padding:16px;overflow-x:auto;font:14px/1.5 "Overpass Mono",ui-monospace,monospace}code{font:.92em "Overpass Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.two>div{align-self:start}.panel{background:var(--card);border-radius:6px;padding:22px}.panel ul{margin:0;padding-left:20px}.panel li{margin:6px 0}
+.big{font-size:44px;font-weight:800;line-height:1;margin:0 0 6px}.mag{color:var(--mag)}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+.ver{list-style:none;margin:20px 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:4px solid var(--brown)}.ver li{position:relative;padding:20px 14px 0 0;font-size:15px;line-height:1.4}.ver li::before{content:"";position:absolute;top:-11px;left:0;width:18px;height:18px;border-radius:50%;background:var(--mag)}.ver b{display:block;font-size:20px}
+details{margin-top:20px}summary{cursor:pointer;min-height:44px;font-weight:600;padding-top:10px}
+@media(max-width:860px){.hero,.ex,.two{grid-template-columns:minmax(0,1fr);gap:20px}.ex{gap:12px}.band{padding:40px 0}.flow{grid-template-columns:minmax(0,1fr)}.flow li+li::before{content:"↓";left:16px;top:-27px}.ver{border-top:0;border-left:4px solid var(--brown);grid-template-columns:minmax(0,1fr);margin-left:9px}.ver li{padding:0 0 18px 24px}.ver li::before{top:4px;left:-11px}}
+@media(max-width:600px){.map{padding:18px 14px}.map li,.zones,.score{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;font-size:14px}.zones{font-size:13px}.wide li:not(.key li),.wide .zones{grid-template-columns:minmax(0,1fr)!important;gap:4px;margin-bottom:8px}.times li{grid-template-columns:100px minmax(0,1fr) 48px}.stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.stack td[data-l]::before{content:attr(data-l) ": ";font-weight:600}}
+</style></head><body>
+<header class="sea band"><div class="in hero"><div>
+<h1>Terraform tests catch what linters cannot see</h1>
+<p>I put seven logic faults into one small DynamoDB module and ran four kinds of check, the last one on real AWS. The usual static checks passed all seven.</p>
+<p><b>Do this first:</b> write a mocked test for every rule, option and default, then plan each option offline with the real AWS provider. Together they caught all seven in about two seconds, without an AWS login or cost.</p>
+<p>Real AWS caught four, but no fault that the cheaper tests had missed. Use it to prove that things work, not to look for logic faults.</p></div>
+<div class=map><div class=zones><span></span><div><span>Static checks</span><span>Mocks</span><span>Offline plan</span><span>Real AWS</span></div></div><ul><li><span>Deletion protection is off by default</span><div class=track role=img aria-label="Caught by mocked tests"><i></i><b></b><i></i><i></i></div></li><li><span>The plain table gets an index too</span><div class=track role=img aria-label="Caught by mocked tests and real AWS"><i></i><b></b><i></i><b></b></div></li><li><span>Point-in-time recovery is never on</span><div class=track role=img aria-label="Caught by mocked tests"><i></i><b></b><i></i><i></i></div></li><li><span>The name rule accepts capital letters</span><div class=track role=img aria-label="Caught by mocked tests"><i></i><b></b><i></i><i></i></div></li><li><span>The policy ARN covers every table</span><div class=track role=img aria-label="Caught by mocked tests and real AWS"><i></i><b></b><i></i><b></b></div></li><li><span>The output returns a fixed name</span><div class=track role=img aria-label="Caught by mocked tests and real AWS"><i></i><b></b><i></i><b></b></div></li><li><span>The index uses a column that is not declared</span><div class=track role=img aria-label="Caught by offline plan and real AWS"><i></i><i></i><b></b><b></b></div></li></ul>
+<div class=score><span>Faults caught</span><div><span>0</span><span class=mag>6</span><span class=mag>1</span><span class=mag>4</span></div></div>
+<p class=note style="margin:12px 0 0">Dot: caught. Dash: missed. The offline plan covers the module with its option on. Measured 27 Dec 2026 with Terraform 1.17.3 and AWS provider 6.75.0. Static checks: fmt, validate, TFLint 0.66.0 (default rules) and Trivy 0.77.0 (high and critical).</p></div></div></header>
+<main>
+<section class=band><div class=in><h2>Choose the test by the risk</h2>
+<h3>A real test takes about 90 times longer</h3><ul class=times><li><span>Mocked tests</span><div><i style="width:1.05%"></i></div><b>0.9 s</b><li><span>Offline plan</span><div><i style="width:1.05%"></i></div><b>0.9 s</b><li><span>Real AWS</span><div><i style="width:100%"></i></div><b>85 s</b></ul><p>I chose logic faults on purpose, so the zero is not a mark against static checks. They look for other things, and you still need them.</p>
+<table class=stack><thead><tr><th>Question<th>Use<th>Needs AWS?<th>When</thead><tbody>
+<tr><td>Is it valid, tidy and free of known security mistakes?<td><code>fmt</code>, <code>validate</code>, TFLint, Trivy<td data-l="Needs AWS">No<td data-l=When>Every commit
+<tr><td>Do my options, defaults and rules work?<td><code>terraform test</code> with <code>mock_provider</code><td data-l="Needs AWS">No<td data-l=When>Every commit
+<tr><td>Does the AWS provider accept this combination?<td><code>terraform test</code>, real provider, <code>command = plan</code><td data-l="Needs AWS">No, if the module reads no AWS data<td data-l=When>Every commit
+<tr><td>Does it really work in AWS?<td><code>terraform test</code> with <code>apply</code>, or Terratest<td data-l="Needs AWS">Yes, and it costs money<td data-l=When>Before a release, or at night</tbody></table>
+<p class=note style="margin-top:14px">The “when” column is my recommendation, not an official rule.</p></div></section>
+<section class="band" style="padding-top:0"><div class=in><h2>What happens when a test runs</h2>
+<ol class=flow><li><b>File</b>Terraform reads <code>*.tftest.hcl</code> in the module and in <code>tests/</code><li><b>Run</b>Each <code>run</code> sets variables and starts, in order<li><b>Plan or apply</b>The default is <code>apply</code><li><b>Assert</b>Each condition must be true, or the run fails<li><b>Clean up</b>What was created is destroyed, last run first</ol>
+<p><b class=mag>Take care:</b> without a mock, the default <code>apply</code> creates real resources. Write <code>command = plan</code> or <code>mock_provider</code> before anything else. The test keeps its state in memory, apart from your real state. <a href="https://developer.hashicorp.com/terraform/cli/commands/test">Command reference</a></p></div></section>
+<section class="band" style="padding-top:0"><div class=in><h2>Five tests to copy</h2><p>They belong to the module below. I ran them exactly as shown, and each one failed when I broke the thing it protects. To start, run <code>terraform init</code> once, then <code>terraform test</code>.</p>
+<details style="margin:0 0 20px"><summary>Show the module (main.tf)</summary><div class=code><div class=bar><span>main.tf</span><button data-c=c6>Copy</button></div><pre tabindex=0 id=c6>terraform {
+  required_version = &quot;&gt;= 1.11&quot;
+  required_providers {
+    aws = {
+      source  = &quot;hashicorp/aws&quot;
+      version = &quot;~&gt; 6.0&quot;
+    }
+  }
+}
+
+variable &quot;name&quot; {
+  description = &quot;Table name, lower case with dashes&quot;
+  type        = string
+  validation {
+    condition     = can(regex(&quot;^[a-z][a-z0-9-]{2,62}$&quot;, var.name))
+    error_message = &quot;name must be 3 to 63 characters: a-z, 0-9 and dashes.&quot;
+  }
+}
+
+variable &quot;orders_shape&quot; {
+  description = &quot;Adds the status index, stream, expiry and point-in-time recovery&quot;
+  type        = bool
+  default     = false
+}
+
+variable &quot;deletion_protection&quot; {
+  description = &quot;Refuses to delete the table&quot;
+  type        = bool
+  default     = true
+}
+
+resource &quot;aws_dynamodb_table&quot; &quot;this&quot; {
+  name                        = var.name
+  billing_mode                = &quot;PAY_PER_REQUEST&quot;
+  hash_key                    = &quot;pk&quot;
+  deletion_protection_enabled = var.deletion_protection
+
+  attribute {
+    name = &quot;pk&quot;
+    type = &quot;S&quot;
+  }
+
+  dynamic &quot;attribute&quot; {
+    for_each = var.orders_shape ? [1] : []
+    content {
+      name = &quot;status&quot;
+      type = &quot;S&quot;
+    }
+  }
+
+  dynamic &quot;global_secondary_index&quot; {
+    for_each = var.orders_shape ? [1] : []
+    content {
+      name            = &quot;status-index&quot;
+      projection_type = &quot;KEYS_ONLY&quot;
+      key_schema {
+        attribute_name = &quot;status&quot;
+        key_type       = &quot;HASH&quot;
+      }
+    }
+  }
+
+  stream_enabled   = var.orders_shape
+  stream_view_type = var.orders_shape ? &quot;NEW_AND_OLD_IMAGES&quot; : null
+
+  point_in_time_recovery {
+    enabled = var.orders_shape
+  }
+}
+
+output &quot;name&quot; {
+  description = &quot;Table name&quot;
+  value       = aws_dynamodb_table.this.name
+}
+
+output &quot;index_arn&quot; {
+  description = &quot;ARN pattern for the table&#x27;s indexes, for IAM policies&quot;
+  value       = &quot;${aws_dynamodb_table.this.arn}/index/*&quot;
+}</pre></div></details><section class=ex><div><h3>Safe defaults</h3><p>Protects the setting that hurts most when someone changes it by accident.</p></div><div class=code><div class=bar><span>tests/table.tftest.hcl</span><button data-c=c1>Copy</button></div><pre tabindex=0 id=c1>mock_provider &quot;aws&quot; {}
+
+variables {
+  name = &quot;orders-test&quot;
+}
+
+run &quot;table_is_protected_by_default&quot; {
+  command = plan
+
+  assert {
+    condition     = aws_dynamodb_table.this.deletion_protection_enabled
+    error_message = &quot;A new table must refuse deletion by default.&quot;
+  }
+}</pre></div></section><section class=ex><div><h3>An option, on and off</h3><p>Test both sides: without the option there is no index, with it there is one.</p></div><div class=code><div class=bar><span>tests/table.tftest.hcl</span><button data-c=c2>Copy</button></div><pre tabindex=0 id=c2>run &quot;plain_table_has_no_index&quot; {
+  command = plan
+
+  assert {
+    condition     = length(aws_dynamodb_table.this.global_secondary_index) == 0
+    error_message = &quot;A plain table must have no index.&quot;
+  }
+}
+
+run &quot;orders_shape_adds_index_and_recovery&quot; {
+  command = plan
+
+  variables {
+    orders_shape = true
+  }
+
+  assert {
+    condition     = one(aws_dynamodb_table.this.global_secondary_index).name == &quot;status-index&quot;
+    error_message = &quot;The orders shape needs the status index.&quot;
+  }
+
+  assert {
+    condition     = aws_dynamodb_table.this.point_in_time_recovery[0].enabled
+    error_message = &quot;The orders shape needs point-in-time recovery.&quot;
+  }
+}</pre></div></section><section class=ex><div><h3>Bad input is refused</h3><p>The run passes only when your own rule stops the plan.</p></div><div class=code><div class=bar><span>tests/table.tftest.hcl</span><button data-c=c3>Copy</button></div><pre tabindex=0 id=c3>run &quot;upper_case_name_is_refused&quot; {
+  command = plan
+
+  variables {
+    name = &quot;Orders_Table&quot;
+  }
+
+  expect_failures = [var.name]
+}</pre></div></section><section class=ex><div><h3>A value that AWS creates</h3><p>The ARN does not exist yet, so the test supplies one. Then you can check what your code builds from it.</p></div><div class=code><div class=bar><span>tests/table.tftest.hcl</span><button data-c=c4>Copy</button></div><pre tabindex=0 id=c4>run &quot;index_arn_covers_only_this_table&quot; {
+  command = apply
+
+  override_resource {
+    target = aws_dynamodb_table.this
+    values = {
+      arn = &quot;arn:aws:dynamodb:eu-west-1:111122223333:table/orders-test&quot;
+    }
+  }
+
+  assert {
+    condition     = output.index_arn == &quot;arn:aws:dynamodb:eu-west-1:111122223333:table/orders-test/index/*&quot;
+    error_message = &quot;The index ARN must cover this table&#x27;s indexes only.&quot;
+  }
+}</pre></div></section><section class=ex><div><h3>One run uses another</h3><p>A run can read the outputs of an earlier run.</p></div><div class=code><div class=bar><span>tests/table.tftest.hcl</span><button data-c=c5>Copy</button></div><pre tabindex=0 id=c5>run &quot;copy_gets_its_own_name&quot; {
+  command = plan
+
+  variables {
+    name = &quot;${run.index_arn_covers_only_this_table.name}-copy&quot;
+  }
+
+  assert {
+    condition     = output.name == &quot;orders-test-copy&quot;
+    error_message = &quot;The copy must be named after the first table.&quot;
+  }
+}</pre></div></section></div></section>
+<section class="sea band"><div class=in><h2>Mocks test your logic, not AWS</h2>
+<div class=two><div class=panel><p class="big mag">6 of 7 caught</p><h3>With a mock</h3><ul><li>Finds wrong conditions, defaults, names and outputs<li>Skips the provider’s own checks: the undeclared index column passed all six runs<li>Invents values. Without an override, the index ARN became <code>30u3jhc3/index/*</code></ul></div>
+<div class=panel><p class="big mag">The 7th caught</p><h3>Offline plan with the real provider</h3><ul><li>Runs the provider’s checks on your computer<li>Reported: <code>all indexes must match a defined attribute</code><li>Sends nothing to AWS: the debug log showed 0 requests<li>Plan every option. With the option off as well, it also catches the plain table’s wrong index<li>Fake keys fail if the module has an AWS data source, because that does call AWS</ul></div></div>
+<div style="margin-top:28px"><div class=code><div class=bar><span>tests/provider.tftest.hcl (also run)</span><button data-c=c7>Copy</button></div><pre tabindex=0 id=c7># The real AWS provider checks the plan. Fake keys: nothing is sent to AWS.
+provider &quot;aws&quot; {
+  region                      = &quot;eu-west-1&quot;
+  access_key                  = &quot;fake&quot;
+  secret_key                  = &quot;fake&quot;
+  skip_credentials_validation = true
+  skip_requesting_account_id  = true
+  skip_metadata_api_check     = true
+}
+
+run &quot;aws_provider_accepts_the_orders_shape&quot; {
+  command = plan
+
+  variables {
+    name         = &quot;orders-test&quot;
+    orders_shape = true
+  }
+}</pre></div></div>
+<p style="margin-top:20px">If a plan test says <code>Unknown condition value</code>, the value exists only after apply. Use a mocked <code>apply</code>, or set <code>override_during = plan</code> on the override. <a href="https://developer.hashicorp.com/terraform/language/tests/mocking">Mocking reference</a></p></div></section>
+<section class=band><div class=in><h2>Test a decision, not a copy of the code</h2>
+<div class=two><div><h3>Weak: cannot fail</h3><p>This passed even after I turned protection off by default. It only compares the code with itself.</p><div class=code><div class=bar><span>Do not copy this</span><button data-c=c8>Copy</button></div><pre tabindex=0 id=c8>condition = (
+  aws_dynamodb_table.this.deletion_protection_enabled
+  == var.deletion_protection
+)</pre></div></div>
+<div><h3>Strong: states the decision</h3><p>This failed as soon as the default changed.</p><div class=code><div class=bar><span>From example 1</span><button data-c=c9>Copy</button></div><pre tabindex=0 id=c9>condition = (
+  aws_dynamodb_table.this.deletion_protection_enabled
+)</pre></div></div></div>
+<p style="margin-top:24px"><b>Check every new test once:</b> break the code on purpose and run it. If the test still passes, it protects nothing.</p>
+<h3 style="margin-top:30px">Tests are not the only guard</h3><p>Rules inside the module also protect the people who use it. <a href="https://developer.hashicorp.com/terraform/language/validate">Official comparison</a></p>
+<table class=stack><thead><tr><th>Guard<th>Runs<th>Stops the change?</thead><tbody><tr><td>Variable <code>validation</code><td>Before the plan<td data-l="Stops the change">Yes<tr><td><code>precondition</code><td>Before the resource is created<td data-l="Stops the change">Yes<tr><td><code>postcondition</code><td>After the resource is planned or created<td data-l="Stops the change">Stops what follows; does not undo<tr><td><code>check</code> block<td>At the end of plan and apply<td data-l="Stops the change">No, only a warning</tbody></table></div></section>
+<section class="band" style="padding-top:0"><div class=in><h2>Use real AWS to prove that it works</h2>
+<p>This test creates two tables, writes an item, finds it through the index, and removes everything. It passed in 85 seconds: 34 to create the table with its index, 2 for the item, 13 for the plain table, and the rest mostly clean-up.</p>
+<div class=two><div><div class=code><div class=bar><span>real.tftest.hcl (run on AWS)</span><button data-c=c10>Copy</button></div><pre tabindex=0 id=c10># Real AWS. Checks only what AWS can answer: is it created, and does it work?
+# Defaults, names and rules are the job of the mocked tests.
+provider &quot;aws&quot; {
+  region = &quot;us-east-1&quot;
+  default_tags {
+    tags = { purpose = &quot;terraform-testing-lab&quot; }
+  }
+}
+
+variable &quot;name&quot; { # given on the command line, new for each run
+  type = string
+}
+
+variables {
+  deletion_protection = false # or the clean-up fails
+}
+
+run &quot;orders_table_is_created&quot; {
+  command = apply
+
+  variables {
+    orders_shape = true
+  }
+
+  assert {
+    condition     = startswith(output.index_arn, &quot;arn:aws:dynamodb:us-east-1:&quot;)
+    error_message = &quot;The index ARN is not a DynamoDB ARN.&quot;
+  }
+}
+
+run &quot;item_is_found_through_the_index&quot; {
+  command = apply
+
+  module {
+    source = &quot;./tests/probe&quot;
+  }
+
+  variables {
+    table = run.orders_table_is_created.name
+  }
+
+  assert {
+    condition     = output.found == &quot;order-1&quot;
+    error_message = &quot;The item was not found through the status index.&quot;
+  }
+}
+
+run &quot;plain_table_is_created&quot; {
+  command   = apply
+  state_key = &quot;plain&quot;
+
+  variables {
+    name = &quot;${var.name}-plain&quot;
+  }
+}</pre></div><details><summary>Show the module that reads the item (probe)</summary><div class=code><div class=bar><span>tests/probe/main.tf</span><button data-c=c11>Copy</button></div><pre tabindex=0 id=c11># Writes one item, then reads it back through the index with the AWS CLI.
+terraform {
+  required_providers {
+    aws      = { source = &quot;hashicorp/aws&quot; }
+    external = { source = &quot;hashicorp/external&quot; }
+  }
+}
+
+variable &quot;table&quot; {
+  type = string
+}
+
+resource &quot;aws_dynamodb_table_item&quot; &quot;order&quot; {
+  table_name = var.table
+  hash_key   = &quot;pk&quot;
+  item       = jsonencode({ pk = { S = &quot;order-1&quot; }, status = { S = &quot;new&quot; } })
+}
+
+data &quot;external&quot; &quot;query&quot; {
+  program    = [&quot;bash&quot;, &quot;${path.module}/query.sh&quot;, var.table]
+  depends_on = [aws_dynamodb_table_item.order]
+}
+
+output &quot;found&quot; {
+  value = data.external.query.result.pk
+}</pre></div><div style="height:14px"></div><div class=code><div class=bar><span>tests/probe/query.sh</span><button data-c=c12>Copy</button></div><pre tabindex=0 id=c12>#!/bin/bash
+# The index is updated a moment after the write, so try for up to 20 seconds.
+for _ in $(seq 10); do
+  pk=$(aws dynamodb query --region us-east-1 --table-name &quot;$1&quot; --index-name status-index \
+    --key-condition-expression &#x27;#s = :v&#x27; --expression-attribute-names &#x27;{&quot;#s&quot;:&quot;status&quot;}&#x27; \
+    --expression-attribute-values &#x27;{&quot;:v&quot;:{&quot;S&quot;:&quot;new&quot;}}&#x27; --query &#x27;Items[0].pk.S&#x27; --output text) || exit 1
+  [ &quot;$pk&quot; != None ] &amp;&amp; break
+  sleep 2
+done
+printf &#x27;{&quot;pk&quot;:&quot;%s&quot;}&#x27; &quot;$pk&quot;</pre></div></details></div><div>
+<ul style="margin:0;padding-left:20px"><li><b>Use a separate AWS account.</b> Terratest’s authors <a href="https://terratest.gruntwork.io/docs/testing-best-practices/testing-environment/">strongly recommend</a> an environment fully apart from production.<li style="margin-top:10px"><b>Turn deletion protection off in the test.</b> I tried it with protection on: the test itself passed, AWS refused the clean-up, and the table stayed until a separate script switched protection off and deleted it.<li style="margin-top:10px"><b>Check for left-overs.</b> Terraform then ends with <code>Failure! 1 passed, 0 failed.</code> and names what is left. Give test resources one name prefix, so a script can find them. Gruntwork also runs a <a href="https://terratest.gruntwork.io/docs/testing-best-practices/cleanup/">nightly sweep</a> of its test account.<li style="margin-top:10px"><b>Deleted tables leave a backup.</b> AWS kept a system backup of each table that had point-in-time recovery: 7 after my runs, all empty.</ul><div class=panel style="margin-top:24px"><h3>What the wide policy ARN opens</h3><p>AWS’s policy simulator, for reading data (<code>dynamodb:Query</code>):</p><table class=stack><thead><tr><th>Policy covers<th>Orders index<th>Other tables</thead><tbody><tr><td>This table’s index<td data-l="Orders index">Allowed<td data-l="Other tables">Denied<tr><td><code>*</code> (fault)<td data-l="Orders index">Allowed<td data-l="Other tables"><b class=mag>Allowed</b></tbody></table></div></div></div>
+<h3 style="margin-top:32px">terraform test or Terratest?</h3>
+<table class=stack><thead><tr><th><th>terraform test<th>Terratest 2</thead><tbody><tr><td>Language<td data-l="terraform test">HCL, same as your code<td data-l=Terratest>Go 1.26 or later<tr><td>Mocked AWS<td data-l="terraform test">Yes<td data-l=Terratest>Not its purpose<tr><td>Best for<td data-l="terraform test">Module logic and simple real checks<td data-l=Terratest>Long real scenarios: retry, call an API, read a queue</tbody></table>
+<p style="margin-top:14px">I would start with <code>terraform test</code> and add Terratest only when a real check needs program code. Older Terratest examples need changes: <a href="https://github.com/gruntwork-io/terratest/releases">version 2</a> removed calls such as <code>terraform.Apply</code>.</p></div></section>
+<section class=band><div class=in><h2>In GitLab: limited runner, hand-made roles</h2>
+<p>I ran this in a real GitLab pipeline. The runner signs in to AWS without stored keys and may manage only this service. The Lambda role was made by hand, and Terraform gets its ARN as a fixed value.</p>
+<ol class=flow><li><b>GitLab job</b>Gets a signed token, only for this job<li><b>AWS sign-in</b>Accepts one project, its protected <code>main</code> branch and GitLab’s own runners<li><b>Limited role</b>Manages <code>tftest-ci-</code> names only<li><b>Pass the role</b>Hands the fixed, hand-made role to Lambda<li><b>Lambda</b>Runs with that role’s own policy</ol>
+<h3 style="margin-top:34px">Let the runner read the role, and three more mistakes show in the plan</h3>
+<p>Both runners may pass the hand-made role. The “reader” may also look at it and simulate its policy; it still cannot change it.</p>
+<div class="map wide" style="border:1px solid var(--line);max-width:900px"><ul class=key><li><b></b>Fixed runner: may only pass the role<li><u></u>Reader runner: may also read it</ul>
+<div class=zones><span>Mistake</span><div class=z5><span>Mocks</span><span>Offline plan</span><span>Plan on AWS</span><span>Apply</span><span>Use</span></div></div><ul><li><span>The value is not a role ARN</span><div class="track five" role=img aria-label="Fixed runner: Mocks. Reader runner: Mocks"><em><b></b><u></u></em><em></em><em></em><em></em><em></em></div></li><li><span>The role does not exist (typo)</span><div class="track five" role=img aria-label="Fixed runner: Apply. Reader runner: Plan on AWS"><em></em><em></em><em><u></u></em><em><b></b></em><em></em></div></li><li><span>The role trusts the wrong service</span><div class="track five" role=img aria-label="Fixed runner: Apply. Reader runner: Plan on AWS"><em></em><em></em><em><u></u></em><em><b></b></em><em></em></div></li><li><span>The runner may not pass this role</span><div class="track five" role=img aria-label="Fixed runner: Apply. Reader runner: Apply"><em></em><em></em><em></em><em><b></b><u></u></em><em></em></div></li><li><span>The role lacks a permission</span><div class="track five" role=img aria-label="Fixed runner: Use. Reader runner: Plan on AWS"><em></em><em></em><em><u></u></em><em></em><em><b></b></em></div></li><li><span>The code creates its own role</span><div class="track five" role=img aria-label="Fixed runner: Apply. Reader runner: Apply"><em></em><em></em><em></em><em><b></b><u></u></em><em></em></div></li></ul>
+<p class=note style="margin:12px 0 0">Each mark shows the first check that stopped the mistake. Up to “Plan on AWS”, nothing has been created. “Use” means the function was created and failed when it was called.</p></div>
+<div class=two style="margin-top:30px"><div><h3>What surprised me</h3><ul style="margin:0;padding-left:20px"><li><b>A wrong trust policy cost 11 minutes.</b> AWS refused at once, but the provider tried again every 10 seconds, because a new role can need time. That wait is <a href="https://github.com/hashicorp/terraform-provider-aws/blob/v6.75.0/internal/service/lambda/consts.go">fixed at 10 minutes</a> in the provider; I tried <code>timeouts</code>, and it did not help. The reader stopped after 20 seconds.<li style="margin-top:10px"><b>A typo in the role name looks like a missing right.</b> The fixed runner saw “not authorized to perform iam:PassRole”, not “role does not exist”.<li style="margin-top:10px"><b>Looking the role up breaks a fixed runner.</b> <code>data "aws_iam_role"</code> needs <code>iam:GetRole</code>, so the plan fails even when the role is fine.<li style="margin-top:10px"><b>Later changes by hand count too.</b> I removed one permission from the good role. The reader’s plan stopped in 8 seconds; the fixed runner noticed only when the function was called.</ul></div>
+<div><h3>Was the runner really limited?</h3><p>Yes. AWS refused each of these, for both runners:</p><ul style="margin:0 0 14px;padding-left:20px"><li>create a role, or change a hand-made one<li>give itself more rights<li>pass a role that is not on its list<li>become the hand-made role<li>create a table with another name<li>sign in from another branch</ul><p class=note>The branch test used the reader’s role; both roles have the same sign-in rule.</p></div></div>
+<h3 style="margin-top:34px">Copy these parts</h3>
+<div class=two><div><div class=code><div class=bar><span>IAM rights for the pipeline role</span><button data-c=c13>Copy</button></div><pre tabindex=0 id=c13>{
+  &quot;Effect&quot;: &quot;Allow&quot;,
+  &quot;Action&quot;: &quot;iam:PassRole&quot;,
+  &quot;Resource&quot;: &quot;arn:aws:iam::&lt;account&gt;:role/&lt;the hand-made role&gt;&quot;,
+  &quot;Condition&quot;: {
+    &quot;StringEquals&quot;: { &quot;iam:PassedToService&quot;: &quot;lambda.amazonaws.com&quot; }
+  }
+},
+{
+  &quot;Effect&quot;: &quot;Allow&quot;,
+  &quot;Action&quot;: [&quot;iam:GetRole&quot;, &quot;iam:SimulatePrincipalPolicy&quot;],
+  &quot;Resource&quot;: &quot;arn:aws:iam::&lt;account&gt;:role/&lt;the hand-made role&gt;&quot;
+}</pre></div><p class=note style="margin-top:10px">The second part is what makes the reader. Leave it out if your security team does not allow it: then test the real function after each deploy.</p></div><div><div class=code><div class=bar><span>module/main.tf: check the role during plan</span><button data-c=c14>Copy</button></div><pre tabindex=0 id=c14>data &quot;aws_iam_role&quot; &quot;lambda&quot; {
+  count = var.check_role ? 1 : 0
+  name  = reverse(split(&quot;/&quot;, var.lambda_role_arn))[0]
+}
+
+data &quot;aws_iam_principal_policy_simulation&quot; &quot;lambda&quot; {
+  count             = var.check_role ? 1 : 0
+  policy_source_arn = var.lambda_role_arn
+  action_names      = [&quot;dynamodb:PutItem&quot;, &quot;dynamodb:GetItem&quot;]
+  resource_arns     = [local.table_arn]
+}
+
+# inside the Lambda function
+lifecycle {
+  precondition {
+    condition     = alltrue([for r in data.aws_iam_role.lambda : strcontains(r.assume_role_policy, &quot;lambda.amazonaws.com&quot;)])
+    error_message = &quot;The role does not trust Lambda. Ask its owner to add lambda.amazonaws.com to the trust policy.&quot;
+  }
+  precondition {
+    condition     = alltrue([for s in data.aws_iam_principal_policy_simulation.lambda : s.all_allowed])
+    error_message = &quot;The role may not read and write the table. Ask its owner to allow dynamodb:PutItem and dynamodb:GetItem.&quot;
+  }
+}</pre></div></div></div>
+<div class=two style="margin-top:20px"><div><div class=code><div class=bar><span>Mocked test: a wrong fixed value</span><button data-c=c15>Copy</button></div><pre tabindex=0 id=c15>run &quot;user_arn_is_refused&quot; {
+  command = plan
+
+  variables {
+    lambda_role_arn = &quot;arn:aws:iam::111122223333:user/someone&quot;
+  }
+
+  expect_failures = [var.lambda_role_arn]
+}</pre></div></div><div><div class=code><div class=bar><span>Mocked test: a role that trusts the wrong service</span><button data-c=c16>Copy</button></div><pre tabindex=0 id=c16>run &quot;role_that_trusts_ec2_is_refused&quot; {
+  command = plan
+
+  variables {
+    check_role = true
+  }
+
+  override_data {
+    target = data.aws_iam_role.lambda
+    values = { assume_role_policy = &quot;{\&quot;Principal\&quot;:{\&quot;Service\&quot;:\&quot;ec2.amazonaws.com\&quot;}}&quot; }
+  }
+
+  expect_failures = [aws_lambda_function.writer]
+}</pre></div></div></div>
+<p class=note style="margin-top:14px">Use <code>command = plan</code> when you expect a refusal: with <code>apply</code>, a rule that already stops the plan makes the test fail. The simulator reads the role’s own policies; organisation rules or a table’s own policy can still change the result, so keep one real test.</p></div></section>
+<section class="band" style="padding-top:0"><div class=in><h2>The pipeline that ran</h2><div class=two><div><p>Checks without AWS run on every branch. The AWS jobs run only on protected <code>main</code>. <code>when: always</code> keeps the <a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">test report</a> and the clean-up, also after a failure.</p><p>With the reader, all eight cases took 2.5 minutes. With the fixed runner they took 13, nearly all of it the wrong trust policy. A single good case takes about one minute.</p><p><b>Two mistakes the real run found:</b></p><ul style="margin:0;padding-left:20px"><li>An earlier version of this page had <code>script: [trivy … HIGH,CRITICAL …]</code>. YAML splits that at the comma, and the job fails. It is a normal list now.<li style="margin-top:10px">“An error” is not “refused”. My limit test counts only a real access error from AWS; a broken sign-in had otherwise looked like success.</ul></div><div class=code><div class=bar><span>.gitlab-ci.yml</span><button data-c=c17>Copy</button></div><pre tabindex=0 id=c17># check (every branch, no AWS) -&gt; limits -&gt; aws -&gt; clean. The AWS jobs run on the protected main branch only,
+# and only while bootstrap.sh has set up the roles and the CI variables AWS_ACCOUNT_ID and RUNNER_*_ROLE_ARN.
+stages: [check, limits, aws, clean]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+variables:
+  TF_IN_AUTOMATION: &quot;true&quot;
+  CHECKPOINT_DISABLE: &quot;1&quot;
+
+.terraform:
+  image: { name: &quot;hashicorp/terraform:1.17.3&quot;, entrypoint: [&quot;&quot;] }
+
+format-and-validate:
+  extends: .terraform
+  stage: check
+  script:
+    - terraform fmt -check -recursive
+    - cd module &amp;&amp; terraform init -backend=false -lockfile=readonly
+    - terraform validate
+
+lint:
+  stage: check
+  image: { name: &quot;ghcr.io/terraform-linters/tflint:v0.66.0&quot;, entrypoint: [&quot;&quot;] }
+  script: [tflint --chdir=module]
+
+security:
+  stage: check
+  image: { name: &quot;aquasec/trivy:0.77.0&quot;, entrypoint: [&quot;&quot;] }
+  script:
+    - trivy config --severity HIGH,CRITICAL --exit-code 1 module # not inside [ ]: YAML would split at the comma
+
+mocked-tests:
+  extends: .terraform
+  stage: check
+  script:
+    - cd module &amp;&amp; terraform init -backend=false -lockfile=readonly
+    - terraform test -filter=tests/logic.tftest.hcl -junit-xml=report.xml
+  artifacts:
+    when: always
+    reports: { junit: module/report.xml }
+
+.aws:
+  extends: .terraform
+  id_tokens:
+    GITLAB_OIDC_TOKEN: { aud: &quot;https://gitlab.com&quot; }
+  before_script:
+    - apk add --quiet --no-cache bash aws-cli
+    - . scripts/sign-in.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &amp;&amp; $RUNNER_FIXED_ROLE_ARN
+
+.both-runners:
+  parallel:
+    matrix:
+      - RUNNER: fixed
+        AWS_ROLE_ARN: $RUNNER_FIXED_ROLE_ARN
+      - RUNNER: reader
+        AWS_ROLE_ARN: $RUNNER_READER_ROLE_ARN
+
+runner-is-limited:
+  extends: [.aws, .both-runners]
+  stage: limits
+  script: [bash scripts/limits.sh $RUNNER]
+  artifacts: { when: always, paths: [results/], expire_in: 30 days }
+
+cases:
+  extends: [.aws, .both-runners]
+  stage: aws
+  script: [bash scripts/run-cases.sh $RUNNER]
+  artifacts:
+    when: always
+    paths: [results/]
+    expire_in: 30 days
+    reports: { junit: &quot;results/*/report.xml&quot; }
+
+clean:
+  extends: .aws
+  stage: clean
+  variables: { AWS_ROLE_ARN: $RUNNER_FIXED_ROLE_ARN }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH &amp;&amp; $RUNNER_FIXED_ROLE_ARN
+      when: always
+  script: [bash scripts/clean.sh]
+
+# Started by hand for one test: the role must refuse any other branch.
+other-branch-is-refused:
+  extends: .aws
+  stage: limits
+  variables: { AWS_ROLE_ARN: $TRUST_TEST_ROLE_ARN }
+  rules:
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH &amp;&amp; $TRUST_TEST_ROLE_ARN
+  script:
+    - test -z &quot;$RUNNER_FIXED_ROLE_ARN&quot; &amp;&amp; echo &quot;protected variables are not visible on this branch&quot;
+    - if out=$(aws sts get-caller-identity --query Arn --output text 2&gt;&amp;1); then echo &quot;SURPRISE - this branch could sign in&quot;; exit 1; fi
+    - echo &quot;$out&quot; | grep &quot;Not authorized to perform sts:AssumeRoleWithWebIdentity&quot;</pre></div></div></div></section>
+<section class="sea band"><div class=in><h2>Your repositories: 2 of 10 projects have tests</h2>
+<p>I counted Terraform projects in your local copies; a project stored on both GitHub and GitLab counts once. The two tested projects have 17 runs, all with mocks. Nothing was changed.</p>
+<table class=stack><thead><tr><th>Start here<th>First tests<th>Why</thead><tbody>
+<tr><td>Order service<td>One refused-input run for each of its 4 input rules<td>62 resources, 4 rules, no test. The mock-server project has the same 4 rules, so the tests can be reused.
+<tr><td>Queue and Lambda lab<td>The timeout rule: exactly 6 times, just below, and the “unsafe” exception<td>It is real arithmetic, and easy to break
+<tr><td>Backup course<td>The table module: option on, option off, with and without seed data<td>Examples 1 and 2 above fit almost unchanged
+<tr><td>GitLab demo<td>Wrong environment name; short image tag<td>These two rules guard production deploys</tbody></table></div></section>
+<section class=band><div class=in><h2>Use Terraform 1.11 or later for tests</h2>
+<ol class=ver><li><b>1.6</b><code>terraform test</code><li><b>1.7</b>Mocks and overrides<li><b>1.11</b>Mock values during plan, JUnit report, <code>state_key</code><li><b>1.12</b>Runs in parallel<li><b>1.15</b>Functions inside mocks<li><b>1.17</b>Mocks for ephemeral resources</ol>
+<p><b>Do not build on these yet:</b> <code>skip_cleanup</code>, <code>backend</code> inside a run, and <code>terraform test cleanup</code> are still listed as experimental in the <a href="https://github.com/hashicorp/terraform/blob/v1.17/CHANGELOG.md">1.17 changelog</a>.</p>
+<p><b>OpenTofu</b> has its own <code>tofu test</code> with mocks. Its <a href="https://opentofu.org/docs/cli/commands/test/">manual</a> does not mention <code>override_during</code>, <code>state_key</code> or a JUnit report, so check those before you share test files between both tools.</p>
+<h3 style="margin-top:28px">Sources and limits</h3><p>Terraform facts come from HashiCorp’s pages on <a href="https://developer.hashicorp.com/terraform/language/tests">test files</a>, <a href="https://developer.hashicorp.com/terraform/language/tests/mocking">mocks</a>, <a href="https://developer.hashicorp.com/terraform/cli/commands/test">the test command</a> and <a href="https://developer.hashicorp.com/terraform/language/validate">validation</a>, and from the <a href="https://github.com/hashicorp/terraform/blob/v1.11/CHANGELOG.md">1.11</a> and <a href="https://github.com/hashicorp/terraform/blob/v1.17/CHANGELOG.md">1.17</a> changelogs. Tool facts come from <a href="https://trivy.dev/latest/docs/coverage/iac/terraform/">Trivy</a>, <a href="https://github.com/gruntwork-io/terratest/releases">Terratest</a>, <a href="https://opentofu.org/docs/cli/commands/test/">OpenTofu</a> and <a href="https://docs.gitlab.com/ci/testing/unit_test_reports/">GitLab</a>.</p>
+<p>The fault experiment is mine: one small module and seven faults I chose. It shows how the layers differ, not how many faults they catch in general. The AWS runs used one region on 27 December 2026 and about 14 short-lived tables; I wrote down 12 expected results first, and all were right. My first AWS run failed because of a mistake in my test file. In GitLab I tested one Lambda service, two runner roles and eight cases each; all 16 results matched the list I saved before. The first test choices and the Terratest advice are my judgement.</p></div></section>
+</main><script>{document.addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const p=document.getElementById(b.dataset.c);const say=t=>{b.textContent=t;setTimeout(()=>b.textContent='Copy',1500)};navigator.clipboard.writeText(p.textContent).then(()=>say('Copied'),()=>{getSelection().selectAllChildren(p);say('Selected')})})}</script></body></html>

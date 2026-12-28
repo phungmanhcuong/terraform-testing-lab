@@ -1,0 +1,3 @@
+plan both options, good: Success! 2 passed, 0 failed.
+plan both options, 2-plain-table-gets-index: Failure! 1 passed, 1 failed.
+plan both options, 7-index-column-not-declared: Failure! 0 passed, 1 failed, 1 skipped.

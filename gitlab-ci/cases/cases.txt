@@ -1,0 +1,9 @@
+# case|role given to Terraform|stopped by (fixed)|stopped by (reader)|message (fixed)|message (reader)
+0-good-role|role/tftest-ci-lambda-good|nothing|nothing||
+1-not-a-role-arn|user/someone|mocked|mocked|must be a role ARN|must be a role ARN
+2-role-does-not-exist|role/tftest-ci-lambda-god|apply|plan|iam:PassRole|NoSuchEntity
+3-role-trusts-wrong-service|role/tftest-ci-lambda-wrong-trust|apply|plan|cannot be assumed by Lambda|does not trust Lambda
+4-runner-may-not-pass-role|role/tftest-ci-lambda-not-allowed|apply|apply|iam:PassRole|iam:PassRole
+5-policy-lacks-table-access|role/tftest-ci-lambda-no-write|use|plan|dynamodb:PutItem|may not read and write the table
+6-code-creates-a-role|role/tftest-ci-lambda-good|apply|apply|iam:CreateRole|iam:CreateRole
+7-code-looks-the-role-up|role/tftest-ci-lambda-good|plan|nothing|iam:GetRole|

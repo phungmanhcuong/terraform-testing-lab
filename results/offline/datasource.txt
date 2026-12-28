@@ -1,0 +1,17 @@
+tests/fake.tftest.hcl... in progress
+  run "reads_aws_data"... fail
+
+Error: reading STS Caller Identity
+
+  with data.aws_caller_identity.me,
+  on main.tf line 1, in data "aws_caller_identity" "me":
+   1: data "aws_caller_identity" "me" {}
+
+operation error STS: GetCallerIdentity, https response error StatusCode: 403,
+RequestID: 6c8f28bf-03e2-4a28-ad2e-99f6e1f118b4, api error
+InvalidClientTokenId: The security token included in the request is invalid.
+tests/fake.tftest.hcl... tearing down
+tests/fake.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
+exit 1

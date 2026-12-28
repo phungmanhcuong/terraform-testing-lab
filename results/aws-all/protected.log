@@ -1,0 +1,16 @@
+tests/protected.tftest.hcl... in progress
+  run "protected_table"... pass
+tests/protected.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/protected.tftest.hcl/protected_table.
+
+Error: deleting AWS DynamoDB Table (tftest-0841fec5-protected): operation error DynamoDB: DeleteTable, https response error StatusCode: 400, RequestID: EPBRJU2D7D1AHTINLIJPUFH5TNVV4KQNSO5AEMVJF66Q9ASUAAJG, api error ValidationException: Resource cannot be deleted as it is currently protected against deletion. Disable deletion protection first.
+
+
+Terraform left the following resources in state after executing
+tests/protected.tftest.hcl/protected_table, and they need to be cleaned up
+manually:
+  - aws_dynamodb_table.this
+tests/protected.tftest.hcl... fail
+
+Failure! 1 passed, 0 failed.

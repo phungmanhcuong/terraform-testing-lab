@@ -1,0 +1,98 @@
+# check (every branch, no AWS) -> limits -> aws -> clean. The AWS jobs run on the protected main branch only,
+# and only while bootstrap.sh has set up the roles and the CI variables AWS_ACCOUNT_ID and RUNNER_*_ROLE_ARN.
+stages: [check, limits, aws, clean]
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH
+
+variables:
+  TF_IN_AUTOMATION: "true"
+  CHECKPOINT_DISABLE: "1"
+
+.terraform:
+  image: { name: "hashicorp/terraform:1.17.3", entrypoint: [""] }
+
+format-and-validate:
+  extends: .terraform
+  stage: check
+  script:
+    - terraform fmt -check -recursive
+    - cd module && terraform init -backend=false -lockfile=readonly
+    - terraform validate
+
+lint:
+  stage: check
+  image: { name: "ghcr.io/terraform-linters/tflint:v0.66.0", entrypoint: [""] }
+  script: [tflint --chdir=module]
+
+security:
+  stage: check
+  image: { name: "aquasec/trivy:0.77.0", entrypoint: [""] }
+  script:
+    - trivy config --severity HIGH,CRITICAL --exit-code 1 module # not inside [ ]: YAML would split at the comma
+
+mocked-tests:
+  extends: .terraform
+  stage: check
+  script:
+    - cd module && terraform init -backend=false -lockfile=readonly
+    - terraform test -filter=tests/logic.tftest.hcl -junit-xml=report.xml
+  artifacts:
+    when: always
+    reports: { junit: module/report.xml }
+
+.aws:
+  extends: .terraform
+  id_tokens:
+    GITLAB_OIDC_TOKEN: { aud: "https://gitlab.com" }
+  before_script:
+    - apk add --quiet --no-cache bash aws-cli
+    - . scripts/sign-in.sh
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $RUNNER_FIXED_ROLE_ARN
+
+.both-runners:
+  parallel:
+    matrix:
+      - RUNNER: fixed
+        AWS_ROLE_ARN: $RUNNER_FIXED_ROLE_ARN
+      - RUNNER: reader
+        AWS_ROLE_ARN: $RUNNER_READER_ROLE_ARN
+
+runner-is-limited:
+  extends: [.aws, .both-runners]
+  stage: limits
+  script: [bash scripts/limits.sh $RUNNER]
+  artifacts: { when: always, paths: [results/], expire_in: 30 days }
+
+cases:
+  extends: [.aws, .both-runners]
+  stage: aws
+  script: [bash scripts/run-cases.sh $RUNNER]
+  artifacts:
+    when: always
+    paths: [results/]
+    expire_in: 30 days
+    reports: { junit: "results/*/report.xml" }
+
+clean:
+  extends: .aws
+  stage: clean
+  variables: { AWS_ROLE_ARN: $RUNNER_FIXED_ROLE_ARN }
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $RUNNER_FIXED_ROLE_ARN
+      when: always
+  script: [bash scripts/clean.sh]
+
+# Started by hand for one test: the role must refuse any other branch.
+other-branch-is-refused:
+  extends: .aws
+  stage: limits
+  variables: { AWS_ROLE_ARN: $TRUST_TEST_ROLE_ARN }
+  rules:
+    - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH && $TRUST_TEST_ROLE_ARN
+  script:
+    - test -z "$RUNNER_FIXED_ROLE_ARN" && echo "protected variables are not visible on this branch"
+    - if out=$(aws sts get-caller-identity --query Arn --output text 2>&1); then echo "SURPRISE - this branch could sign in"; exit 1; fi
+    - echo "$out" | grep "Not authorized to perform sts:AssumeRoleWithWebIdentity"

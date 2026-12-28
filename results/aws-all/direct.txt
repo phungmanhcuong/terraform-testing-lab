@@ -1,0 +1,2 @@
+
+aws: [ERROR]: An error occurred (ValidationException) when calling the CreateTable operation: One or more parameter values were invalid: Some index key attributes are not defined in AttributeDefinitions. Keys: [status], AttributeDefinitions: [pk]

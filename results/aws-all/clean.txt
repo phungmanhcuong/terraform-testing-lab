@@ -1,0 +1,2 @@
+deleting left-over tftest-0841fec5-protected
+tftest- tables in AWS now: 0

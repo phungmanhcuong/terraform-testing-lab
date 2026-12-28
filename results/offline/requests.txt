@@ -1,0 +1,3 @@
+table: 0 AWS requests
+provider: 0 AWS requests
+datasource: 1 AWS requests

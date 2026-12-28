@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?><testsuites>
+  <testsuite name="tests/real.tftest.hcl" tests="3" skipped="0" failures="0" errors="0">
+    <testcase name="orders_table_is_created" classname="tests/real.tftest.hcl" time="33.69159" timestamp="2026-12-27T15:18:19Z"></testcase>
+    <testcase name="item_is_found_through_the_index" classname="tests/real.tftest.hcl" time="1.<account>0001" timestamp="2026-12-27T15:18:53Z"></testcase>
+    <testcase name="plain_table_is_created" classname="tests/real.tftest.hcl" time="12.965501" timestamp="2026-12-27T15:18:54Z"></testcase>
+  </testsuite>
+</testsuites>

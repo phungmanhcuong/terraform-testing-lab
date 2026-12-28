@@ -1,0 +1,40 @@
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/table.tftest.hcl... in progress
+  run "table_is_protected_by_default"... pass
+  run "plain_table_has_no_index"... pass
+  run "orders_shape_adds_index_and_recovery"... pass
+  run "upper_case_name_is_refused"... pass
+  run "index_arn_covers_only_this_table"... pass
+  run "copy_gets_its_own_name"... pass
+tests/table.tftest.hcl... tearing down
+tests/table.tftest.hcl... pass
+
+Success! 6 passed, 0 failed.
+tests/provider.tftest.hcl... in progress
+  run "aws_provider_accepts_the_orders_shape"... fail
+
+Error: all indexes must match a defined attribute. Unmatched indexes: ["status"]
+
+  with aws_dynamodb_table.this,
+  on main.tf line 32, in resource "aws_dynamodb_table" "this":
+  32: resource "aws_dynamodb_table" "this" {
+
+tests/provider.tftest.hcl... tearing down
+tests/provider.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

@@ -1,0 +1,26 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... pass
+  run "item_is_found_through_the_index"... pass
+  run "plain_table_is_created"... fail
+
+Warning: Variable referenced without definition
+
+  on tests/real.tftest.hcl line 49, in run "plain_table_is_created":
+  49:     name = "${var.name}-plain"
+
+Variable "name" was referenced without providing a definition. Referencing
+undefined variables within Terraform Test files is deprecated, please add a
+`variable` block into the relevant test file to provide a definition for the
+variable. This will become required in future versions of Terraform.
+
+Error: Variables not allowed
+
+  on <value for var.name> line 1:
+  (source code not available)
+
+Variables may not be used here.
+
+tests/real.tftest.hcl... tearing down
+tests/real.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
