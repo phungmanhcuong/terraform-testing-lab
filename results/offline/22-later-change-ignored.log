@@ -1,0 +1,57 @@
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/table.tftest.hcl... in progress
+  run "table_is_protected_by_default"... pass
+  run "plain_table_has_no_index"... pass
+  run "orders_shape_adds_index_and_recovery"... pass
+  run "upper_case_name_is_refused"... pass
+  run "index_arn_covers_only_this_table"... pass
+  run "copy_gets_its_own_name"... pass
+tests/table.tftest.hcl... tearing down
+tests/table.tftest.hcl... pass
+
+Success! 6 passed, 0 failed.
+tests/more.tftest.hcl... in progress
+  run "protection_can_be_turned_off"... pass
+  run "plain_table_has_no_extras"... pass
+  run "orders_stream_has_old_and_new_values"... pass
+  run "shortest_name_is_accepted"... pass
+  run "longest_name_is_accepted"... pass
+  run "too_short_name_is_refused"... pass
+  run "too_long_name_is_refused"... pass
+  run "name_starting_with_a_digit_is_refused"... pass
+  run "plain_table_exists"... pass
+  run "recovery_can_be_turned_on_later"... fail
+
+Error: Test assertion failed
+
+  on tests/more.tftest.hcl line 109, in run "recovery_can_be_turned_on_later":
+ 109:     condition     = aws_dynamodb_table.this.point_in_time_recovery[0].enabled
+    ├────────────────
+    │ aws_dynamodb_table.this.point_in_time_recovery[0].enabled is false
+
+Recovery must be turned on for a table that already exists.
+tests/more.tftest.hcl... tearing down
+tests/more.tftest.hcl... fail
+
+Failure! 9 passed, 1 failed.
+tests/provider.tftest.hcl... in progress
+  run "aws_provider_accepts_the_orders_shape"... pass
+tests/provider.tftest.hcl... tearing down
+tests/provider.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

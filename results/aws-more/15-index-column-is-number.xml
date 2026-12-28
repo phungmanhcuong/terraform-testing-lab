@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><testsuites>
+  <testsuite name="tests/real.tftest.hcl" tests="3" skipped="1" failures="0" errors="1">
+    <testcase name="orders_table_is_created" classname="tests/real.tftest.hcl" time="33.17748" timestamp="2026-12-28T00:32:25Z"></testcase>
+    <testcase name="item_is_found_through_the_index" classname="tests/real.tftest.hcl" time="0.331483" timestamp="2026-12-28T00:32:58Z">
+      <error message="Encountered an error"><![CDATA[
+Error: creating DynamoDB Table (tftest-6ad56020-15) Item: operation error DynamoDB: PutItem, https response error StatusCode: 400, RequestID: 0COL655Q42QGVR86HAC0CNQ863VV4KQNSO5AEMVJF66Q9ASUAAJG, api error ValidationException: One or more parameter values were invalid: Type mismatch for Index Key status Expected: N Actual: S IndexName: status-index
+
+  with aws_dynamodb_table_item.order,
+  on tests/probe/main.tf line 13, in resource "aws_dynamodb_table_item" "order":
+  13: resource "aws_dynamodb_table_item" "order" {
+
+]]></error>
+    </testcase>
+    <testcase name="plain_table_is_created" classname="tests/real.tftest.hcl">
+      <skipped message="Testcase skipped due to a previous testcase error"><![CDATA[Previous testcase "item_is_found_through_the_index" ended in error, which caused the remaining tests in the file to be skipped]]></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

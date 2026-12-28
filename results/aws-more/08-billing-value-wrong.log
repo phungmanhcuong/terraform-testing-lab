@@ -1,0 +1,15 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... fail
+
+Error: expected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND
+
+  with aws_dynamodb_table.this,
+  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+  34:   billing_mode                = "ON_DEMAND"
+
+  run "item_is_found_through_the_index"... skip
+  run "plain_table_is_created"... skip
+tests/real.tftest.hcl... tearing down
+tests/real.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 2 skipped.

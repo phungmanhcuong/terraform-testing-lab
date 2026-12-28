@@ -1,0 +1,15 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... fail
+
+Error: creating AWS DynamoDB Table (tftest-6ad56020-11): write capacity must be > 0 when billing mode is PROVISIONED
+
+  with aws_dynamodb_table.this,
+  on main.tf line 32, in resource "aws_dynamodb_table" "this":
+  32: resource "aws_dynamodb_table" "this" {
+
+  run "item_is_found_through_the_index"... skip
+  run "plain_table_is_created"... skip
+tests/real.tftest.hcl... tearing down
+tests/real.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 2 skipped.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?><testsuites>
+  <testsuite name="tests/real.tftest.hcl" tests="3" skipped="0" failures="0" errors="1">
+    <testcase name="orders_table_is_created" classname="tests/real.tftest.hcl" time="33.269162" timestamp="2026-12-28T00:34:22Z"></testcase>
+    <testcase name="item_is_found_through_the_index" classname="tests/real.tftest.hcl" time="1.620717" timestamp="2026-12-28T00:34:55Z"></testcase>
+    <testcase name="plain_table_is_created" classname="tests/real.tftest.hcl" time="0.002988" timestamp="2026-12-28T00:34:56Z">
+      <error message="Encountered an error"><![CDATA[
+Error: Invalid Attribute Combination
+
+  with aws_dynamodb_table.this,
+  on main.tf line 63, in resource "aws_dynamodb_table" "this":
+  63:   stream_enabled   = true
+
+Attribute "stream_view_type" must be specified when "stream_enabled" is "true".
+]]></error>
+    </testcase>
+  </testsuite>
+</testsuites>

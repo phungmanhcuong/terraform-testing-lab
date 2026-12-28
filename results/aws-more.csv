@@ -1,0 +1,16 @@
+08-billing-value-wrong,CAUGHT in orders_table_is_created,3 s
+09-option-not-used,pass,67 s
+10-reference-has-typo,CAUGHT in orders_table_is_created,3 s
+11-capacity-missing,CAUGHT in orders_table_is_created,2 s
+12-main-key-not-declared,CAUGHT in orders_table_is_created,2 s
+13-index-name-changed,CAUGHT in item_is_found_through_the_index,45 s
+14-index-uses-other-column,CAUGHT in item_is_found_through_the_index,52 s
+15-index-column-is-number,CAUGHT in item_is_found_through_the_index,50 s
+16-protection-option-ignored,CAUGHT at clean-up,51 s
+17-stream-never-on,pass,75 s
+18-stream-without-old-values,pass,66 s
+19-index-copies-everything,pass,67 s
+20-name-limit-too-long,pass,80 s
+21-policy-arn-without-index,pass,81 s
+22-later-change-ignored,pass,67 s
+23-plain-table-gets-stream,CAUGHT in plain_table_is_created,45 s

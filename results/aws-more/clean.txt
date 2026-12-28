@@ -1,0 +1,3 @@
+deleting left-over tftest-6ad56020-16
+deleting left-over tftest-6ad56020-16-plain
+tftest- tables in AWS now: 0

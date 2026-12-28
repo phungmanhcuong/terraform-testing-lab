@@ -1,0 +1,8 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... pass
+  run "item_is_found_through_the_index"... pass
+  run "plain_table_is_created"... pass
+tests/real.tftest.hcl... tearing down
+tests/real.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.

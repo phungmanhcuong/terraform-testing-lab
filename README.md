@@ -1,42 +1,39 @@
 # Terraform testing lab
 
-Which Terraform test finds which mistake? This lab puts 7 mistakes into a small module, runs 4 kinds of check on each, and records what was caught.
+Which Terraform test finds which mistake? This lab puts 23 mistakes into a small module, runs 5 checks on each, and records what was caught.
 
 ```mermaid
 flowchart LR
-    code["Terraform module<br/>good, or with 1 of 7 faults"] --> s["Static checks<br/>caught 0 of 7"]
-    s --> m["Mocked tests<br/>caught 6 of 7"]
-    m --> o["Offline plan<br/>caught 1 of 7"]
-    o --> a["Real AWS<br/>caught 4 of 7"]
-    subgraph free ["No AWS login, no cost"]
-        s
-        m
-        o
-    end
-    subgraph paid ["AWS login"]
-        a
-    end
-    classDef none fill:#e8eaed,stroke:#5f6368,color:#202124
-    classDef good fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
-    class s none
-    class m,o,a good
+    code["Terraform module<br/>with 1 of<br/>23 faults"] --> s["Static<br/>checks<br/><b>4</b>"]
+    s -->|"+9"| m["Mocked tests,<br/>first set<br/><b>13</b>"]
+    m -->|"+2"| o["Offline<br/>plan<br/><b>15</b>"]
+    o -->|"+5"| m2["Mocked tests,<br/>second set<br/><b>20</b>"]
+    m2 -->|"+3"| a["Real<br/>AWS<br/><b>23</b>"]
+    classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
+    classDef paid fill:#fde3cf,stroke:#b34700,color:#3d1a00
+    class s,m,o,m2 free
+    class a paid
 ```
 
-**Main result:** mocked tests and the offline plan together caught all 7 faults, without AWS. Real AWS is still needed to show that the resources can be created and work.
+The numbers are the faults caught so far. Blue needs no AWS login and costs nothing. Orange needs AWS.
+
+- **20 of 23 faults were caught without AWS.** Before the second set of mocked tests it was 15: write a test for every option, in both directions.
+- **3 faults were found only on real AWS**, all by creating or using the table: capacity missing, index on another column, index column with the wrong type.
+- **9 faults did not show on AWS at all and were caught only by mocked tests** that state the wanted value, such as a stream that is never on.
 
 | Read | To learn |
 |---|---|
 | [How the tests work](docs/how-the-tests-work.md) | the module, each kind of test, each fault |
 | [GitLab CI lab](gitlab-ci/README.md) | a pipeline with a limited runner and IAM roles made by hand |
 | [Expected results](EXPECTED.md) | what was predicted before the first AWS run |
-| `page/index.html` | the full guide; clone the repository and open it in a browser |
+| `page/index.html` | the full guide for faults 1 to 7; clone the repository and open it in a browser |
 
 ## Which test do I need?
 
 ```mermaid
 flowchart TD
     q{"What do you want to know?"}
-    q -->|"Are my defaults, options<br/>and input rules right?"| m["Mocked test<br/><code>module/tests/table.tftest.hcl</code>"]
+    q -->|"Are my defaults, options<br/>and input rules right?"| m["Mocked tests<br/><code>module/tests/table.tftest.hcl</code><br/><code>module/tests/more.tftest.hcl</code>"]
     q -->|"Does the AWS provider<br/>accept my settings?"| o["Offline plan with fake keys<br/><code>module/tests/provider.tftest.hcl</code>"]
     q -->|"Can AWS create it,<br/>and does it work?"| a["Real AWS test<br/><code>aws/real.tftest.hcl</code>"]
     q -->|"Is the pipeline's role<br/>allowed to do it?"| g["Pipeline test<br/><code>gitlab-ci/</code>"]
@@ -65,9 +62,10 @@ flowchart LR
 
 | Command | What it does | Time | Cost |
 |---|---|---|---|
-| `./run-offline.sh` | good module and 7 faults: static checks, mocked tests, offline plan | about 1 minute | none, no login |
+| `./run-offline.sh` | good module and 23 faults: static checks, mocked tests, offline plan | about 1 minute | none, no login |
 | `./run-aws.sh good` | creates 2 tables, writes and reads one item, deletes them | about 1.5 minutes | under US$0.01 |
-| `./run-aws.sh all` | the 7 faults, deletion protection and the policy check | about 5 minutes | under US$0.01 |
+| `./run-aws.sh all` | faults 1 to 7, deletion protection and the policy check | about 5 minutes | under US$0.01 |
+| `./run-aws.sh more` | faults 8 to 23 | about 5.5 minutes | under US$0.01 |
 | `./check-clean.sh` | lists test tables still in AWS (should be 0) | seconds | none |
 
 ## What protects your AWS account
@@ -88,26 +86,43 @@ flowchart TD
     class s1,s2 stop
 ```
 
-AWS keeps a system backup for 35 days when a table with point-in-time recovery is deleted. These backups were empty and are free.
+AWS keeps a system backup for 35 days when a table with point-in-time recovery is deleted. These backups are free.
 
 ## Results
 
-27 December 2026, Terraform 1.17.3, AWS provider 6.75.0.
+27 and 28 December 2026, Terraform 1.17.3, AWS provider 6.75.0. Each fault is one patch in `faults/`.
 
-| Fault | Static checks | Mocked tests | Offline plan | Real AWS |
-|---|---|---|---|---|
-| 1 Protection off by default | - | **caught** | - | - |
-| 2 Plain table gets an index | - | **caught** | - (1) | **caught** |
-| 3 Recovery never on | - | **caught** | - | - |
-| 4 Name rule too loose | - | **caught** | - | - |
-| 5 Policy ARN too wide | - | **caught** | - | **caught** |
-| 6 Output is fixed | - | **caught** | - | **caught** |
-| 7 Index column not declared | - | - | **caught** | **caught** |
-| **Caught** | **0** | **6** | **1** | **4** |
+| Fault | Static | Mocked, first set | Mocked, second set | Offline plan | Real AWS |
+|---|---|---|---|---|---|
+| 1 Protection off by default | - | **caught** | - | - | - |
+| 2 Plain table gets an index | - | **caught** | - | - (1) | **caught** |
+| 3 Recovery never on | - | **caught** | **caught** | - | - |
+| 4 Name rule too loose | - | **caught** | **caught** | - | - |
+| 5 Policy ARN too wide | - | **caught** | - | - | **caught** |
+| 6 Output is fixed | - | **caught** | - | - | **caught** |
+| 7 Index column not declared | - | - | - | **caught** | **caught** |
+| 8 Billing value wrong | **caught** | **caught** | **caught** | **caught** | **caught** |
+| 9 Option not used | **caught** | - | - | - | - |
+| 10 Reference has a typo | **caught** | **caught** | **caught** | **caught** | **caught** |
+| 11 Capacity missing | - | - | - | - | **caught** |
+| 12 Main key not declared | - | - | - | **caught** | **caught** |
+| 13 Index name changed | - | **caught** | - | - | **caught** |
+| 14 Index uses another column | - | - | - | - | **caught** |
+| 15 Index column is a number | - | - | - | - | **caught** |
+| 16 Protection option ignored | **caught** | - | **caught** | - | **caught** |
+| 17 Stream never on | - | - | **caught** | - | - |
+| 18 Stream without old values | - | - | **caught** | - | - |
+| 19 Index copies everything | - | - | **caught** | - | - |
+| 20 Name limit too long | - | - | **caught** | - | - |
+| 21 Policy ARN without index | - | **caught** | - | - | - |
+| 22 Later change ignored | - | - | **caught** | - | - |
+| 23 Plain table gets a stream | - | **caught** | **caught** | - | **caught** |
+| **Caught** | **4** | **11** | **11** | **4** | **13** |
 
 (1) Caught when the plan is made for both values of the option: `faults/plan-both-options.tftest.hcl`.
 
-- All 12 expectations in [EXPECTED.md](EXPECTED.md), written before the AWS runs, were right.
+- **Predictions:** [EXPECTED.md](EXPECTED.md) was written before the runs. Faults 1 to 7: all 12 right. Faults 8 to 23: 77 of 80 right, and all 16 for AWS. Wrong were: 11 (offline plan accepts it), 16 (TFLint sees the unused option) and 23 (the mocked provider knows this rule). The second set also caught fault 3, which was not expected.
+- Fault 21 was rewritten after its first offline run: TFLint had complained about its style, not about the mistake.
 - The first AWS run (`results/aws-good-first-try`) failed because of a mistake in the test file, not in the module.
 - Account numbers are removed from the logs. `111122223333` is AWS's example number.
 
@@ -117,7 +132,7 @@ AWS keeps a system backup for 35 days when a table with point-in-time recovery i
 flowchart LR
     root["terraform-testing-lab"]
     root --> module["<code>module/</code><br/>the example and its offline tests"]
-    root --> faults["<code>faults/</code><br/>the 7 faults, as patches"]
+    root --> faults["<code>faults/</code><br/>the 23 faults, as patches"]
     root --> aws["<code>aws/</code><br/>the tests on real AWS"]
     root --> ci["<code>gitlab-ci/</code><br/>the pipeline lab"]
     root --> results["<code>results/</code><br/>all logs and tables"]

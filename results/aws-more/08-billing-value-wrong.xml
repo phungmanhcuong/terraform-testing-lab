@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><testsuites>
+  <testsuite name="tests/real.tftest.hcl" tests="3" skipped="2" failures="0" errors="1">
+    <testcase name="orders_table_is_created" classname="tests/real.tftest.hcl" time="0.76553" timestamp="2026-12-28T00:32:22Z">
+      <error message="Encountered an error"><![CDATA[
+Error: expected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND
+
+  with aws_dynamodb_table.this,
+  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+  34:   billing_mode                = "ON_DEMAND"
+
+]]></error>
+    </testcase>
+    <testcase name="item_is_found_through_the_index" classname="tests/real.tftest.hcl">
+      <skipped message="Testcase skipped due to a previous testcase error"><![CDATA[Previous testcase "orders_table_is_created" ended in error, which caused the remaining tests in the file to be skipped]]></skipped>
+    </testcase>
+    <testcase name="plain_table_is_created" classname="tests/real.tftest.hcl">
+      <skipped message="Testcase skipped due to a previous testcase error"><![CDATA[Previous testcase "orders_table_is_created" ended in error, which caused the remaining tests in the file to be skipped]]></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,65 @@
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mReference to undeclared resource[0m
+[31m│[0m [0m
+[31m│[0m [0m[0m  on main.tf line 73, in output "name":
+[31m│[0m [0m  73:   value       = [4maws_dynamodb_table.main[0m.name[0m
+[31m│[0m [0m
+[31m│[0m [0mA managed resource "aws_dynamodb_table" "main" has not been declared in the
+[31m│[0m [0mroot module.
+[31m╵[0m[0m
+tests/table.tftest.hcl... in progress
+  run "table_is_protected_by_default"... fail
+
+Error: Reference to undeclared resource
+
+  on main.tf line 73, in output "name":
+  73:   value       = aws_dynamodb_table.main.name
+
+A managed resource "aws_dynamodb_table" "main" has not been declared in the
+root module.
+  run "plain_table_has_no_index"... skip
+  run "orders_shape_adds_index_and_recovery"... skip
+  run "upper_case_name_is_refused"... skip
+  run "index_arn_covers_only_this_table"... skip
+  run "copy_gets_its_own_name"... skip
+tests/table.tftest.hcl... tearing down
+tests/table.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 5 skipped.
+tests/more.tftest.hcl... in progress
+  run "protection_can_be_turned_off"... fail
+
+Error: Reference to undeclared resource
+
+  on main.tf line 73, in output "name":
+  73:   value       = aws_dynamodb_table.main.name
+
+A managed resource "aws_dynamodb_table" "main" has not been declared in the
+root module.
+  run "plain_table_has_no_extras"... skip
+  run "orders_stream_has_old_and_new_values"... skip
+  run "shortest_name_is_accepted"... skip
+  run "longest_name_is_accepted"... skip
+  run "too_short_name_is_refused"... skip
+  run "too_long_name_is_refused"... skip
+  run "name_starting_with_a_digit_is_refused"... skip
+  run "plain_table_exists"... skip
+  run "recovery_can_be_turned_on_later"... skip
+tests/more.tftest.hcl... tearing down
+tests/more.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 9 skipped.
+tests/provider.tftest.hcl... in progress
+  run "aws_provider_accepts_the_orders_shape"... fail
+
+Error: Reference to undeclared resource
+
+  on main.tf line 73, in output "name":
+  73:   value       = aws_dynamodb_table.main.name
+
+A managed resource "aws_dynamodb_table" "main" has not been declared in the
+root module.
+tests/provider.tftest.hcl... tearing down
+tests/provider.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

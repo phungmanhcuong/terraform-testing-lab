@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?><testsuites>
+  <testsuite name="tests/real.tftest.hcl" tests="3" skipped="1" failures="0" errors="1">
+    <testcase name="orders_table_is_created" classname="tests/real.tftest.hcl" time="33.29095" timestamp="2026-12-28T00:33:29Z"></testcase>
+    <testcase name="item_is_found_through_the_index" classname="tests/real.tftest.hcl" time="1.650372" timestamp="2026-12-28T00:34:03Z">
+      <error message="Encountered an error"><![CDATA[
+Error: External Program Execution Failed
+
+  with data.external.query,
+  on tests/probe/main.tf line 20, in data "external" "query":
+  20:   program    = ["bash", "${path.module}/query.sh", var.table]
+
+The data source received an unexpected error while attempting to execute the
+program.
+
+Program: /bin/bash
+Error Message: 
+aws: [ERROR]: An error occurred (ValidationException) when calling the Query
+operation: The table does not have the specified index: status-index
+
+State: exit status 1
+]]></error>
+    </testcase>
+    <testcase name="plain_table_is_created" classname="tests/real.tftest.hcl">
+      <skipped message="Testcase skipped due to a previous testcase error"><![CDATA[Previous testcase "item_is_found_through_the_index" ended in error, which caused the remaining tests in the file to be skipped]]></skipped>
+    </testcase>
+  </testsuite>
+</testsuites>

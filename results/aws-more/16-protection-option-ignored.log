@@ -1,0 +1,28 @@
+tests/real.tftest.hcl... in progress
+  run "orders_table_is_created"... pass
+  run "item_is_found_through_the_index"... pass
+  run "plain_table_is_created"... pass
+tests/real.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/real.tftest.hcl/plain_table_is_created.
+
+Error: deleting AWS DynamoDB Table (tftest-6ad56020-16-plain): operation error DynamoDB: DeleteTable, https response error StatusCode: 400, RequestID: JCM49A6BQ22D8VQAPLH2CU3I8JVV4KQNSO5AEMVJF66Q9ASUAAJG, api error ValidationException: Resource cannot be deleted as it is currently protected against deletion. Disable deletion protection first.
+
+
+Terraform left the following resources in state after executing
+tests/real.tftest.hcl/plain_table_is_created, and they need to be cleaned up
+manually:
+  - aws_dynamodb_table.this
+Terraform encountered an error destroying resources created while executing
+tests/real.tftest.hcl/orders_table_is_created.
+
+Error: deleting AWS DynamoDB Table (tftest-6ad56020-16): operation error DynamoDB: DeleteTable, https response error StatusCode: 400, RequestID: MUGRE7FHKKSD2AEM3OT59F2GV7VV4KQNSO5AEMVJF66Q9ASUAAJG, api error ValidationException: Resource cannot be deleted as it is currently protected against deletion. Disable deletion protection first.
+
+
+Terraform left the following resources in state after executing
+tests/real.tftest.hcl/orders_table_is_created, and they need to be cleaned up
+manually:
+  - aws_dynamodb_table.this
+tests/real.tftest.hcl... fail
+
+Failure! 3 passed, 0 failed.

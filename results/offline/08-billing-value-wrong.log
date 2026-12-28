@@ -1,0 +1,61 @@
+[31m╷[0m[0m
+[31m│[0m [0m[1m[31mError: [0m[0m[1mexpected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND[0m
+[31m│[0m [0m
+[31m│[0m [0m[0m  with aws_dynamodb_table.this,
+[31m│[0m [0m  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+[31m│[0m [0m  34:   billing_mode                = [4m"ON_DEMAND"[0m[0m
+[31m│[0m [0m
+[31m╵[0m[0m
+tests/table.tftest.hcl... in progress
+  run "table_is_protected_by_default"... fail
+
+Error: expected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND
+
+  with aws_dynamodb_table.this,
+  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+  34:   billing_mode                = "ON_DEMAND"
+
+  run "plain_table_has_no_index"... skip
+  run "orders_shape_adds_index_and_recovery"... skip
+  run "upper_case_name_is_refused"... skip
+  run "index_arn_covers_only_this_table"... skip
+  run "copy_gets_its_own_name"... skip
+tests/table.tftest.hcl... tearing down
+tests/table.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 5 skipped.
+tests/more.tftest.hcl... in progress
+  run "protection_can_be_turned_off"... fail
+
+Error: expected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND
+
+  with aws_dynamodb_table.this,
+  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+  34:   billing_mode                = "ON_DEMAND"
+
+  run "plain_table_has_no_extras"... skip
+  run "orders_stream_has_old_and_new_values"... skip
+  run "shortest_name_is_accepted"... skip
+  run "longest_name_is_accepted"... skip
+  run "too_short_name_is_refused"... skip
+  run "too_long_name_is_refused"... skip
+  run "name_starting_with_a_digit_is_refused"... skip
+  run "plain_table_exists"... skip
+  run "recovery_can_be_turned_on_later"... skip
+tests/more.tftest.hcl... tearing down
+tests/more.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 9 skipped.
+tests/provider.tftest.hcl... in progress
+  run "aws_provider_accepts_the_orders_shape"... fail
+
+Error: expected billing_mode to be one of ["PROVISIONED" "PAY_PER_REQUEST"], got ON_DEMAND
+
+  with aws_dynamodb_table.this,
+  on main.tf line 34, in resource "aws_dynamodb_table" "this":
+  34:   billing_mode                = "ON_DEMAND"
+
+tests/provider.tftest.hcl... tearing down
+tests/provider.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
