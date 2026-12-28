@@ -1,0 +1,12 @@
+--- a/main.tf
++++ b/main.tf
+@@ -137,8 +137,7 @@
+     }
+ 
+     Refused = {
+-      Type  = "Fail"
+-      Error = "OrderRefused"
++      Type = "Succeed"
+     }
+   }
+ }

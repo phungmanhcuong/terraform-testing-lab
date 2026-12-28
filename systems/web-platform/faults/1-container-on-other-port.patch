@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -199,7 +199,7 @@
+     image        = var.image
+     essential    = true
+     stopTimeout  = 60
+-    portMappings = [{ containerPort = local.port, protocol = "tcp" }]
++    portMappings = [{ containerPort = 80, protocol = "tcp" }]
+     environment = [
+       { name = "PORT", value = tostring(local.port) },
+       { name = "TABLE", value = aws_dynamodb_table.orders.name },

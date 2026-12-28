@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -90,8 +90,8 @@
+   description                  = "From the load balancer"
+   referenced_security_group_id = aws_security_group.balancer.id
+   ip_protocol                  = "tcp"
+-  from_port                    = local.port
+-  to_port                      = local.port
++  from_port                    = 80
++  to_port                      = 80
+ }
+ 
+ #trivy:ignore:AWS-0104

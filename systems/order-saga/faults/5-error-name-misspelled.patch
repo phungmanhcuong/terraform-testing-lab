@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -79,7 +79,7 @@
+       }
+       ResultPath = null
+       Retry      = local.retry
+-      Catch      = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "Refuse" }]
++      Catch      = [{ ErrorEquals = ["DynamoDB.ConditionFailed"], ResultPath = "$.error", Next = "Refuse" }]
+       Next       = "TakeMoney"
+     }
+ 

@@ -1,0 +1,12 @@
+--- a/main.tf
++++ b/main.tf
+@@ -30,8 +30,7 @@
+ 
+ resource "aws_sqs_queue" "failed" {
+   for_each                  = var.readers
+-  name                      = "${var.name}-${each.key}-failed.fifo"
+-  fifo_queue                = true
++  name                      = "${var.name}-${each.key}-failed"
+   sqs_managed_sse_enabled   = true
+   message_retention_seconds = 1209600
+ }

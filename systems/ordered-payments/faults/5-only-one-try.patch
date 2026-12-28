@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -48,7 +48,7 @@
+ 
+   redrive_policy = jsonencode({
+     deadLetterTargetArn = aws_sqs_queue.failed[each.key].arn
+-    maxReceiveCount     = 3
++    maxReceiveCount     = 1
+   })
+ }
+ 

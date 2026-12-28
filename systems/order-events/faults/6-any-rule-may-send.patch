@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -69,7 +69,6 @@
+       Action    = "sqs:SendMessage"
+       Resource  = aws_sqs_queue.this[each.key].arn
+       Principal = { Service = "events.amazonaws.com" }
+-      Condition = { ArnEquals = { "aws:SourceArn" = aws_cloudwatch_event_rule.this[each.key].arn } }
+     }]
+   })
+ }

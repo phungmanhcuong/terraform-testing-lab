@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -24,7 +24,7 @@
+   source = "shop.orders"
+   rules = {
+     billing   = { "detail-type" = ["order_paid"] }
+-    warehouse = { "detail-type" = ["order_paid"], detail = { physical = [true] } }
++    warehouse = { detail = { physical = [true] } }
+     review    = { "detail-type" = ["order_paid"], detail = { amount = [{ numeric = [">", var.review_above] }] } }
+   }
+ }

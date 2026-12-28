@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,7 +59,7 @@
+ resource "aws_s3_bucket" "this" {
+   for_each      = local.tenants
+   bucket        = each.value.name
+-  force_destroy = false
++  force_destroy = true
+   tags          = { tenant = each.key }
+ }
+ 

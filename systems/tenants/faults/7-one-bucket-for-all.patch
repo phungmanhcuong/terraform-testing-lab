@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -58,7 +58,7 @@
+ #trivy:ignore:AWS-0132 trivy:ignore:AWS-0089 trivy:ignore:AWS-0090
+ resource "aws_s3_bucket" "this" {
+   for_each      = local.tenants
+-  bucket        = each.value.name
++  bucket        = var.name
+   force_destroy = false
+   tags          = { tenant = each.key }
+ }

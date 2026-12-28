@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -82,7 +82,7 @@
+   arn            = aws_sqs_queue.this[each.key].arn
+ 
+   input_transformer {
+-    input_paths    = { id = "$.detail.id", amount = "$.detail.amount" }
++    input_paths    = { id = "$.order.id", amount = "$.detail.amount" }
+     input_template = "{\"order\": \"<id>\", \"amount\": <amount>}"
+   }
+ 

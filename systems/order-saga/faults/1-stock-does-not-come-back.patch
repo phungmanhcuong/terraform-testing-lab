@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -95,7 +95,7 @@
+       }
+       ResultPath = null
+       Retry      = local.retry
+-      Catch      = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "ReturnStock" }]
++      Catch      = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "Refuse" }]
+       Next       = "Confirm"
+     }
+ 

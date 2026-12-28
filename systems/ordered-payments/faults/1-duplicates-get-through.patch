@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -24,7 +24,7 @@
+ resource "aws_sns_topic" "payments" {
+   name                        = "${var.name}.fifo"
+   fifo_topic                  = true
+-  content_based_deduplication = true
++  content_based_deduplication = false
+   kms_master_key_id           = "alias/aws/sns"
+ }
+ 

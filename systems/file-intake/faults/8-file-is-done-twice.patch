@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -55,7 +55,7 @@
+ resource "aws_sqs_queue" "work" {
+   name                       = "${var.name}-work"
+   sqs_managed_sse_enabled    = true
+-  visibility_timeout_seconds = var.worker_seconds * 6
++  visibility_timeout_seconds = var.worker_seconds
+ 
+   redrive_policy = jsonencode({
+     deadLetterTargetArn = aws_sqs_queue.failed.arn

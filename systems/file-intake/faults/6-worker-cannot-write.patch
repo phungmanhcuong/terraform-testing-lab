@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -115,7 +115,7 @@
+ 
+   statement {
+     actions   = ["s3:PutObject"]
+-    resources = ["arn:aws:s3:::${var.name}/${local.results}*"]
++    resources = ["arn:aws:s3:::${var.name}/${local.results}"]
+   }
+ }
+ 

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -104,7 +104,7 @@
+   statistic           = "Sum"
+   period              = 60
+   evaluation_periods  = 1
+-  threshold           = 1
++  threshold           = 100
+   comparison_operator = "GreaterThanOrEqualToThreshold"
+   treat_missing_data  = "notBreaching"
+ 

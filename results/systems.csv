@@ -1,0 +1,8 @@
+scenario,module,static,mocked,offline_plan,simulated_aws
+file-intake,0-good,pass,pass,pass,STUCK
+order-events,0-good,pass,pass,pass,pass
+order-saga,0-good,pass,pass,-,pass
+ordered-payments,0-good,pass,pass,pass,STUCK
+release,0-good,pass,pass,pass,pass
+tenants,0-good,pass,pass,pass,STUCK
+web-platform,0-good,pass,pass,pass,STUCK

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -32,7 +32,7 @@
+ }
+ 
+ locals {
+-  tenants = { for t, v in var.tenants : t => { name = "${var.name}-${t}", keep_days = coalesce(v.keep_days, 30) } }
++  tenants = { for t, v in var.tenants : t => { name = "${var.name}-${substr(t, 0, 4)}", keep_days = coalesce(v.keep_days, 30) } }
+ }
+ 
+ #trivy:ignore:AWS-0025

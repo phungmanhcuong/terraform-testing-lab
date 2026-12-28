@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -230,7 +230,7 @@
+   }
+ 
+   network_configuration {
+-    subnets          = var.network.private_subnets
++    subnets          = var.network.public_subnets
+     security_groups  = [aws_security_group.app.id]
+     assign_public_ip = false
+   }

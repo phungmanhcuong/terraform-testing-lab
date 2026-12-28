@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -72,7 +72,7 @@
+ 
+ locals {
+   newest = aws_lambda_function.this.version
+-  stable = coalesce(var.stable_version, local.newest)
++  stable = local.newest
+ }
+ 
+ resource "aws_lambda_alias" "live" {

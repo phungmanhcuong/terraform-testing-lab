@@ -1,0 +1,21 @@
+--- a/main.tf
++++ b/main.tf
+@@ -86,12 +86,12 @@
+ }
+ 
+ resource "aws_vpc_security_group_ingress_rule" "app" {
+-  security_group_id            = aws_security_group.app.id
+-  description                  = "From the load balancer"
+-  referenced_security_group_id = aws_security_group.balancer.id
+-  ip_protocol                  = "tcp"
+-  from_port                    = local.port
+-  to_port                      = local.port
++  security_group_id = aws_security_group.app.id
++  description       = "From the load balancer"
++  cidr_ipv4         = "0.0.0.0/0"
++  ip_protocol       = "tcp"
++  from_port         = local.port
++  to_port           = local.port
+ }
+ 
+ #trivy:ignore:AWS-0104

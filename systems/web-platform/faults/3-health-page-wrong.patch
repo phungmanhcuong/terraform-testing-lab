@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -51,7 +51,7 @@
+ 
+ locals {
+   port   = 8080
+-  health = "/health"
++  health = "/healthz"
+ }
+ 
+ resource "aws_security_group" "balancer" {

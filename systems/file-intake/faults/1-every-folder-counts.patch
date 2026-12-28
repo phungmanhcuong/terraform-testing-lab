@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -84,7 +84,6 @@
+   queue {
+     queue_arn     = aws_sqs_queue.work.arn
+     events        = ["s3:ObjectCreated:*"]
+-    filter_prefix = local.incoming
+     filter_suffix = ".csv"
+   }
+ 

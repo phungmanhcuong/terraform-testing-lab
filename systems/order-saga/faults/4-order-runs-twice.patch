@@ -1,0 +1,14 @@
+--- a/main.tf
++++ b/main.tf
+@@ -58,9 +58,8 @@
+       Type     = "Task"
+       Resource = local.put
+       Parameters = {
+-        TableName           = aws_dynamodb_table.this["orders"].name
+-        Item                = { id = { "S.$" = "$.id" }, status = { S = "started" } }
+-        ConditionExpression = "attribute_not_exists(id)"
++        TableName = aws_dynamodb_table.this["orders"].name
++        Item      = { id = { "S.$" = "$.id" }, status = { S = "started" } }
+       }
+       ResultPath = null
+       Retry      = local.retry

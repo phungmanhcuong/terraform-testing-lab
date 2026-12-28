@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -81,7 +81,7 @@
+   function_version = local.stable
+ 
+   dynamic "routing_config" {
+-    for_each = var.try_percent > 0 ? [var.try_percent / 100] : []
++    for_each = var.try_percent > 0 ? [var.try_percent] : []
+     content {
+       additional_version_weights = { (local.newest) = routing_config.value }
+     }

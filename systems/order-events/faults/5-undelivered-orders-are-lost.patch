@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -85,10 +85,6 @@
+     input_paths    = { id = "$.detail.id", amount = "$.detail.amount" }
+     input_template = "{\"order\": \"<id>\", \"amount\": <amount>}"
+   }
+-
+-  dead_letter_config {
+-    arn = aws_sqs_queue.undelivered.arn
+-  }
+ }
+ 
+ output "bus" {

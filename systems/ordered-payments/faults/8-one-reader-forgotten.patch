@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -17,7 +17,7 @@
+ variable "readers" {
+   description = "Systems that need every payment"
+   type        = set(string)
+-  default     = ["ledger", "mail"]
++  default     = ["ledger"]
+ }
+ 
+ #trivy:ignore:AWS-0136

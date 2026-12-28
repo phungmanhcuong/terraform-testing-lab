@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -146,7 +146,7 @@
+ resource "aws_sfn_state_machine" "this" {
+   name       = var.name
+   role_arn   = var.role_arn
+-  definition = jsonencode({ StartAt = "Register", TimeoutSeconds = 300, States = local.steps })
++  definition = jsonencode({ StartAt = "Register", States = local.steps })
+ }
+ 
+ output "definition" {

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -22,7 +22,7 @@
+ 
+ locals {
+   incoming = "in/"
+-  results  = "out/"
++  results  = "in/results/"
+ }
+ 
+ #trivy:ignore:AWS-0132 trivy:ignore:AWS-0089

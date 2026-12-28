@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -50,7 +50,7 @@
+   # Takes from stock or money, but never below zero
+   take = {
+     stock = { key = "$.item", amount = "States.Format('{}', $.quantity)" }
+-    money = { key = "$.customer", amount = "States.Format('{}', $.price)" }
++    money = { key = "$.customer", amount = "States.Format('{}', $.quantity)" }
+   }
+ 
+   steps = {

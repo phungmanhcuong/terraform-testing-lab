@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -40,7 +40,7 @@
+   default     = 0
+ 
+   validation {
+-    condition     = var.try_percent >= 0 && var.try_percent <= 50
++    condition     = var.try_percent >= 0 && var.try_percent <= 100
+     error_message = "Try a new version with 0 to 50 percent."
+   }
+ }

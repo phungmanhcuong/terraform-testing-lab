@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -92,7 +92,6 @@
+   statement_id  = "api"
+   action        = "lambda:InvokeFunction"
+   function_name = aws_lambda_function.this.function_name
+-  qualifier     = aws_lambda_alias.live.name
+   principal     = "apigateway.amazonaws.com"
+   source_arn    = "arn:aws:execute-api:eu-west-1:111122223333:shop/*"
+ }

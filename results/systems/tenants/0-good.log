@@ -1,0 +1,32 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "a_new_customer_changes_nothing_for_the_others"... pass
+  run "similar_names_stay_apart"... pass
+  run "bad_customer_name_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 4 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "each_customer_reaches_only_its_own_data"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "both_write_something"... pass

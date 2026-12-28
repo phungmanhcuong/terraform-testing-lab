@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -117,7 +117,7 @@
+         TableName                 = aws_dynamodb_table.this["stock"].name
+         Key                       = { id = { "S.$" = local.take.stock.key } }
+         UpdateExpression          = "SET amount = amount + :n"
+-        ExpressionAttributeValues = { ":n" = { "N.$" = local.take.stock.amount } }
++        ExpressionAttributeValues = { ":n" = { N = "1" } }
+       }
+       ResultPath = null
+       Retry      = local.retry

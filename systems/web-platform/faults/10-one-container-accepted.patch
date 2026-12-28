@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -44,7 +44,7 @@
+   default     = { min = 2, max = 6 }
+ 
+   validation {
+-    condition     = var.tasks.min >= 2 && var.tasks.max > var.tasks.min
++    condition     = var.tasks.max >= var.tasks.min
+     error_message = "Use at least 2 containers, and leave room to grow."
+   }
+ }

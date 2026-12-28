@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -47,7 +47,7 @@
+   message_retention_seconds   = 345600
+ 
+   redrive_policy = jsonencode({
+-    deadLetterTargetArn = aws_sqs_queue.failed[each.key].arn
++    deadLetterTargetArn = aws_sqs_queue.failed["mail"].arn
+     maxReceiveCount     = 3
+   })
+ }

@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -37,6 +37,7 @@
+   name             = var.name
+   event_source_arn = aws_cloudwatch_event_bus.this.arn
+   retention_days   = 30
++  event_pattern    = jsonencode({ "detail-type" = ["order_paid"] })
+ }
+ 
+ resource "aws_cloudwatch_event_rule" "this" {

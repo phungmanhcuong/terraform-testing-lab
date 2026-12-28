@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -41,8 +41,6 @@
+   name                        = "${var.name}-${each.key}.fifo"
+   fifo_queue                  = true
+   content_based_deduplication = true
+-  deduplication_scope         = "messageGroup"
+-  fifo_throughput_limit       = "perMessageGroupId"
+   sqs_managed_sse_enabled     = true
+   message_retention_seconds   = 345600
+ 

@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -110,7 +110,6 @@
+ 
+   dimensions = {
+     FunctionName = var.name
+-    Resource     = "${var.name}:${aws_lambda_alias.live.name}"
+   }
+ }
+ 

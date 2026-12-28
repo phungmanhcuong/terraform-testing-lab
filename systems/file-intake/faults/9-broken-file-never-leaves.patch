@@ -1,0 +1,14 @@
+--- a/main.tf
++++ b/main.tf
+@@ -56,11 +56,6 @@
+   name                       = "${var.name}-work"
+   sqs_managed_sse_enabled    = true
+   visibility_timeout_seconds = var.worker_seconds * 6
+-
+-  redrive_policy = jsonencode({
+-    deadLetterTargetArn = aws_sqs_queue.failed.arn
+-    maxReceiveCount     = 3
+-  })
+ }
+ 
+ resource "aws_sqs_queue_policy" "bucket_may_send" {

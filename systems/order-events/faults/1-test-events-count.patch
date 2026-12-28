@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -43,7 +43,7 @@
+   for_each       = local.rules
+   name           = "${var.name}-${each.key}"
+   event_bus_name = aws_cloudwatch_event_bus.this.name
+-  event_pattern  = jsonencode(merge({ source = [local.source] }, each.value))
++  event_pattern  = jsonencode(merge({ source = [{ prefix = split(".", local.source)[0] }] }, each.value))
+ }
+ 
+ resource "aws_sqs_queue" "this" {
