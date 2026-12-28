@@ -49,3 +49,16 @@
 | two-regions | 5 copying is off | the rule exists, but is off | - | yes | - | - |
 | two-regions | 6 table copy without recovery | the copy of the table cannot be restored | - | yes | - | - |
 | two-regions | 7 same region accepted | the rule for two regions is gone | - | yes | - | - |
+
+# Written before the first check with the AWS CLI on real AWS (28 Dec 2026)
+
+| Check | I expect |
+|---|---|
+| Workflow, `validate-state-machine-definition` | refuses fault 1 only; faults 2 to 6 are valid for AWS |
+| Access, Access Analyzer | no error for the good policies and for any fault; perhaps a warning for fault 6 |
+| Access, policy simulator | fault 4 may pass an admin role, fault 5 cannot read a file, fault 6 may delete a table; the good policy may do none of these |
+| Sizes | AWS offers both database sizes with PostgreSQL 17; OpenSearch knows `t3.small.search`, not `t3.small` |
+| Fan-out, real messages | faults 1, 3 and 4 are seen; faults 2 and 5 are not |
+| Upgrade, real data | faults 1 to 4 lose data or fail; fault 5 is not seen; version 2 keeps the data |
+| Network | AWS refuses overlapping subnets |
+| S3 | AWS refuses STANDARD_IA after 10 days for old versions |
