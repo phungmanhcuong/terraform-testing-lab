@@ -1,0 +1,15 @@
+--- a/main.tf
++++ b/main.tf
+@@ -25,6 +25,12 @@
+ 
+ variable "deletion_protection" {
+   description = "Refuses to delete the table"
++  type        = bool
++  default     = true
++}
++
++variable "encryption" {
++  description = "Encrypts the table with our own key"
+   type        = bool
+   default     = true
+ }

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -70,7 +70,7 @@
+ 
+ output "name" {
+   description = "Table name"
+-  value       = aws_dynamodb_table.this.name
++  value       = aws_dynamodb_table.main.name
+ }
+ 
+ output "index_arn" {

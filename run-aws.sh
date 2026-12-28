@@ -1,5 +1,5 @@
 #!/bin/bash
-# Real AWS: creates short-lived tftest- tables in us-east-1 and removes them. Usage: run-aws.sh good | all
+# Real AWS: creates short-lived tftest- tables in us-east-1 and removes them. Usage: run-aws.sh good | all (faults 1 to 7) | more (faults 8 to 23)
 . "$(dirname "$0")/lib.sh"; set -o pipefail
 acc=$(aws sts get-caller-identity --query Account --output text) || exit 2
 [ "$(printf %s "$acc" | openssl dgst -sha256 -r | cut -c1-8)" = "$(cat "$L/.expected-account")" ] || { echo "not the expected AWS account: stopped"; exit 2; }
@@ -11,10 +11,14 @@ real() { # real <label> [patch]
   local n=$1 s=$SECONDS rc r; copy "aws-$P$n" "$2"; cp -R "$L/aws/probe" "$L/aws/real.tftest.hcl" "$W/aws-$P$n/tests/"; cd "$W/aws-$P$n" || return
   "$T" test -no-color -junit-xml=report.xml -var "name=$P${n%%-*}" >out 2>&1; rc=$?; hide <out >"$O/$n.log"; hide <report.xml >"$O/$n.xml" 2>/dev/null
   r=pass; [ $rc = 0 ] || r="CAUGHT in $(grep -m1 -E '\.\.\. fail$' out | sed -E 's/.*"(.*)".*/\1/')"
+  case $r in *tests/*) r="CAUGHT at clean-up";; esac; [ $rc = 0 ] || grep -q '\.\.\. fail$' out || r="CAUGHT before the first test"
   echo "$n,$r,$((SECONDS-s)) s" | tee "$O/$n.csv"
 }
 if [ "$1" = good ]; then real 0-good; exit; fi
-[ "$1" = all ] || { echo "say good or all"; exit 2; }
+if [ "$1" = more ]; then # four at a time
+  for k in 0 1 2 3; do (for p in "$L"/faults/[0-9][0-9]-*.patch; do n=$(basename "$p" .patch); [ $((10#${n%%-*}%4)) = $k ] && real "$n" "$p"; done) & done; wait
+  cat "$O"/[0-9][0-9]-*.csv >"$L/results/aws-more.csv"; exit; fi
+[ "$1" = all ] || { echo "say good, all or more"; exit 2; }
 # 8. deletion protection: the clean-up must fail and leave one table
 protected() {
   copy "aws-${P}p"; cp "$L/aws/protected.tftest.hcl" "$W/aws-${P}p/tests/"; cd "$W/aws-${P}p" || return

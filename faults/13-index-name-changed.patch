@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -51,7 +51,7 @@
+   dynamic "global_secondary_index" {
+     for_each = var.orders_shape ? [1] : []
+     content {
+-      name            = "status-index"
++      name            = "status"
+       projection_type = "KEYS_ONLY"
+       key_schema {
+         attribute_name = "status"
