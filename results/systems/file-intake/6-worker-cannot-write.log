@@ -1,0 +1,57 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "results_do_not_start_the_worker_again"... pass
+  run "each_file_is_done_once"... pass
+  run "broken_files_are_put_aside"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+  run "worker_reads_incoming_and_writes_results"... fail
+
+Error: Test assertion failed
+
+  on tests/offline.tftest.hcl line 23, in run "worker_reads_incoming_and_writes_results":
+  23:     condition = { for s in jsondecode(output.worker_policy).Statement : s.Action => s.Resource } == {
+  24:       "s3:GetObject" = "arn:aws:s3:::shop-files/in/*"
+  25:       "s3:PutObject" = "arn:aws:s3:::shop-files/out/*"
+  26:     }
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   {
+    │     "s3:GetObject": "arn:aws:s3:::shop-files/in/*",
+    │ -   "s3:PutObject": "arn:aws:s3:::shop-files/out/"
+    │ +   "s3:PutObject": "arn:aws:s3:::shop-files/out/*"
+    │   }
+
+
+The worker may read in/ and write out/, nothing else.
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "files_are_uploaded_and_worked_on"... pass
+  run "the_same_message_twice_is_harmless"... pass
+  run "a_deleted_file_is_no_work"... pass
+tests/simulated.tftest.hcl... tearing down

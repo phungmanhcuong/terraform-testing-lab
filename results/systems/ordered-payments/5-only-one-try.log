@@ -1,0 +1,111 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "order_is_kept_all_the_way"... pass
+  run "a_payment_is_booked_once"... pass
+  run "failed_payments_stay_long_enough"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 46, in run "failed_payments_stay_long_enough":
+  46:     condition     = alltrue([for q in aws_sqs_queue.this : jsondecode(q.redrive_policy).maxReceiveCount == 3])
+    ├────────────────
+    │ aws_sqs_queue.this is {
+    │     "ledger": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "messageGroup",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "perMessageGroupId",
+    │       "id": "og8k73yn",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-ledger.fifo",
+    │       "name_prefix": "lem6z3xw",
+    │       "policy": "thbyxp4r",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "nsuhtm0b",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":1}",
+    │       "region": "ejsf0se7",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "zad82dcf",
+    │       "visibility_timeout_seconds": null
+    │     },
+    │     "mail": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "messageGroup",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "perMessageGroupId",
+    │       "id": "lbupjg3z",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-mail.fifo",
+    │       "name_prefix": "ug9f4xwm",
+    │       "policy": "gmmo7q09",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "n8wafp49",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":1}",
+    │       "region": "11fzgbud",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "ynh48jmh",
+    │       "visibility_timeout_seconds": null
+    │     }
+    │   }
+
+One short error must not put a payment aside.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "payments_are_sent"... pass
+  run "a_payment_fails_again_and_again"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 55, in run "a_payment_fails_again_and_again":
+  55:     condition     = output.found.tries == "3"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "1"
+    │ + "3"
+
+
+A payment must be tried 3 times.
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,97 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "order_is_kept_all_the_way"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 23, in run "order_is_kept_all_the_way":
+  23:     condition     = alltrue([for q in aws_sqs_queue.this : q.deduplication_scope == "messageGroup" && q.fifo_throughput_limit == "perMessageGroupId"])
+    ├────────────────
+    │ aws_sqs_queue.this is {
+    │     "ledger": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "e0940brh",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "w0cmq8n6",
+    │       "id": "1y87cm6x",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-ledger.fifo",
+    │       "name_prefix": "45v7s0w2",
+    │       "policy": "nvwm2fd2",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "z6g3xpf5",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":3}",
+    │       "region": "geyitqzi",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "x4tmbb8h",
+    │       "visibility_timeout_seconds": null
+    │     },
+    │     "mail": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "sb9pwly8",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "47ye7h9z",
+    │       "id": "4lwf89qq",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-mail.fifo",
+    │       "name_prefix": "8y32xf2g",
+    │       "policy": "9bp3lum6",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "1hfs2699",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":3}",
+    │       "region": "8kfxqgwg",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "cjmxyr8y",
+    │       "visibility_timeout_seconds": null
+    │     }
+    │   }
+
+One slow customer must not hold up the others.
+  run "a_payment_is_booked_once"... pass
+  run "failed_payments_stay_long_enough"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "payments_are_sent"... pass
+  run "a_payment_fails_again_and_again"... pass
+tests/simulated.tftest.hcl... tearing down

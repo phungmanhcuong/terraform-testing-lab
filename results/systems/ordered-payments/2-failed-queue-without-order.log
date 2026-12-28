@@ -1,0 +1,63 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "order_is_kept_all_the_way"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 18, in run "order_is_kept_all_the_way":
+  18:     condition     = aws_sns_topic.payments.fifo_topic && alltrue([for q in aws_sqs_queue.this : q.fifo_queue]) && alltrue([for q in aws_sqs_queue.failed : q.fifo_queue])
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - true
+    │ + false
+
+
+Topic, queues and failed queues must all keep the order.
+  run "a_payment_is_booked_once"... pass
+  run "failed_payments_stay_long_enough"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... fail
+
+Error: creating SQS Queue (payments-mail.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: iBnzZKq72I80lTPrUxXlp6VpwzyrHDoupfbJRw9KO4iMqw81jEp7, api error InvalidParameterCombination: Fifo queues cannot use non fifo dead letter queues
+
+  with aws_sqs_queue.this["mail"],
+  on main.tf line 38, in resource "aws_sqs_queue" "this":
+  38: resource "aws_sqs_queue" "this" {
+
+
+Error: creating SQS Queue (payments-ledger.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: nFF6wE6QmCS62HScykwMNqQDUcOePDZYBSC7BekzJNsz2PBnE0V2, api error InvalidParameterCombination: Fifo queues cannot use non fifo dead letter queues
+
+  with aws_sqs_queue.this["ledger"],
+  on main.tf line 38, in resource "aws_sqs_queue" "this":
+  38: resource "aws_sqs_queue" "this" {
+
+  run "payments_are_sent"... skip
+  run "a_payment_fails_again_and_again"... skip
+tests/simulated.tftest.hcl... tearing down

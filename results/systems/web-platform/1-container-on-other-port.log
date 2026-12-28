@@ -1,0 +1,74 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "one_port_all_the_way"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 25, in run "one_port_all_the_way":
+  25:     condition = length(distinct([
+  26:       tostring(aws_lb_target_group.app.port),
+  27:       tostring(one(aws_ecs_service.app.load_balancer).container_port),
+  28:       tostring(jsondecode(aws_ecs_task_definition.app.container_definitions)[0].portMappings[0].containerPort),
+  29:       tostring(aws_vpc_security_group_ingress_rule.app.from_port),
+  30:       tostring(aws_vpc_security_group_egress_rule.balancer_to_app.to_port),
+  31:       { for e in jsondecode(aws_ecs_task_definition.app.container_definitions)[0].environment : e.name => e.value }.PORT,
+  32:     ])) == 1
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 2
+    │ + 1
+
+
+Load balancer, firewall and container must use the same port.
+  run "only_encrypted_and_only_through_the_balancer"... pass
+  run "a_release_has_no_gap"... pass
+  run "one_container_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "network"... pass
+  run "created"... pass
+  run "a_request_is_followed"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 58, in run "a_request_is_followed":
+  58:     condition     = output.found.way == "443 > balancer > app:8080 > table shop-orders"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "443 \u003e balancer \u003e nobody listens on 8080"
+    │ + "443 \u003e balancer \u003e app:8080 \u003e table shop-orders"
+
+
+A request does not get from the load balancer to the table.
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.

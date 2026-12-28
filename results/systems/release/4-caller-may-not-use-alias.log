@@ -1,0 +1,56 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "a_try_out_reaches_few_requests"... pass
+  run "all_or_nothing_has_no_weights"... pass
+  run "callers_use_the_alias"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 40, in run "callers_use_the_alias":
+  40:     condition     = aws_lambda_permission.api.qualifier == "live"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - null
+    │ + "live"
+
+
+The API must be allowed to call the alias.
+  run "too_many_requests_for_a_try_out"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role"... pass
+  run "first_release"... pass
+  run "first_release_seen_by_callers"... pass
+  run "try_out"... pass
+  run "try_out_seen_by_callers"... pass
+  run "all_get_it"... pass
+  run "all_get_it_seen_by_callers"... pass
+  run "back_again"... pass
+  run "back_again_seen_by_callers"... pass
+tests/simulated.tftest.hcl... tearing down

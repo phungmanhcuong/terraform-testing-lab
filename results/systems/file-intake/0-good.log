@@ -30,3 +30,8 @@ tests/offline.tftest.hcl... pass
 
 Success! 2 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "files_are_uploaded_and_worked_on"... pass
+  run "the_same_message_twice_is_harmless"... pass
+  run "a_deleted_file_is_no_work"... pass
+tests/simulated.tftest.hcl... tearing down

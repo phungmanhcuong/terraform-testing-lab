@@ -1,0 +1,48 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "results_do_not_start_the_worker_again"... pass
+  run "each_file_is_done_once"... pass
+  run "broken_files_are_put_aside"... fail
+
+Error: Error in function call
+
+  on tests/mocked.tftest.hcl line 53, in run "broken_files_are_put_aside":
+  53:     condition     = jsondecode(aws_sqs_queue.work.redrive_policy).maxReceiveCount == 3
+    ├────────────────
+    │ while calling jsondecode(str)
+    │ aws_sqs_queue.work.redrive_policy is "ubaizb2d"
+
+Call to function "jsondecode" failed: invalid character 'u' looking for
+beginning of value.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+  run "worker_reads_incoming_and_writes_results"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "files_are_uploaded_and_worked_on"... pass
+  run "the_same_message_twice_is_harmless"... pass
+  run "a_deleted_file_is_no_work"... pass
+tests/simulated.tftest.hcl... tearing down

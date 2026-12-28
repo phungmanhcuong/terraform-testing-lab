@@ -31,3 +31,6 @@ tests/offline.tftest.hcl... pass
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "network"... pass
+  run "created"... pass
+  run "a_request_is_followed"... pass
+tests/simulated.tftest.hcl... tearing down

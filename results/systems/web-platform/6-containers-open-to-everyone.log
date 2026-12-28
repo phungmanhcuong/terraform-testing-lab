@@ -1,0 +1,73 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "one_port_all_the_way"... pass
+  run "only_encrypted_and_only_through_the_balancer"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 51, in run "only_encrypted_and_only_through_the_balancer":
+  51:     condition     = aws_vpc_security_group_ingress_rule.app.cidr_ipv4 == null && aws_vpc_security_group_ingress_rule.app.referenced_security_group_id == aws_security_group.balancer.id
+    ├────────────────
+
+
+Only the load balancer may reach the containers.
+  run "a_release_has_no_gap"... pass
+  run "one_container_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "network"... pass
+  run "created"... pass
+  run "a_request_is_followed"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 58, in run "a_request_is_followed":
+  58:     condition     = output.found.way == "443 > balancer > app:8080 > table shop-orders"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "443 \u003e balancer \u003e port 8080 closed"
+    │ + "443 \u003e balancer \u003e app:8080 \u003e table shop-orders"
+
+
+A request does not get from the load balancer to the table.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 63, in run "a_request_is_followed":
+  63:     condition     = output.found.direct == "closed"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "open"
+    │ + "closed"
+
+
+The containers can be reached without the load balancer.
+tests/simulated.tftest.hcl... tearing down

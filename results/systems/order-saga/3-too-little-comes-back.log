@@ -1,0 +1,65 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "every_step_that_takes_something_can_be_undone"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 17, in run "every_step_that_takes_something_can_be_undone":
+  17:     condition     = jsondecode(output.definition).States.TakeStock.Parameters.ExpressionAttributeValues == jsondecode(output.definition).States.ReturnStock.Parameters.ExpressionAttributeValues
+    ├────────────────
+    │ Warning: LHS and RHS values are of different types
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │   {
+    │     ":n": {
+    │ -     "N.$": "States.Format('{}', $.quantity)"
+    │ +     "N": "1"
+    │     }
+    │   }
+
+
+What comes back must be as much as was taken.
+  run "nothing_goes_below_zero"... pass
+  run "an_order_runs_once"... pass
+  run "it_always_ends"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "orders_are_placed"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
+  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "FAILED refused, stock 6, money 70"
+    │ + "FAILED refused, stock 7, money 70"
+
+
+Without enough money, the stock must come back.
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.

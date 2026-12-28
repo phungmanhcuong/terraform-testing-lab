@@ -1,0 +1,60 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "only_real_paid_orders_are_used"... pass
+  run "nothing_gets_lost"... pass
+  run "only_our_rule_may_send"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 54, in run "only_our_rule_may_send":
+  54:     condition     = alltrue([for p in aws_sqs_queue_policy.this : can(jsondecode(p.policy).Statement[0].Condition.ArnEquals["aws:SourceArn"])])
+    ├────────────────
+    │ aws_sqs_queue_policy.this is {
+    │     "billing": {
+    │       "id": "ey7tawj4",
+    │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
+    │       "queue_url": "o06dhj0i",
+    │       "region": "usxy0wdr"
+    │     },
+    │     "review": {
+    │       "id": "ytlym230",
+    │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
+    │       "queue_url": "9yong15z",
+    │       "region": "3z3opw3e"
+    │     },
+    │     "warehouse": {
+    │       "id": "gspc29y7",
+    │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
+    │       "queue_url": "yf8zpvyx",
+    │       "region": "bjqlah5q"
+    │     }
+    │   }
+
+The queue must accept messages from its own rule only.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_events_are_sent"... pass
+tests/simulated.tftest.hcl... tearing down

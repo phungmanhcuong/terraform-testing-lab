@@ -1,0 +1,60 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "a_new_customer_changes_nothing_for_the_others"... pass
+  run "similar_names_stay_apart"... pass
+  run "bad_customer_name_is_refused"... fail
+
+Error: Missing expected failure
+
+  on tests/mocked.tftest.hcl line 67, in run "bad_customer_name_is_refused":
+  67:   expect_failures = [var.tenants]
+
+The checkable object, var.tenants, was expected to report an error but did
+not.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "each_customer_reaches_only_its_own_data"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "both_write_something"... pass
+  run "beta_comes_in_between"... pass
+  run "everyone_finds_only_the_own_data"... pass
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/beta_comes_in_between.
+
+Error: deleting S3 Bucket (shop-zeta): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: OAYpgGVevR7dV8rO6UtdxstAQVDsZSFtuUaaEHzEkGJqim5S7k4y, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Error: deleting S3 Bucket (shop-acme): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: idLBycokuJDCc80uOZHdPo0Y8L7ALH7x4aflrhBdHJKtAEUrGP0b, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/beta_comes_in_between, and they need to be cleaned
+up manually:
+  - aws_s3_bucket.this["acme"]
+  - aws_s3_bucket.this["zeta"]
+tests/simulated.tftest.hcl... fail
+
+Failure! 4 passed, 0 failed.

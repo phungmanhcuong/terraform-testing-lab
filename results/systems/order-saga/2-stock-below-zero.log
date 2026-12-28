@@ -1,0 +1,69 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "every_step_that_takes_something_can_be_undone"... pass
+  run "nothing_goes_below_zero"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 26, in run "nothing_goes_below_zero":
+  26:     condition     = alltrue([for s in ["TakeStock", "TakeMoney"] : try(jsondecode(output.definition).States[s].Parameters.ConditionExpression, "") == "amount >= :n"])
+    ├────────────────
+    │ output.definition is "{\"StartAt\":\"Register\",\"States\":{\"Confirm\":{\"End\":true,\"Parameters\":{\"Item\":{\"id\":{\"S.$\":\"$.id\"},\"status\":{\"S\":\"confirmed\"}},\"TableName\":\"shop-orders\"},\"Resource\":\"arn:aws:states:::dynamodb:putItem\",\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"},\"Refuse\":{\"Next\":\"Refused\",\"Parameters\":{\"Item\":{\"id\":{\"S.$\":\"$.id\"},\"status\":{\"S\":\"refused\"}},\"TableName\":\"shop-orders\"},\"Resource\":\"arn:aws:states:::dynamodb:putItem\",\"ResultPath\":null,\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"},\"Refused\":{\"Error\":\"OrderRefused\",\"Type\":\"Fail\"},\"Register\":{\"Next\":\"TakeStock\",\"Parameters\":{\"ConditionExpression\":\"attribute_not_exists(id)\",\"Item\":{\"id\":{\"S.$\":\"$.id\"},\"status\":{\"S\":\"started\"}},\"TableName\":\"shop-orders\"},\"Resource\":\"arn:aws:states:::dynamodb:putItem\",\"ResultPath\":null,\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"},\"ReturnStock\":{\"Next\":\"Refuse\",\"Parameters\":{\"ExpressionAttributeValues\":{\":n\":{\"N.$\":\"States.Format('{}', $.quantity)\"}},\"Key\":{\"id\":{\"S.$\":\"$.item\"}},\"TableName\":\"shop-stock\",\"UpdateExpression\":\"SET amount = amount + :n\"},\"Resource\":\"arn:aws:states:::dynamodb:updateItem\",\"ResultPath\":null,\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"},\"TakeMoney\":{\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"ReturnStock\",\"ResultPath\":\"$.error\"}],\"Next\":\"Confirm\",\"Parameters\":{\"ConditionExpression\":\"amount \\u003e= :n\",\"ExpressionAttributeValues\":{\":n\":{\"N.$\":\"States.Format('{}', $.price)\"}},\"Key\":{\"id\":{\"S.$\":\"$.customer\"}},\"TableName\":\"shop-money\",\"UpdateExpression\":\"SET amount = amount - :n\"},\"Resource\":\"arn:aws:states:::dynamodb:updateItem\",\"ResultPath\":null,\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"},\"TakeStock\":{\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"Refuse\",\"ResultPath\":\"$.error\"}],\"Next\":\"TakeMoney\",\"Parameters\":{\"ExpressionAttributeValues\":{\":n\":{\"N.$\":\"States.Format('{}', $.quantity)\"}},\"Key\":{\"id\":{\"S.$\":\"$.item\"}},\"TableName\":\"shop-stock\",\"UpdateExpression\":\"SET amount = amount - :n\"},\"Resource\":\"arn:aws:states:::dynamodb:updateItem\",\"ResultPath\":null,\"Retry\":[{\"BackoffRate\":2,\"ErrorEquals\":[\"DynamoDB.ProvisionedThroughputExceededException\",\"DynamoDB.InternalServerErrorException\"],\"IntervalSeconds\":1,\"MaxAttempts\":3}],\"Type\":\"Task\"}},\"TimeoutSeconds\":300}"
+
+Stock and money must not go below zero.
+  run "an_order_runs_once"... pass
+  run "it_always_ends"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "orders_are_placed"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 49, in run "orders_are_placed":
+  49:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "SUCCEEDED confirmed, stock -43, money 60"
+    │ + "FAILED refused, stock 7, money 70"
+
+
+Without enough stock, nothing may change.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
+  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "FAILED refused, stock -43, money 60"
+    │ + "FAILED refused, stock 7, money 70"
+
+
+Without enough money, the stock must come back.
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.

@@ -1,0 +1,49 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "a_new_customer_changes_nothing_for_the_others"... pass
+  run "similar_names_stay_apart"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 55, in run "similar_names_stay_apart":
+  55:     condition     = length(distinct([for t in aws_dynamodb_table.this : t.name])) == 2
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 1
+    │ + 2
+
+
+acme-eu and acme-us must not share a table.
+  run "bad_customer_name_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "each_customer_reaches_only_its_own_data"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "both_write_something"... pass
+  run "beta_comes_in_between"... pass
+  run "everyone_finds_only_the_own_data"... pass
+tests/simulated.tftest.hcl... tearing down

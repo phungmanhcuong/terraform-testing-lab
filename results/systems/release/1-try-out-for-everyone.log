@@ -1,0 +1,79 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "stable_version" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 31:
+  31: variable "stable_version" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "a_try_out_reaches_few_requests"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 22, in run "a_try_out_reaches_few_requests":
+  22:     condition     = aws_lambda_alias.live.function_version == "6" && one(aws_lambda_alias.live.routing_config).additional_version_weights == tomap({ "7" = 0.1 })
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Version 6 must stay, and version 7 gets 10 percent.
+  run "all_or_nothing_has_no_weights"... pass
+  run "callers_use_the_alias"... pass
+  run "too_many_requests_for_a_try_out"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "role"... pass
+  run "first_release"... pass
+  run "first_release_seen_by_callers"... pass
+  run "try_out"... pass
+  run "try_out_seen_by_callers"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 78, in run "try_out_seen_by_callers":
+  78:     condition     = output.found.live == "90% one, 10% two"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "90% two, 10% two"
+    │ + "90% one, 10% two"
+
+
+Only 10 percent may get release two.
+  run "all_get_it"... pass
+  run "all_get_it_seen_by_callers"... pass
+  run "back_again"... pass
+  run "back_again_seen_by_callers"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 135, in run "back_again_seen_by_callers":
+ 135:     condition     = output.found.live == "100% one"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "100% two"
+    │ + "100% one"
+
+
+After going back, everyone must get release one.
+tests/simulated.tftest.hcl... tearing down

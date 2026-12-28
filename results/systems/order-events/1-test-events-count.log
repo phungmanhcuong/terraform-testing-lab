@@ -1,0 +1,135 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "only_real_paid_orders_are_used"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 21, in run "only_real_paid_orders_are_used":
+  21:     condition     = alltrue([for r in aws_cloudwatch_event_rule.this : jsondecode(r.event_pattern).source == ["shop.orders"]])
+    ├────────────────
+    │ aws_cloudwatch_event_rule.this is {
+    │     "billing": {
+    │       "arn": "arn:aws:events:eu-west-1:111122223333:rule/invented",
+    │       "description": null,
+    │       "event_bus_name": "shop",
+    │       "event_pattern": "{\"detail-type\":[\"order_paid\"],\"source\":[{\"prefix\":\"shop\"}]}",
+    │       "force_destroy": null,
+    │       "id": "f058ca99",
+    │       "is_enabled": null,
+    │       "name": "shop-billing",
+    │       "name_prefix": "32r401ee",
+    │       "region": "15va18qt",
+    │       "role_arn": null,
+    │       "schedule_expression": null,
+    │       "state": null,
+    │       "tags": null,
+    │       "tags_all": {}
+    │     },
+    │     "review": {
+    │       "arn": "arn:aws:events:eu-west-1:111122223333:rule/invented",
+    │       "description": null,
+    │       "event_bus_name": "shop",
+    │       "event_pattern": "{\"detail\":{\"amount\":[{\"numeric\":[\"\\u003e\",1000]}]},\"detail-type\":[\"order_paid\"],\"source\":[{\"prefix\":\"shop\"}]}",
+    │       "force_destroy": null,
+    │       "id": "4ql3zjiw",
+    │       "is_enabled": null,
+    │       "name": "shop-review",
+    │       "name_prefix": "jdsai7h9",
+    │       "region": "dsqi4bse",
+    │       "role_arn": null,
+    │       "schedule_expression": null,
+    │       "state": null,
+    │       "tags": null,
+    │       "tags_all": {}
+    │     },
+    │     "warehouse": {
+    │       "arn": "arn:aws:events:eu-west-1:111122223333:rule/invented",
+    │       "description": null,
+    │       "event_bus_name": "shop",
+    │       "event_pattern": "{\"detail\":{\"physical\":[true]},\"detail-type\":[\"order_paid\"],\"source\":[{\"prefix\":\"shop\"}]}",
+    │       "force_destroy": null,
+    │       "id": "4qviqt2z",
+    │       "is_enabled": null,
+    │       "name": "shop-warehouse",
+    │       "name_prefix": "u54c14fg",
+    │       "region": "xkahhx2b",
+    │       "role_arn": null,
+    │       "schedule_expression": null,
+    │       "state": null,
+    │       "tags": null,
+    │       "tags_all": {}
+    │     }
+    │   }
+
+Every rule must check where the event comes from.
+  run "nothing_gets_lost"... pass
+  run "only_our_rule_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_events_are_sent"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 32, in run "five_events_are_sent":
+  32:     condition     = output.found.billing == "big=2000,edge=1000,small=20"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "big=2000,edge=1000,small=20,test=5000"
+    │ + "big=2000,edge=1000,small=20"
+
+
+Billing needs every paid order, with its amount.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 37, in run "five_events_are_sent":
+  37:     condition     = output.found.warehouse == "edge=1000,small=20"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "edge=1000,small=20,test=5000"
+    │ + "edge=1000,small=20"
+
+
+The warehouse needs paid orders with something to send.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 42, in run "five_events_are_sent":
+  42:     condition     = output.found.review == "big=2000"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "big=2000,test=5000"
+    │ + "big=2000"
+
+
+Only orders above 1000 are reviewed.
+tests/simulated.tftest.hcl... tearing down

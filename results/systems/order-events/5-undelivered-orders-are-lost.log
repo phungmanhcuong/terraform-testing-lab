@@ -1,0 +1,139 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "only_real_paid_orders_are_used"... pass
+  run "nothing_gets_lost"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 40, in run "nothing_gets_lost":
+  40:     condition     = alltrue([for t in aws_cloudwatch_event_target.this : try(t.dead_letter_config[0].arn, "") == aws_sqs_queue.undelivered.arn])
+    ├────────────────
+    │ aws_cloudwatch_event_target.this is {
+    │     "billing": {
+    │       "appsync_target": [],
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented",
+    │       "batch_target": [],
+    │       "dead_letter_config": [],
+    │       "ecs_target": [],
+    │       "event_bus_name": "shop",
+    │       "force_destroy": null,
+    │       "http_target": [],
+    │       "id": "nhnv1b0q",
+    │       "input": null,
+    │       "input_path": null,
+    │       "input_transformer": [
+    │         {
+    │           "input_paths": {
+    │             "amount": "$.detail.amount",
+    │             "id": "$.detail.id"
+    │           },
+    │           "input_template": "{\"order\": \"\u003cid\u003e\", \"amount\": \u003camount\u003e}"
+    │         }
+    │       ],
+    │       "kinesis_target": [],
+    │       "redshift_target": [],
+    │       "region": "k7mtahyg",
+    │       "retry_policy": [],
+    │       "role_arn": null,
+    │       "rule": "shop-billing",
+    │       "run_command_targets": [],
+    │       "sagemaker_pipeline_target": [],
+    │       "sqs_target": [],
+    │       "target_id": "billing"
+    │     },
+    │     "review": {
+    │       "appsync_target": [],
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented",
+    │       "batch_target": [],
+    │       "dead_letter_config": [],
+    │       "ecs_target": [],
+    │       "event_bus_name": "shop",
+    │       "force_destroy": null,
+    │       "http_target": [],
+    │       "id": "8o5t794r",
+    │       "input": null,
+    │       "input_path": null,
+    │       "input_transformer": [
+    │         {
+    │           "input_paths": {
+    │             "amount": "$.detail.amount",
+    │             "id": "$.detail.id"
+    │           },
+    │           "input_template": "{\"order\": \"\u003cid\u003e\", \"amount\": \u003camount\u003e}"
+    │         }
+    │       ],
+    │       "kinesis_target": [],
+    │       "redshift_target": [],
+    │       "region": "hs1n6s40",
+    │       "retry_policy": [],
+    │       "role_arn": null,
+    │       "rule": "shop-review",
+    │       "run_command_targets": [],
+    │       "sagemaker_pipeline_target": [],
+    │       "sqs_target": [],
+    │       "target_id": "review"
+    │     },
+    │     "warehouse": {
+    │       "appsync_target": [],
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented",
+    │       "batch_target": [],
+    │       "dead_letter_config": [],
+    │       "ecs_target": [],
+    │       "event_bus_name": "shop",
+    │       "force_destroy": null,
+    │       "http_target": [],
+    │       "id": "pjes2gf2",
+    │       "input": null,
+    │       "input_path": null,
+    │       "input_transformer": [
+    │         {
+    │           "input_paths": {
+    │             "amount": "$.detail.amount",
+    │             "id": "$.detail.id"
+    │           },
+    │           "input_template": "{\"order\": \"\u003cid\u003e\", \"amount\": \u003camount\u003e}"
+    │         }
+    │       ],
+    │       "kinesis_target": [],
+    │       "redshift_target": [],
+    │       "region": "ufytn296",
+    │       "retry_policy": [],
+    │       "role_arn": null,
+    │       "rule": "shop-warehouse",
+    │       "run_command_targets": [],
+    │       "sagemaker_pipeline_target": [],
+    │       "sqs_target": [],
+    │       "target_id": "warehouse"
+    │     }
+    │   }
+    │ aws_sqs_queue.undelivered.arn is "arn:aws:sqs:eu-west-1:111122223333:invented"
+
+Orders that cannot be delivered must be kept.
+  run "only_our_rule_may_send"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_events_are_sent"... pass
+tests/simulated.tftest.hcl... tearing down

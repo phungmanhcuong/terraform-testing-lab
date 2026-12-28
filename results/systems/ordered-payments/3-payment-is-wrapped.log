@@ -1,0 +1,72 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "order_is_kept_all_the_way"... pass
+  run "a_payment_is_booked_once"... pass
+  run "failed_payments_stay_long_enough"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "payments_are_sent"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 32, in run "payments_are_sent":
+  32:     condition     = output.found.ledger_ann == "ann-1,ann-2,ann-3" && output.found.ledger_bob == "bob-1"
+    ├────────────────
+
+
+The ledger needs each payment once, in order.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 37, in run "payments_are_sent":
+  37:     condition     = output.found.mail_ann == "ann-1,ann-2,ann-3"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "{\n  \"Message\": \"ann-,{\n  \"Message\": \"ann-,{\n  \"Message\": \"ann-,{\n  \"Message\": \"ann-"
+    │ + "ann-1,ann-2,ann-3"
+
+
+The mail system needs the same payments.
+  run "a_payment_fails_again_and_again"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 60, in run "a_payment_fails_again_and_again":
+  60:     condition     = output.found.put_aside == "broken"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "{\n  \"Message\": \"broken\",\n  \"MessageId\": \"4e9fbc5e-750c-4676-8122-6890bb6cef02\",\n  \"Signature\": \"GX6iB+SlZGPUV1oOI/bcC9ziofJoujgCNSYRX3vf5L3DnmhHJ8denmKnWYSOQeSxv19FDXHROGKa4W7DlztF+irZPPR7V6zc7azcLITHFG68vKenajbAkbaBtq6X8ycSS3PCYgmsG+N0z9r/AMQ+mk6nWcemmk2f2iSY8cQPP6EBw30CZKV9zWe0Mn6YDF+5/amdm7q3a/uGPt37pk9I+3aK71KWLmu88MdwcWBwjQsQiesqL/wi9PKsW/8BrY8nmbvCh3vYelPZxtkYm2Fy1SOsWEt/gA9tMce/aAsM4UyQFHvPVpmXiIc060wOYLOyWaGHSebOEBDXJKsKHHw5rA==\",\n  \"SignatureVersion\": \"2\",\n  \"SigningCertURL\": \"https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-6a711abb4a02433a96d6a9ad561a9c77.pem\",\n  \"Timestamp\": \"2026-12-28T04:50:34.051Z\",\n  \"TopicArn\": \"arn:aws:sns:eu-west-1:123456789012:payments.fifo\",\n  \"Type\": \"Notification\",\n  \"UnsubscribeURL\": \"https://sns.us-east-1.amazonaws.com/?Action=Unsubscribe\u0026SubscriptionArn=arn:aws:sns:us-east-1:123456789012:payments.fifo:2bcfbf39-05c3-41de-beaa-fcfcc21c8f55\"\n}"
+    │ + "broken"
+
+
+After that it must wait in the queue for failed payments.
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,79 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "results_do_not_start_the_worker_again"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 21, in run "results_do_not_start_the_worker_again":
+  21:     condition     = one(aws_s3_bucket_notification.files.queue).filter_prefix == "in/" && !startswith(output.worker_settings.RESULTS, "in/")
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+A result file must not start the worker: that is an endless loop.
+  run "each_file_is_done_once"... pass
+  run "broken_files_are_put_aside"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+  run "worker_reads_incoming_and_writes_results"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "files_are_uploaded_and_worked_on"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 32, in run "files_are_uploaded_and_worked_on":
+  32:     condition     = output.found.worked_on == "in/a.csv"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "in/a.csv,other/b.csv"
+    │ + "in/a.csv"
+
+
+Exactly one file is work: in/a.csv.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 42, in run "files_are_uploaded_and_worked_on":
+  42:     condition     = output.found.second_time == "nothing"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "out/a.csv,out/b.csv"
+    │ + "nothing"
+
+
+The result file started the worker again: an endless loop.
+  run "the_same_message_twice_is_harmless"... pass
+  run "a_deleted_file_is_no_work"... pass
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,155 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "order_is_kept_all_the_way"... pass
+  run "a_payment_is_booked_once"... pass
+  run "failed_payments_stay_long_enough"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 41, in run "failed_payments_stay_long_enough":
+  41:     condition     = alltrue([for r in var.readers : aws_sqs_queue.failed[r].message_retention_seconds > aws_sqs_queue.this[r].message_retention_seconds])
+    ├────────────────
+    │ aws_sqs_queue.failed is {
+    │     "ledger": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": null,
+    │       "deduplication_scope": "ab27cfaw",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "u9k0i3ij",
+    │       "id": "68kvlb2b",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 86400,
+    │       "name": "payments-ledger-failed.fifo",
+    │       "name_prefix": "sm2dwzxe",
+    │       "policy": "yo031e50",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "308mgbvf",
+    │       "redrive_policy": "b6w019kw",
+    │       "region": "jr46ihw3",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "mjq01v4r",
+    │       "visibility_timeout_seconds": null
+    │     },
+    │     "mail": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": null,
+    │       "deduplication_scope": "8pxunj93",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "q5qe6rpq",
+    │       "id": "rnaxl5i4",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 86400,
+    │       "name": "payments-mail-failed.fifo",
+    │       "name_prefix": "zqtfa7gl",
+    │       "policy": "ps910iqa",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "keekvcjz",
+    │       "redrive_policy": "6kw52jge",
+    │       "region": "tiumrnqc",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "4pgbnh5a",
+    │       "visibility_timeout_seconds": null
+    │     }
+    │   }
+    │ aws_sqs_queue.this is {
+    │     "ledger": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "messageGroup",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "perMessageGroupId",
+    │       "id": "fmelgkq4",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-ledger.fifo",
+    │       "name_prefix": "esn74l7g",
+    │       "policy": "cvift2hl",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "t22l2m46",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":3}",
+    │       "region": "f54pnw81",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "ew1exxpe",
+    │       "visibility_timeout_seconds": null
+    │     },
+    │     "mail": {
+    │       "arn": "arn:aws:sqs:eu-west-1:111122223333:invented.fifo",
+    │       "content_based_deduplication": true,
+    │       "deduplication_scope": "messageGroup",
+    │       "delay_seconds": null,
+    │       "fifo_queue": true,
+    │       "fifo_throughput_limit": "perMessageGroupId",
+    │       "id": "uo1nmty5",
+    │       "kms_data_key_reuse_period_seconds": 0,
+    │       "kms_master_key_id": null,
+    │       "max_message_size": null,
+    │       "message_retention_seconds": 345600,
+    │       "name": "payments-mail.fifo",
+    │       "name_prefix": "b4q0eiyk",
+    │       "policy": "sg6vq7iy",
+    │       "receive_wait_time_seconds": null,
+    │       "redrive_allow_policy": "pfoa8p95",
+    │       "redrive_policy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:eu-west-1:111122223333:invented.fifo\",\"maxReceiveCount\":3}",
+    │       "region": "gd87chzs",
+    │       "sqs_managed_sse_enabled": true,
+    │       "tags": null,
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "url": "9op6is7l",
+    │       "visibility_timeout_seconds": null
+    │     }
+    │   }
+    │ var.readers is [
+    │     "ledger",
+    │     "mail"
+    │   ]
+
+A failed payment must live longer than a normal one.
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "payments_are_sent"... pass
+  run "a_payment_fails_again_and_again"... pass
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,85 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "every_step_that_takes_something_can_be_undone"... pass
+  run "nothing_goes_below_zero"... pass
+  run "an_order_runs_once"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 35, in run "an_order_runs_once":
+  35:     condition     = try(jsondecode(output.definition).States.Register.Parameters.ConditionExpression, "") == "attribute_not_exists(id)"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - ""
+    │ + "attribute_not_exists(id)"
+
+
+The same order must not run twice.
+  run "it_always_ends"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "orders_are_placed"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 44, in run "orders_are_placed":
+  44:     condition     = output.found.same_order_again == "FAILED confirmed, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "SUCCEEDED confirmed, stock 4, money 40"
+    │ + "FAILED confirmed, stock 7, money 70"
+
+
+The same order must not take stock or money again.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 49, in run "orders_are_placed":
+  49:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "FAILED refused, stock 4, money 40"
+    │ + "FAILED refused, stock 7, money 70"
+
+
+Without enough stock, nothing may change.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
+  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "FAILED refused, stock 4, money 40"
+    │ + "FAILED refused, stock 7, money 70"
+
+
+Without enough money, the stock must come back.
+tests/simulated.tftest.hcl... tearing down

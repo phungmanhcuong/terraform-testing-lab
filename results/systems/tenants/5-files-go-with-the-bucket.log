@@ -1,0 +1,116 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "two_customers"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 28, in run "two_customers":
+  28:     condition     = alltrue([for b in aws_s3_bucket.this : !b.force_destroy])
+    ├────────────────
+    │ aws_s3_bucket.this is {
+    │     "acme": {
+    │       "acceleration_status": "nhjy89hr",
+    │       "acl": "4fktjz85",
+    │       "arn": "r28vuz5k",
+    │       "bucket": "shop-acme",
+    │       "bucket_domain_name": "gy41qtcy",
+    │       "bucket_namespace": "0vojcv72",
+    │       "bucket_prefix": "cxuyj4o3",
+    │       "bucket_region": "nfcz4gyw",
+    │       "bucket_regional_domain_name": "n5i7o0ot",
+    │       "cors_rule": [],
+    │       "force_destroy": true,
+    │       "grant": [],
+    │       "hosted_zone_id": "0x8rj1dc",
+    │       "id": "lip790om",
+    │       "lifecycle_rule": [],
+    │       "logging": [],
+    │       "object_lock_configuration": [],
+    │       "object_lock_enabled": false,
+    │       "policy": "kuhlsecm",
+    │       "region": "zddgm0j1",
+    │       "replication_configuration": [],
+    │       "request_payer": "9mponv9q",
+    │       "server_side_encryption_configuration": [],
+    │       "tags": {
+    │         "tenant": "acme"
+    │       },
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "versioning": [],
+    │       "website": [],
+    │       "website_domain": "nwye2kts",
+    │       "website_endpoint": "whyghrgb"
+    │     },
+    │     "zeta": {
+    │       "acceleration_status": "98nl7dri",
+    │       "acl": "yjpde9qp",
+    │       "arn": "zhxlqc91",
+    │       "bucket": "shop-zeta",
+    │       "bucket_domain_name": "bvc36f0s",
+    │       "bucket_namespace": "nm6sdml3",
+    │       "bucket_prefix": "uw2nrom2",
+    │       "bucket_region": "pehg6486",
+    │       "bucket_regional_domain_name": "5pza1yno",
+    │       "cors_rule": [],
+    │       "force_destroy": true,
+    │       "grant": [],
+    │       "hosted_zone_id": "dft9hyjn",
+    │       "id": "w9cj5r0w",
+    │       "lifecycle_rule": [],
+    │       "logging": [],
+    │       "object_lock_configuration": [],
+    │       "object_lock_enabled": false,
+    │       "policy": "fl92hsfo",
+    │       "region": "u1mud6c5",
+    │       "replication_configuration": [],
+    │       "request_payer": "7uc854a0",
+    │       "server_side_encryption_configuration": [],
+    │       "tags": {
+    │         "tenant": "zeta"
+    │       },
+    │       "tags_all": {},
+    │       "timeouts": null,
+    │       "versioning": [],
+    │       "website": [],
+    │       "website_domain": "3b9et74d",
+    │       "website_endpoint": "eequivv1"
+    │     }
+    │   }
+
+Files of a customer must not be deleted together with the bucket.
+  run "a_new_customer_changes_nothing_for_the_others"... pass
+  run "similar_names_stay_apart"... pass
+  run "bad_customer_name_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "each_customer_reaches_only_its_own_data"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "two_customers"... pass
+  run "both_write_something"... pass
+  run "beta_comes_in_between"... pass
+  run "everyone_finds_only_the_own_data"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 4 passed, 0 failed.

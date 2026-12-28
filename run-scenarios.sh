@@ -22,6 +22,7 @@ one() { # one <port> <scenario> <name> [patch]: each has its own simulator
     r "$T" test -no-color -filter=tests/mocked.tftest.hcl; if [ -e tests/offline.tftest.hcl ]; then r "$T" test -no-color -filter=tests/offline.tftest.hcl; else printf ',-'; fi
     if [ -e tests/simulated.tftest.hcl ]; then simulated "$1"; else printf ',-'; fi; echo; } >"$O/$s/$n.csv"
   { kill $sim; wait $sim; } 2>/dev/null
+  sed "s#$L#.#g; s#$HOME#~#g" "$log" >"$log.tmp" && mv "$log.tmp" "$log" # no private paths in the results
 }
 jobs=(); for s in "$L/$SET"/*/; do s=$(basename "$s"); case $1 in ""|good|"$s") ;; *) continue;; esac; jobs+=("$s 0-good"); [ "$1" = good ] || for p in "$L/$SET/$s"/faults/*.patch; do jobs+=("$s $(basename "$p" .patch) $p"); done; done
 N=${LANES:-8}; for ((lane=0; lane<N; lane++)); do (for ((i=lane; i<${#jobs[@]}; i+=N)); do read -r s n p <<<"${jobs[$i]}"; one $((5700+i)) "$s" "$n" "$p"; done) & done; wait # N at a time; most of the time is waiting

@@ -29,3 +29,7 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "payments_are_sent"... pass
+  run "a_payment_fails_again_and_again"... pass
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,79 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "results_do_not_start_the_worker_again"... pass
+  run "each_file_is_done_once"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 44, in run "each_file_is_done_once":
+  44:     condition     = aws_dynamodb_table.done.hash_key == "file"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "key"
+    │ + "file"
+
+
+The worker remembers finished files in the column file.
+  run "broken_files_are_put_aside"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+  run "worker_reads_incoming_and_writes_results"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "files_are_uploaded_and_worked_on"... fail
+
+Error: External Program Execution Failed
+
+  with data.external.flow,
+  on tests/probe/main.tf line 12, in data "external" "flow":
+  12:   program = ["python", "${path.module}/flow.py", var.step]
+
+The data source received an unexpected error while attempting to execute the
+program.
+
+Program:
+./work/sim/bin/python
+Error Message: Traceback (most recent call last):
+  File "./work/systems/file-intake-7-column-has-other-name/tests/probe/flow.py", line 42, in <module>
+    found = {"worked_on": worker()}
+  File "./work/systems/file-intake-7-column-has-other-name/tests/probe/flow.py", line 28, in worker
+    db.put_item(TableName=q["TABLE"], Item={"file": {"S": key}}, ConditionExpression="attribute_not_exists(#f)",
+  File "./work/sim/lib/python3.10/site-packages/botocore/client.py", line 659, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+  File "./work/sim/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "./work/sim/lib/python3.10/site-packages/botocore/client.py", line 1147, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.exceptions.ClientError: An error occurred (ValidationException) when
+calling the PutItem operation: One or more parameter values were invalid:
+Missing the key key in the item
+
+State: exit status 1
+  run "the_same_message_twice_is_harmless"... skip
+  run "a_deleted_file_is_no_work"... skip
+tests/simulated.tftest.hcl... tearing down
