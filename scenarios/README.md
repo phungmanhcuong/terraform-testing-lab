@@ -78,6 +78,8 @@ flowchart LR
 
 Faults 2 and 5 still deliver every message. Only a test of the settings finds them.
 
+With fault 3 the search queue stayed empty in both real runs, but billing got two messages in one run and one message in the other. So check what must **not** be missing, not the exact number.
+
 ## Upgrade
 
 The table and two buckets exist and hold data. Version 2 has better names in the code.
