@@ -67,6 +67,7 @@ flowchart LR
 | `./run-offline.sh` | good module and 23 faults: static checks, mocked tests, offline plan | about 1 minute | none, no login |
 | `./run-services.sh` | six service modules and their 38 faults, offline | about 1 minute | none, no login |
 | `./run-scenarios.sh` | seven complex scenarios and their 45 faults, with a simulated AWS | about 5 minutes | none, no login |
+| `./run-locks.sh` | which lock keeps the data when a table gets a new key or name, with a simulated AWS | about 1 minute | none, no login |
 | `./run-aws.sh good` | creates 2 tables, writes and reads one item, deletes them | about 1.5 minutes | under US$0.01 |
 | `./run-aws.sh all` | faults 1 to 7, deletion protection and the policy check | about 5 minutes | under US$0.01 |
 | `./run-aws.sh more` | faults 8 to 23 | about 5.5 minutes | under US$0.01 |

@@ -1,0 +1,118 @@
+== plan
+aws_dynamodb_table.table: Refreshing state... [id=protection-key]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # aws_dynamodb_table.table must be replaced
+-/+ resource "aws_dynamodb_table" "table" {
+      ~ arn                         = "arn:aws:dynamodb:eu-west-1:<account>:table/protection-key" -> (known after apply)
+      ~ hash_key                    = "pk" -> "order_id" # forces replacement
+      ~ id                          = "protection-key" -> (known after apply)
+        name                        = "protection-key"
+      ~ read_capacity               = 0 -> (known after apply)
+      + stream_arn                  = (known after apply)
+      - stream_enabled              = false -> null
+      + stream_label                = (known after apply)
+      + stream_view_type            = (known after apply)
+      - table_class                 = "STANDARD" -> null
+      - tags                        = {} -> null
+      ~ tags_all                    = {} -> (known after apply)
+      ~ write_capacity              = 0 -> (known after apply)
+        # (3 unchanged attributes hidden)
+
+      - attribute {
+          - name = "pk" -> null
+          - type = "S" -> null
+        }
+      + attribute {
+          + name = "order_id"
+          + type = "S"
+        }
+
+      ~ global_secondary_index (known after apply)
+
+      ~ global_table_witness (known after apply)
+
+      ~ point_in_time_recovery (known after apply)
+      - point_in_time_recovery {
+          - enabled                 = false -> null
+          - recovery_period_in_days = 0 -> null
+        }
+
+      ~ server_side_encryption (known after apply)
+
+      ~ ttl (known after apply)
+      - ttl {
+          - enabled        = false -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      ~ warm_throughput (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+== apply
+aws_dynamodb_table.table: Refreshing state... [id=protection-key]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+-/+ destroy and then create replacement
+
+Terraform will perform the following actions:
+
+  # aws_dynamodb_table.table must be replaced
+-/+ resource "aws_dynamodb_table" "table" {
+      ~ arn                         = "arn:aws:dynamodb:eu-west-1:<account>:table/protection-key" -> (known after apply)
+      ~ hash_key                    = "pk" -> "order_id" # forces replacement
+      ~ id                          = "protection-key" -> (known after apply)
+        name                        = "protection-key"
+      ~ read_capacity               = 0 -> (known after apply)
+      + stream_arn                  = (known after apply)
+      - stream_enabled              = false -> null
+      + stream_label                = (known after apply)
+      + stream_view_type            = (known after apply)
+      - table_class                 = "STANDARD" -> null
+      - tags                        = {} -> null
+      ~ tags_all                    = {} -> (known after apply)
+      ~ write_capacity              = 0 -> (known after apply)
+        # (3 unchanged attributes hidden)
+
+      - attribute {
+          - name = "pk" -> null
+          - type = "S" -> null
+        }
+      + attribute {
+          + name = "order_id"
+          + type = "S"
+        }
+
+      ~ global_secondary_index (known after apply)
+
+      ~ global_table_witness (known after apply)
+
+      ~ point_in_time_recovery (known after apply)
+      - point_in_time_recovery {
+          - enabled                 = false -> null
+          - recovery_period_in_days = 0 -> null
+        }
+
+      ~ server_side_encryption (known after apply)
+
+      ~ ttl (known after apply)
+      - ttl {
+          - enabled        = false -> null
+            # (1 unchanged attribute hidden)
+        }
+
+      ~ warm_throughput (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 1 to destroy.
+aws_dynamodb_table.table: Destroying... [id=protection-key]
+
+Error: deleting AWS DynamoDB Table (protection-key): operation error DynamoDB: DeleteTable, https response error StatusCode: 400, RequestID: ..., api error ValidationException: 1 validation error detected: Table 'protection-key' can't be deleted while DeletionProtectionEnabled is set to True
+

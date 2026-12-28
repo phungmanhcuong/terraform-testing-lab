@@ -34,6 +34,7 @@ flowchart LR
 |---|---|---|---|
 | `./run-scenarios.sh` | good versions and 45 faults, no AWS login | about 5 minutes | none |
 | `./run-scenarios.sh upgrade` | one scenario | 1 to 3 minutes | none |
+| `./run-locks.sh` | which lock keeps the data in a table, on the simulated AWS | about 1 minute | none |
 | `./run-aws-cli.sh read` | asks AWS to check definitions, policies and sizes; creates nothing | about 1.5 minutes | none |
 | `./run-aws-cli.sh live` | real topics, queues, tables, buckets and an empty network, then deletes them; one part: `live upgrade` | about 9 minutes, one part 1 to 5 | estimated under US$0.01 |
 
@@ -118,6 +119,35 @@ What happened on real AWS (`results/aws-cli/upgrade.txt`):
 
 - "Stuck": Terraform repeated the request until the time limit of the test.
 - Mocked tests do not know that AWS replaces a table when its key changes. That is why they miss faults 3 and 4.
+
+### Which lock keeps the data?
+
+`./run-locks.sh` puts an order into a table, then changes the key or the name in the code, without a `moved` block.
+
+```mermaid
+flowchart LR
+    k["New key"] --> p1{"prevent_destroy?"}
+    p1 -->|yes| s1["The plan stops"]
+    p1 -->|no| d{"Deletion protection?"}
+    n["New name in the code"] -->|"the old block is gone,<br/>and prevent_destroy with it"| d
+    d -->|yes| s2["AWS refuses to delete"]
+    d -->|no| x["The order is lost"]
+    classDef good fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
+    classDef bad fill:#fde3cf,stroke:#b34700,color:#3d1a00
+    class s1,s2 good
+    class x bad
+```
+
+| Lock | New key | New name, no `moved` |
+|---|---|---|
+| none | **lost** | **lost** |
+| `deletion_protection_enabled` | kept, stops at apply | kept, stops at apply |
+| `prevent_destroy` | kept, stops at plan | **lost** |
+| both | kept, stops at plan | kept, stops at apply |
+
+So use deletion protection in production, and add `prevent_destroy` if the plan should stop early.
+
+Measured on the simulated AWS only (`results/locks.csv`). No prediction was written before this test. On real AWS, an earlier test in this lab showed that a table with deletion protection cannot be deleted.
 
 ## Network
 
