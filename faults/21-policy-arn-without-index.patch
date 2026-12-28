@@ -5,5 +5,5 @@
  output "index_arn" {
    description = "ARN pattern for the table's indexes, for IAM policies"
 -  value       = "${aws_dynamodb_table.this.arn}/index/*"
-+  value       = "${aws_dynamodb_table.this.arn}"
++  value       = aws_dynamodb_table.this.arn
  }
