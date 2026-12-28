@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -13,7 +13,7 @@
+   description = "Name of the bucket"
+   type        = string
+   validation {
+-    condition     = can(regex("^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$", var.name))
++    condition     = length(var.name) > 2
+     error_message = "name must be 3 to 63 characters: a-z, 0-9 and dashes."
+   }
+ }

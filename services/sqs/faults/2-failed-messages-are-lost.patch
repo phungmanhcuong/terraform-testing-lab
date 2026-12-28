@@ -1,0 +1,14 @@
+--- a/main.tf
++++ b/main.tf
+@@ -43,11 +43,6 @@
+   sqs_managed_sse_enabled    = true
+   message_retention_seconds  = 345600 # 4 days
+   visibility_timeout_seconds = 6 * var.function_timeout
+-
+-  redrive_policy = jsonencode({
+-    deadLetterTargetArn = aws_sqs_queue.failed.arn
+-    maxReceiveCount     = 3
+-  })
+ }
+ 
+ output "arn" {

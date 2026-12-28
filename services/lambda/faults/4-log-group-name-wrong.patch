@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -42,7 +42,7 @@
+ }
+ 
+ resource "aws_cloudwatch_log_group" "this" {
+-  name              = "/aws/lambda/${var.name}"
++  name              = "/lambda/${var.name}"
+   retention_in_days = 30
+ }
+ 

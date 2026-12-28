@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -54,8 +54,8 @@
+       storage_class   = "STANDARD_IA"
+     }
+ 
+-    noncurrent_version_expiration {
+-      noncurrent_days = 90
++    expiration {
++      days = 90
+     }
+   }
+ 

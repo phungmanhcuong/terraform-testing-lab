@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,7 +59,7 @@
+ 
+   environment {
+     variables = {
+-      TABLE = var.table
++      TABEL = var.table
+     }
+   }
+ 

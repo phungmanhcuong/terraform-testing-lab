@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,7 +59,6 @@
+   action        = "lambda:InvokeFunction"
+   function_name = var.function_name
+   principal     = "apigateway.amazonaws.com"
+-  source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/GET/items/{id}"
+ }
+ 
+ output "url" {

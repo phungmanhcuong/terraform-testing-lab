@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -31,7 +31,7 @@
+ variable "memory" {
+   description = "Memory in MB"
+   type        = number
+-  default     = 256
++  default     = 64
+ }
+ 
+ data "archive_file" "code" {

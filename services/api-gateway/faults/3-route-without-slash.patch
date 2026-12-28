@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -39,7 +39,7 @@
+ 
+ resource "aws_apigatewayv2_route" "get_item" {
+   api_id             = aws_apigatewayv2_api.this.id
+-  route_key          = "GET /items/{id}"
++  route_key          = "GET items/{id}"
+   authorization_type = "AWS_IAM"
+   target             = "integrations/${aws_apigatewayv2_integration.this.id}"
+ }

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -42,7 +42,7 @@
+   fifo_queue                 = var.fifo
+   sqs_managed_sse_enabled    = true
+   message_retention_seconds  = 345600 # 4 days
+-  visibility_timeout_seconds = 6 * var.function_timeout
++  visibility_timeout_seconds = 30
+ 
+   redrive_policy = jsonencode({
+     deadLetterTargetArn = aws_sqs_queue.failed.arn

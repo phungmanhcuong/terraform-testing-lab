@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -66,7 +66,7 @@
+   }
+ 
+   encrypt_at_rest {
+-    enabled = true
++    enabled = false
+   }
+ 
+   node_to_node_encryption {

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -30,7 +30,7 @@
+   hash_key                    = "pk"
+   deletion_protection_enabled = true
+   stream_enabled              = true
+-  stream_view_type            = "NEW_AND_OLD_IMAGES"
++  stream_view_type            = "KEYS_ONLY"
+ 
+   attribute {
+     name = "pk"

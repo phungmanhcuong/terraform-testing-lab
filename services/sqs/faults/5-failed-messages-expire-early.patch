@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -34,7 +34,7 @@
+   name                      = "${var.name}-failed${local.suffix}"
+   fifo_queue                = var.fifo
+   sqs_managed_sse_enabled   = true
+-  message_retention_seconds = 1209600 # 14 days, the longest
++  message_retention_seconds = 86400
+ }
+ 
+ resource "aws_sqs_queue" "this" {

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -39,7 +39,7 @@
+ 
+   ttl {
+     enabled        = true
+-    attribute_name = "expires_at"
++    attribute_name = "expires"
+   }
+ 
+   point_in_time_recovery {

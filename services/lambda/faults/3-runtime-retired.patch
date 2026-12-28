@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -49,7 +49,7 @@
+ resource "aws_lambda_function" "this" {
+   function_name    = var.name
+   role             = var.role_arn
+-  runtime          = "python3.13"
++  runtime          = "python3.7"
+   architectures    = ["arm64"]
+   handler          = "app.handler"
+   filename         = data.archive_file.code.output_path

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -38,7 +38,7 @@
+ }
+ 
+ resource "aws_sqs_queue" "this" {
+-  name                       = "${var.name}${local.suffix}"
++  name                       = var.name
+   fifo_queue                 = var.fifo
+   sqs_managed_sse_enabled    = true
+   message_retention_seconds  = 345600 # 4 days

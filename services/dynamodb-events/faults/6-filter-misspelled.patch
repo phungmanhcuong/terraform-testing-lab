@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -57,7 +57,7 @@
+ 
+   filter_criteria {
+     filter {
+-      pattern = jsonencode({ eventName = ["INSERT"] })
++      pattern = jsonencode({ eventname = ["INSERT"] })
+     }
+   }
+ 

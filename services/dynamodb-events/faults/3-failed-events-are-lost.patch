@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -60,10 +60,4 @@
+       pattern = jsonencode({ eventName = ["INSERT"] })
+     }
+   }
+-
+-  destination_config {
+-    on_failure {
+-      destination_arn = var.failed_events_queue_arn
+-    }
+-  }
+ }

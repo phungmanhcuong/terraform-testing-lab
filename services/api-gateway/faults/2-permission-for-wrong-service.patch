@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -58,7 +58,7 @@
+ resource "aws_lambda_permission" "api" {
+   action        = "lambda:InvokeFunction"
+   function_name = var.function_name
+-  principal     = "apigateway.amazonaws.com"
++  principal     = "events.amazonaws.com"
+   source_arn    = "${aws_apigatewayv2_api.this.execution_arn}/*/GET/items/{id}"
+ }
+ 
