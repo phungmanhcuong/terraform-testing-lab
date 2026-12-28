@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -78,7 +78,7 @@
+ 
+ resource "aws_nat_gateway" "this" {
+   for_each      = local.zones
+-  subnet_id     = aws_subnet.public[each.key].id
++  subnet_id     = aws_subnet.private[each.key].id
+   allocation_id = aws_eip.nat[each.key].id
+ 
+   depends_on = [aws_route.public]

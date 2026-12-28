@@ -1,0 +1,20 @@
+--- a/main.tf
++++ b/main.tf
+@@ -33,12 +33,11 @@
+       Next           = "Pay"
+     }
+     Pay = {
+-      Type           = "Task"
+-      Resource       = var.function_arns["pay"]
+-      TimeoutSeconds = 60
+-      Retry          = [{ ErrorEquals = ["Lambda.TooManyRequestsException"], IntervalSeconds = 2, BackoffRate = 2, MaxAttempts = 4 }]
+-      Catch          = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "Undo" }]
+-      Next           = "Ship"
++      Type     = "Task"
++      Resource = var.function_arns["pay"]
++      Retry    = [{ ErrorEquals = ["Lambda.TooManyRequestsException"], IntervalSeconds = 2, BackoffRate = 2, MaxAttempts = 4 }]
++      Catch    = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "Undo" }]
++      Next     = "Ship"
+     }
+     Ship = {
+       Type           = "Task"

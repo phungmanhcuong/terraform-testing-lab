@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -55,7 +55,6 @@
+       Action    = "sqs:SendMessage"
+       Resource  = aws_sqs_queue.this[each.key].arn
+       Principal = { Service = "sns.amazonaws.com" }
+-      Condition = { ArnEquals = { "aws:SourceArn" = aws_sns_topic.this.arn } }
+     }]
+   })
+ }

@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -50,7 +50,7 @@
+       Type           = "Task"
+       Resource       = var.function_arns["undo"]
+       TimeoutSeconds = 30
+-      Next           = "OrderFailed"
++      End            = true
+     }
+     OrderFailed = {
+       Type  = "Fail"

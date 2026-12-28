@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -36,7 +36,7 @@
+       Type           = "Task"
+       Resource       = var.function_arns["pay"]
+       TimeoutSeconds = 60
+-      Retry          = [{ ErrorEquals = ["Lambda.TooManyRequestsException"], IntervalSeconds = 2, BackoffRate = 2, MaxAttempts = 4 }]
++      Retry          = [{ ErrorEquals = ["States.ALL"], IntervalSeconds = 2, BackoffRate = 2, MaxAttempts = 4 }]
+       Catch          = [{ ErrorEquals = ["States.ALL"], ResultPath = "$.error", Next = "Undo" }]
+       Next           = "Ship"
+     }

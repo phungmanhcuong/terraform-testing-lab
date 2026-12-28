@@ -1,0 +1,17 @@
+--- a/main.tf
++++ b/main.tf
+@@ -26,12 +26,12 @@
+ 
+ moved {
+   from = aws_s3_bucket.files[0]
+-  to   = aws_s3_bucket.files["invoices"]
++  to   = aws_s3_bucket.files["photos"]
+ }
+ 
+ moved {
+   from = aws_s3_bucket.files[1]
+-  to   = aws_s3_bucket.files["photos"]
++  to   = aws_s3_bucket.files["invoices"]
+ }
+ 
+ resource "aws_dynamodb_table" "orders" {

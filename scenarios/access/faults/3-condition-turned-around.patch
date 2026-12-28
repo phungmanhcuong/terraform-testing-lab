@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -44,7 +44,7 @@
+     }
+ 
+     condition {
+-      test     = "StringEquals"
++      test     = "StringNotEquals"
+       variable = "sts:ExternalId"
+       values   = [var.external_id]
+     }

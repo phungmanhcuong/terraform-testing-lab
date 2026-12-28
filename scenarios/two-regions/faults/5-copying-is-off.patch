@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -63,7 +63,7 @@
+ 
+   rule {
+     id     = "all-files"
+-    status = "Enabled"
++    status = "Disabled"
+ 
+     filter {}
+ 

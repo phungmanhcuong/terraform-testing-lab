@@ -1,0 +1,14 @@
+--- a/main.tf
++++ b/main.tf
+@@ -17,11 +17,6 @@
+ variable "folders" {
+   description = "One bucket for each folder"
+   type        = set(string)
+-}
+-
+-moved {
+-  from = aws_dynamodb_table.table
+-  to   = aws_dynamodb_table.orders
+ }
+ 
+ moved {

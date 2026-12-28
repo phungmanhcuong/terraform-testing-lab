@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -55,7 +55,7 @@
+   statement {
+     sid       = "Files"
+     actions   = ["s3:GetObject", "s3:PutObject"]
+-    resources = ["arn:aws:s3:::${var.name}-files/*"]
++    resources = ["arn:aws:s3:::${var.name}-files"]
+   }
+ 
+   statement {

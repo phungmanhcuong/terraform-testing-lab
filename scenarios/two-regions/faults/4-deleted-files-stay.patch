@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -68,7 +68,7 @@
+     filter {}
+ 
+     delete_marker_replication {
+-      status = "Enabled"
++      status = "Disabled"
+     }
+ 
+     destination {

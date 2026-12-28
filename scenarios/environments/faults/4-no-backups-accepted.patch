@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -31,10 +31,6 @@
+     backup_days = optional(number)
+   })
+   default = {}
+-  validation {
+-    condition     = var.environment != "production" || try(var.settings.backup_days >= 7, var.settings.backup_days == null)
+-    error_message = "Production needs backups of at least 7 days."
+-  }
+ }
+ 
+ locals {

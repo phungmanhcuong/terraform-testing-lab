@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -32,7 +32,7 @@
+ #trivy:ignore:AWS-0132
+ resource "aws_s3_bucket" "this" {
+   for_each = var.regions
+-  region   = each.value
++  region   = var.regions.main
+   bucket   = "${var.name}-${each.key}"
+ }
+ 

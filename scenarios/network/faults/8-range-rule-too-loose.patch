@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -23,7 +23,7 @@
+   description = "Address range, /16 to /20"
+   type        = string
+   validation {
+-    condition     = can(cidrhost(var.cidr, 0)) && try(tonumber(split("/", var.cidr)[1]) >= 16 && tonumber(split("/", var.cidr)[1]) <= 20, false)
++    condition     = can(cidrhost(var.cidr, 0)) && try(tonumber(split("/", var.cidr)[1]) >= 16 && tonumber(split("/", var.cidr)[1]) <= 28, false)
+     error_message = "cidr must be a range from /16 to /20."
+   }
+ }

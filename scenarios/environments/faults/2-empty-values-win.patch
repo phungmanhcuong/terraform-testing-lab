@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -42,7 +42,7 @@
+     development = { size = "db.t4g.micro", standby = false, backup_days = 1 }
+     production  = { size = "db.m7g.large", standby = true, backup_days = 14 }
+   }
+-  changes    = { for k, v in var.settings : k => v if v != null }
++  changes    = { for k, v in var.settings : k => v }
+   settings   = merge(local.defaults[var.environment], local.changes)
+   production = var.environment == "production"
+ }

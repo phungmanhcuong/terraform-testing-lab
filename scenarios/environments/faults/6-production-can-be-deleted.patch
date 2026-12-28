@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -60,7 +60,7 @@
+   manage_master_user_password         = true
+   iam_database_authentication_enabled = true
+   publicly_accessible                 = false
+-  deletion_protection                 = local.production
++  deletion_protection                 = false
+   skip_final_snapshot                 = !local.production
+   final_snapshot_identifier           = local.production ? "${var.name}-last" : null
+ }

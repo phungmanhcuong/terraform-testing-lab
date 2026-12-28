@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -39,7 +39,7 @@
+   sqs_managed_sse_enabled = true
+ 
+   redrive_policy = jsonencode({
+-    deadLetterTargetArn = aws_sqs_queue.failed[each.key].arn
++    deadLetterTargetArn = values(aws_sqs_queue.failed)[0].arn
+     maxReceiveCount     = 3
+   })
+ }

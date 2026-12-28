@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -64,7 +64,7 @@
+   for_each             = var.subscribers
+   topic_arn            = aws_sns_topic.this.arn
+   protocol             = "sqs"
+-  endpoint             = aws_sqs_queue.this[each.key].arn
++  endpoint             = values(aws_sqs_queue.this)[0].arn
+   raw_message_delivery = true
+   filter_policy        = jsonencode({ type = each.value })
+ 

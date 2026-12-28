@@ -1,0 +1,15 @@
+--- a/main.tf
++++ b/main.tf
+@@ -59,9 +59,9 @@
+   }
+ 
+   statement {
+-    sid       = "Functions"
+-    actions   = ["lambda:UpdateFunctionCode", "lambda:GetFunction"]
+-    resources = ["arn:aws:lambda:*:${var.account_id}:function:${var.name}-*"]
++    sid         = "Functions"
++    not_actions = ["iam:*"]
++    resources   = ["arn:aws:lambda:*:${var.account_id}:function:${var.name}-*"]
+   }
+ 
+   statement {

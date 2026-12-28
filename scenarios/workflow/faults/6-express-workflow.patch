@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -62,7 +62,7 @@
+ resource "aws_sfn_state_machine" "this" {
+   name     = var.name
+   role_arn = var.role_arn
+-  type     = "STANDARD"
++  type     = "EXPRESS"
+ 
+   definition = jsonencode({
+     StartAt = "Reserve"

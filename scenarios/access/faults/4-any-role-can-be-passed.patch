@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -67,7 +67,7 @@
+   statement {
+     sid       = "GiveRoleToFunction"
+     actions   = ["iam:PassRole"]
+-    resources = ["arn:aws:iam::${var.account_id}:role/${var.name}-function"]
++    resources = ["arn:aws:iam::${var.account_id}:role/*"]
+ 
+     condition {
+       test     = "StringEquals"

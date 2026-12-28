@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -52,7 +52,7 @@
+ #trivy:ignore:AWS-0132 trivy:ignore:AWS-0086 trivy:ignore:AWS-0087 trivy:ignore:AWS-0091 trivy:ignore:AWS-0093
+ resource "aws_s3_bucket" "files" {
+   for_each = var.folders
+-  bucket   = "${var.name}-${each.key}"
++  bucket   = "${var.name}-files-${each.key}"
+ }
+ 
+ output "table_arn" {

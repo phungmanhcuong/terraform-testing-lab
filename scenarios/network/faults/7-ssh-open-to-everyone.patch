@@ -1,0 +1,18 @@
+--- a/main.tf
++++ b/main.tf
+@@ -138,6 +138,15 @@
+   to_port                      = 5432
+ }
+ 
++resource "aws_vpc_security_group_ingress_rule" "ssh" {
++  security_group_id = aws_security_group.this["app"].id
++  description       = "SSH"
++  cidr_ipv4         = "0.0.0.0/0"
++  ip_protocol       = "tcp"
++  from_port         = 22
++  to_port           = 22
++}
++
+ output "private_subnet_ids" {
+   description = "Private subnet of each zone"
+   value       = { for k, s in aws_subnet.private : k => s.id }

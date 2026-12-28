@@ -1,0 +1,13 @@
+--- a/main.tf
++++ b/main.tf
+@@ -22,10 +22,6 @@
+ variable "regions" {
+   description = "Main region and copy region"
+   type        = object({ main = string, copy = string })
+-  validation {
+-    condition     = var.regions.main != var.regions.copy
+-    error_message = "The copy must be in another region."
+-  }
+ }
+ 
+ # S3 encrypts with its own key by default. An own KMS key costs extra and is not needed here.

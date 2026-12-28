@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -40,7 +40,7 @@
+ 
+     principals {
+       type        = "AWS"
+-      identifiers = [var.tool_role_arn]
++      identifiers = [split(":", var.tool_role_arn)[4]]
+     }
+ 
+     condition {

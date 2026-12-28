@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -48,7 +48,6 @@
+ 
+ resource "aws_s3_bucket_versioning" "this" {
+   for_each = var.regions
+-  region   = each.value
+   bucket   = aws_s3_bucket.this[each.key].id
+ 
+   versioning_configuration {
