@@ -1,0 +1,59 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "nothing_can_be_public"... pass
+  run "old_versions_are_kept_for_a_time"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 30, in run "old_versions_are_kept_for_a_time":
+  30:     condition     = try(aws_s3_bucket_lifecycle_configuration.this.rule[0].noncurrent_version_expiration[0].noncurrent_days, 0) == 90
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 0
+    │ + 90
+
+
+Old versions must be deleted after 90 days.
+  run "current_files_are_never_deleted"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 39, in run "current_files_are_never_deleted":
+  39:     condition     = length(aws_s3_bucket_lifecycle_configuration.this.rule[0].expiration) == 0
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 1
+    │ + 0
+
+
+The rule must not delete current files.
+  run "name_with_capital_letters_is_refused"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 2 passed, 2 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

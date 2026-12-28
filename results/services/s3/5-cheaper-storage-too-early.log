@@ -1,0 +1,31 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "nothing_can_be_public"... pass
+  run "old_versions_are_kept_for_a_time"... pass
+  run "current_files_are_never_deleted"... pass
+  run "name_with_capital_letters_is_refused"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... pass
+
+Success! 4 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

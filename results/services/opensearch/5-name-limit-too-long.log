@@ -1,0 +1,47 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "data_is_encrypted_everywhere"... pass
+  run "only_the_client_role_has_access"... pass
+  run "one_node_has_no_zone_setting"... pass
+  run "two_nodes_are_in_two_zones"... pass
+  run "longest_name_is_accepted"... pass
+  run "too_long_name_is_refused"... fail
+
+Error: invalid value for domain_name (must start with a lowercase alphabet and be at least 3 and no more than 28 characters long. Valid characters are a-z (lowercase letters), 0-9, and - (hyphen).)
+
+  with aws_opensearch_domain.this,
+  on main.tf line 45, in resource "aws_opensearch_domain" "this":
+  45:   domain_name     = var.name
+
+
+Error: Missing expected failure
+
+  on tests/logic.tftest.hcl line 72, in run "too_long_name_is_refused":
+  72:   expect_failures = [var.name]
+
+The checkable object, var.name, was expected to report an error but did not.
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

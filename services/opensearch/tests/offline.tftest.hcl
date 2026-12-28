@@ -1,4 +1,5 @@
-# The real AWS provider checks the plan. Fake keys: nothing is sent to AWS.
+# The real AWS provider checks the plan. Fake keys, but not fully offline:
+# for a domain the provider asks AWS for compatible versions. AWS refuses (403) and the plan goes on.
 provider "aws" {
   region                      = "eu-west-1"
   access_key                  = "fake"

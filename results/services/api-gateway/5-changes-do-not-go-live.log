@@ -1,0 +1,39 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "route_needs_a_signed_request"... pass
+  run "changes_go_live_and_traffic_is_limited"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 36, in run "changes_go_live_and_traffic_is_limited":
+  36:     condition     = aws_apigatewayv2_stage.default.auto_deploy
+    ├────────────────
+    │ aws_apigatewayv2_stage.default.auto_deploy is false
+
+Without auto_deploy a new route does not go live.
+  run "only_this_route_may_call_the_function"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

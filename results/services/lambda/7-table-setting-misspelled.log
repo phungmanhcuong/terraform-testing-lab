@@ -1,0 +1,39 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "function_gets_its_settings"... fail
+
+Error: Missing map element
+
+  on tests/logic.tftest.hcl line 13, in run "function_gets_its_settings":
+  13:     condition     = aws_lambda_function.this.role == var.role_arn && aws_lambda_function.this.environment[0].variables.TABLE == "orders-table"
+    ├────────────────
+    │ aws_lambda_function.this.environment[0].variables is map of string with 1 element
+
+This map does not have an element with the key "TABLE".
+  run "logs_go_to_the_group_we_manage_and_expire"... skip
+  run "new_code_is_deployed"... skip
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 2 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

@@ -1,0 +1,46 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "stream_has_old_and_new_values"... pass
+  run "items_expire"... pass
+  run "only_new_items_start_the_function"... pass
+  run "one_bad_item_does_not_block_the_stream"... fail
+
+Error: Unknown condition value
+
+  on tests/logic.tftest.hcl line 46, in run "one_bad_item_does_not_block_the_stream":
+  46:     condition     = aws_lambda_event_source_mapping.this.maximum_retry_attempts == 3
+    ├────────────────
+    │ aws_lambda_event_source_mapping.this.maximum_retry_attempts is a number
+
+Condition expression could not be evaluated at this time. This means you have
+executed a `run` block with `command = plan` and one of the values your
+condition depended on is not known until after the plan has been applied.
+Either remove this value from your condition, or execute an `apply` command
+from this `run` block. Alternatively, if there is an override for this value,
+you can make it available during the plan phase by setting `override_during =
+plan` in the `override_` block.
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

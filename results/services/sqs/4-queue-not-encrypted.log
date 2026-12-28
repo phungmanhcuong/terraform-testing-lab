@@ -1,0 +1,72 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0096 (HIGH): Queue is not encrypted
+════════════════════════════════════════
+Queues should be encrypted to protect queue contents.
+
+
+See https://avd.aquasec.com/misconfig/aws-0096
+────────────────────────────────────────
+ main.tf:40-51
+────────────────────────────────────────
+  40 ┌ resource "aws_sqs_queue" "this" {
+  41 │   name                       = "${var.name}${local.suffix}"
+  42 │   fifo_queue                 = var.fifo
+  43 │   sqs_managed_sse_enabled    = false
+  44 │   message_retention_seconds  = 345600 # 4 days
+  45 │   visibility_timeout_seconds = 6 * var.function_timeout
+  46 │ 
+  47 │   redrive_policy = jsonencode({
+  48 └     deadLetterTargetArn = aws_sqs_queue.failed.arn
+  ..   
+────────────────────────────────────────
+
+
+tests/logic.tftest.hcl... in progress
+  run "failed_messages_are_kept"... pass
+  run "message_is_hidden_while_the_function_works"... pass
+  run "messages_are_encrypted"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 46, in run "messages_are_encrypted":
+  46:     condition     = aws_sqs_queue.this.sqs_managed_sse_enabled && aws_sqs_queue.failed.sqs_managed_sse_enabled
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Both queues must be encrypted.
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

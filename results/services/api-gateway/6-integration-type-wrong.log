@@ -1,0 +1,35 @@
+
+Error: expected integration_type to be one of ["AWS" "HTTP" "MOCK" "HTTP_PROXY" "AWS_PROXY"], got LAMBDA_PROXY
+
+  with aws_apigatewayv2_integration.this,
+  on main.tf line 34, in resource "aws_apigatewayv2_integration" "this":
+  34:   integration_type       = "LAMBDA_PROXY"
+
+tests/logic.tftest.hcl... in progress
+  run "route_needs_a_signed_request"... fail
+
+Error: expected integration_type to be one of ["AWS" "HTTP" "MOCK" "HTTP_PROXY" "AWS_PROXY"], got LAMBDA_PROXY
+
+  with aws_apigatewayv2_integration.this,
+  on main.tf line 34, in resource "aws_apigatewayv2_integration" "this":
+  34:   integration_type       = "LAMBDA_PROXY"
+
+  run "changes_go_live_and_traffic_is_limited"... skip
+  run "only_this_route_may_call_the_function"... skip
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 2 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... fail
+
+Error: expected integration_type to be one of ["AWS" "HTTP" "MOCK" "HTTP_PROXY" "AWS_PROXY"], got LAMBDA_PROXY
+
+  with aws_apigatewayv2_integration.this,
+  on main.tf line 34, in resource "aws_apigatewayv2_integration" "this":
+  34:   integration_type       = "LAMBDA_PROXY"
+
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

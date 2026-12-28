@@ -1,0 +1,72 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0048 (HIGH): Domain does not have at-rest encryption enabled.
+════════════════════════════════════════
+You should ensure your Elasticsearch data is encrypted at rest to help prevent sensitive information from being read by unauthorised users.
+
+
+See https://avd.aquasec.com/misconfig/aws-0048
+────────────────────────────────────────
+ main.tf:69
+   via main.tf:68-70 (encrypt_at_rest)
+    via main.tf:44-80 (aws_opensearch_domain.this)
+────────────────────────────────────────
+  44   resource "aws_opensearch_domain" "this" {
+  ..   
+  69 [     enabled = false
+  ..   
+  80   }
+────────────────────────────────────────
+
+
+tests/logic.tftest.hcl... in progress
+  run "data_is_encrypted_everywhere"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 16, in run "data_is_encrypted_everywhere":
+  16:     condition     = one(aws_opensearch_domain.this.encrypt_at_rest).enabled && one(aws_opensearch_domain.this.node_to_node_encryption).enabled
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Data must be encrypted on disk and between nodes.
+  run "only_the_client_role_has_access"... pass
+  run "one_node_has_no_zone_setting"... pass
+  run "two_nodes_are_in_two_zones"... pass
+  run "longest_name_is_accepted"... pass
+  run "too_long_name_is_refused"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

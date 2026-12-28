@@ -1,0 +1,35 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌────────┬───────────┬───────────────────┐
+│ Target │   Type    │ Misconfigurations │
+├────────┼───────────┼───────────────────┤
+│ .      │ terraform │         0         │
+└────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "failed_messages_are_kept"... pass
+  run "message_is_hidden_while_the_function_works"... pass
+  run "messages_are_encrypted"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... pass
+
+Success! 3 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... fail
+
+Error: invalid queue name: orders
+
+  with aws_sqs_queue.this,
+  on main.tf line 40, in resource "aws_sqs_queue" "this":
+  40: resource "aws_sqs_queue" "this" {
+
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.

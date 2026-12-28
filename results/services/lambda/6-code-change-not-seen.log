@@ -1,0 +1,46 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/logic.tftest.hcl... in progress
+  run "function_gets_its_settings"... pass
+  run "logs_go_to_the_group_we_manage_and_expire"... pass
+  run "new_code_is_deployed"... fail
+
+Error: Unknown condition value
+
+  on tests/logic.tftest.hcl line 36, in run "new_code_is_deployed":
+  36:     condition     = aws_lambda_function.this.source_code_hash == data.archive_file.code.output_base64sha256
+    ├────────────────
+    │ aws_lambda_function.this.source_code_hash is a string
+    │ data.archive_file.code.output_base64sha256 is "+1aIdB80vgjnGkhHSg2+LrEpQXk+JEQk/qYWvRW8scI="
+
+Condition expression could not be evaluated at this time. This means you have
+executed a `run` block with `command = plan` and one of the values your
+condition depended on is not known until after the plan has been applied.
+Either remove this value from your condition, or execute an `apply` command
+from this `run` block. Alternatively, if there is an override for this value,
+you can make it available during the plan phase by setting `override_during =
+plan` in the `override_` block.
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

@@ -1,0 +1,73 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 0, CRITICAL: 1)
+
+AWS-0046 (CRITICAL): Domain does not enforce HTTPS.
+════════════════════════════════════════
+Plain HTTP is unencrypted and human-readable. This means that if a malicious actor was to eavesdrop on your connection, they would be able to see all of your data flowing back and forth.
+You should use HTTPS, which is HTTP over an encrypted (TLS) connection, meaning eavesdroppers cannot read your traffic.
+
+
+See https://avd.aquasec.com/misconfig/aws-0046
+────────────────────────────────────────
+ main.tf:77
+   via main.tf:76-79 (domain_endpoint_options)
+    via main.tf:44-80 (aws_opensearch_domain.this)
+────────────────────────────────────────
+  44   resource "aws_opensearch_domain" "this" {
+  ..   
+  77 [     enforce_https       = false
+  ..   
+  80   }
+────────────────────────────────────────
+
+
+tests/logic.tftest.hcl... in progress
+  run "data_is_encrypted_everywhere"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 21, in run "data_is_encrypted_everywhere":
+  21:     condition     = one(aws_opensearch_domain.this.domain_endpoint_options).enforce_https && startswith(one(aws_opensearch_domain.this.domain_endpoint_options).tls_security_policy, "Policy-Min-TLS-1-2")
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+Only HTTPS with TLS 1.2 or newer.
+  run "only_the_client_role_has_access"... pass
+  run "one_node_has_no_zone_setting"... pass
+  run "two_nodes_are_in_two_zones"... pass
+  run "longest_name_is_accepted"... pass
+  run "too_long_name_is_refused"... pass
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.

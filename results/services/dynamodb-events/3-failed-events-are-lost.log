@@ -1,0 +1,40 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "failed_events_queue_arn" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 22:
+  22: variable "failed_events_queue_arn" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/logic.tftest.hcl... in progress
+  run "stream_has_old_and_new_values"... pass
+  run "items_expire"... pass
+  run "only_new_items_start_the_function"... pass
+  run "one_bad_item_does_not_block_the_stream"... fail
+
+Error: Test assertion failed
+
+  on tests/logic.tftest.hcl line 51, in run "one_bad_item_does_not_block_the_stream":
+  51:     condition     = try(aws_lambda_event_source_mapping.this.destination_config[0].on_failure[0].destination_arn, "") == var.failed_events_queue_arn
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - ""
+    │ + "arn:aws:sqs:eu-west-1:111122223333:orders-failed"
+
+
+Failed changes must go to the queue.
+tests/logic.tftest.hcl... tearing down
+tests/logic.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
