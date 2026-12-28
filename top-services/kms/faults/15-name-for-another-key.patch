@@ -1,6 +1,6 @@
 --- a/main.tf
 +++ b/main.tf
-@@ -69,7 +69,7 @@
+@@ -73,7 +73,7 @@
  
  resource "aws_kms_alias" "this" {
    name          = "alias/${var.name}"

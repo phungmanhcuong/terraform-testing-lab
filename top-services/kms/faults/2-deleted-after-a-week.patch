@@ -1,6 +1,6 @@
 --- a/main.tf
 +++ b/main.tf
-@@ -59,7 +59,7 @@
+@@ -63,7 +63,7 @@
    description             = "Data of ${var.name}"
    enable_key_rotation     = true
    rotation_period_in_days = 365

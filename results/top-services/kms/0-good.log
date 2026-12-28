@@ -17,12 +17,13 @@ Legend:
 tests/mocked.tftest.hcl... in progress
   run "the_key_lives_long_and_is_renewed"... pass
   run "everyone_has_only_the_own_rights"... pass
+  run "every_right_can_be_used"... pass
   run "nobody_is_locked_out"... pass
   run "files_use_our_key"... pass
 tests/mocked.tftest.hcl... tearing down
 tests/mocked.tftest.hcl... pass
 
-Success! 4 passed, 0 failed.
+Success! 5 passed, 0 failed.
 tests/offline.tftest.hcl... in progress
   run "aws_provider_accepts_the_plan"... pass
 tests/offline.tftest.hcl... tearing down
@@ -39,7 +40,7 @@ tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: Me2U9OTYC79VZt7hHjQTg5b7u94xRh0jibKTFsX0SiwRfYlK3Eaz, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 2DD49Gm9gQloDQwqGQjXa9hibepVIBlfsNEmw9y2yABPkfIoylin, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing

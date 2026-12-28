@@ -1,0 +1,77 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "visitors_are_protected"... pass
+  run "answers_of_the_api_are_never_stored"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 39, in run "answers_of_the_api_are_never_stored":
+  39:     condition     = one(aws_cloudfront_distribution.this.ordered_cache_behavior).cache_policy_id == "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    │ + "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+
+
+One customer would see the orders of another one.
+  run "only_our_distribution_reads_the_bucket"... pass
+  run "certificate_from_another_region_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "visitors_come"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 52, in run "visitors_come":
+  52:     condition     = output.found.api == "api /api/orders, new each time, host api.example.com, https"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "api /api/orders, stored, host api.example.com, https"
+    │ + "api /api/orders, new each time, host api.example.com, https"
+
+
+The API must get each request, with its own host name.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 57, in run "visitors_come":
+  57:     condition     = output.found.api_order == "api /api/orders, new each time, host api.example.com, https"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "api /api/orders, stored, host api.example.com, https"
+    │ + "api /api/orders, new each time, host api.example.com, https"
+
+
+Placing an order (POST) must reach the API.
+tests/simulated.tftest.hcl... tearing down

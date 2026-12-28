@@ -39,7 +39,7 @@ run "everyone_has_only_the_own_rights" {
   }
 
   assert {
-    condition     = toset(one([for s in jsondecode(aws_kms_key.this.policy).Statement : s.Action if s.Sid == "Users"])) == toset(["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"])
+    condition     = toset(one([for s in jsondecode(aws_kms_key.this.policy).Statement : s.Action if s.Sid == "Users"])) == toset(["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*"])
     error_message = "Programs need exactly these rights. Without data keys, S3 cannot store a file."
   }
 
@@ -51,6 +51,15 @@ run "everyone_has_only_the_own_rights" {
   assert {
     condition     = one([for s in jsondecode(aws_kms_key.this.policy).Statement : try(s.Condition.Bool["kms:GrantIsForAWSResource"], "") if s.Sid == "Services"]) == "true"
     error_message = "Rights may be passed on to AWS services only."
+  }
+}
+
+run "every_right_can_be_used" {
+  command = apply
+
+  assert {
+    condition     = length([for s in jsondecode(aws_kms_key.this.policy).Statement : s if contains(s.Action, "kms:DescribeKey") && !can(s.Condition)]) == 1
+    error_message = "DescribeKey does not know the app: with this condition it is never allowed."
   }
 }
 

@@ -1,6 +1,6 @@
 --- a/main.tf
 +++ b/main.tf
-@@ -89,7 +89,7 @@
+@@ -93,7 +93,7 @@
    bucket = aws_s3_bucket.this.id
  
    rule {

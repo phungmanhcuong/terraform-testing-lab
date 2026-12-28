@@ -1,6 +1,6 @@
 --- a/main.tf
 +++ b/main.tf
-@@ -57,6 +57,7 @@
+@@ -61,6 +61,7 @@
  
  resource "aws_kms_key" "this" {
    description             = "Data of ${var.name}"

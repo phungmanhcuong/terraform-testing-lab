@@ -1,6 +1,6 @@
 --- a/main.tf
 +++ b/main.tf
-@@ -50,7 +50,6 @@
+@@ -54,7 +54,6 @@
      Services = {
        Principal = { AWS = var.user_role_arns }
        Action    = ["kms:CreateGrant"]

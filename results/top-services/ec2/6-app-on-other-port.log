@@ -1,0 +1,69 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "servers_are_locked_down"... pass
+  run "server_listens_where_the_firewall_is_open"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 43, in run "server_listens_where_the_firewall_is_open":
+  43:     condition     = strcontains(base64decode(aws_launch_template.server.user_data), "PORT=${aws_vpc_security_group_ingress_rule.server.from_port} ")
+    ├────────────────
+    │ aws_launch_template.server.user_data is "IyEvYmluL2Jhc2gKZXhwb3J0IFBPUlQ9ODAgUkVMRUFTRT1vbmUKZXhlYyAvb3B0L3Nob3Avc3RhcnQK"
+    │ aws_vpc_security_group_ingress_rule.server.from_port is 8080
+
+The server must listen on the port that the firewall opens.
+  run "broken_servers_are_replaced"... pass
+  run "a_release_reaches_every_server"... pass
+  run "the_group_grows_in_time"... pass
+  run "one_server_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "around"... pass
+  run "first_release"... pass
+  run "servers_are_inspected"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 70, in run "servers_are_inspected":
+  70:     condition     = output.found.way_in == "8080 from the balancer"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "8080 from the balancer, but the app listens on 80"
+    │ + "8080 from the balancer"
+
+
+The only way in is from the load balancer, to the port of the app.
+  run "one_server_dies"... pass
+  run "the_group_grew"... pass
+  run "applied_again"... pass
+  run "nothing_was_reset"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 6 passed, 1 failed.

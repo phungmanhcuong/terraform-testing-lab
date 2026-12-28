@@ -44,6 +44,12 @@ data "aws_ami" "any" {
     name   = "architecture"
     values = ["x86_64"]
   }
+
+  # The simulator starts every server from this disk, whatever the image says.
+  filter {
+    name   = "root-device-name"
+    values = ["/dev/sda1"]
+  }
 }
 
 output "network" {

@@ -1,0 +1,102 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0130 (HIGH): Launch template does not require IMDS access to require a token
+════════════════════════════════════════
+IMDS v2 (Instance Metadata Service) introduced session authentication tokens which improve security when talking to IMDS.
+
+By default <code>aws_instance</code> resource sets IMDS session auth tokens to be optional.
+
+To fully protect IMDS you need to enable session tokens by using <code>metadata_options</code> block and its <code>http_tokens</code> variable set to <code>required</code>.
+
+
+See https://avd.aquasec.com/misconfig/aws-0130
+────────────────────────────────────────
+ main.tf:108
+   via main.tf:106-110 (metadata_options)
+    via main.tf:88-121 (aws_launch_template.server)
+────────────────────────────────────────
+  88   resource "aws_launch_template" "server" {
+  ..   
+ 108 [     http_tokens                 = "optional"
+ ...   
+ 121   }
+────────────────────────────────────────
+
+
+tests/mocked.tftest.hcl... in progress
+  run "servers_are_locked_down"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 24, in run "servers_are_locked_down":
+  24:     condition     = aws_launch_template.server.metadata_options[0].http_tokens == "required" && aws_launch_template.server.metadata_options[0].http_put_response_hop_limit == 1
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+The metadata of a server must need a token (IMDSv2).
+  run "server_listens_where_the_firewall_is_open"... pass
+  run "broken_servers_are_replaced"... pass
+  run "a_release_reaches_every_server"... pass
+  run "the_group_grows_in_time"... pass
+  run "one_server_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "around"... pass
+  run "first_release"... pass
+  run "servers_are_inspected"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 60, in run "servers_are_inspected":
+  60:     condition     = output.found.metadata == "token needed"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "open"
+    │ + "token needed"
+
+
+The metadata of a server must need a token.
+  run "one_server_dies"... pass
+  run "the_group_grew"... pass
+  run "applied_again"... pass
+  run "nothing_was_reset"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 6 passed, 1 failed.

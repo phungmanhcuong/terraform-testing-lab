@@ -1,0 +1,44 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "firewall_arn" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 37:
+  37: variable "firewall_arn" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "visitors_are_protected"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 30, in run "visitors_are_protected":
+  30:     condition     = aws_cloudfront_distribution.this.web_acl_id == var.firewall_arn
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - null
+    │ + "arn:aws:wafv2:us-east-1:111122223333:global/webacl/shop/11111111-2222-3333-4444-555555555555"
+
+
+The web firewall must be in front.
+  run "answers_of_the_api_are_never_stored"... pass
+  run "only_our_distribution_reads_the_bucket"... pass
+  run "certificate_from_another_region_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "visitors_come"... pass
+tests/simulated.tftest.hcl... tearing down

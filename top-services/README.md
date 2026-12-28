@@ -1,0 +1,172 @@
+# EC2, KMS and CloudFront
+
+[Back to the start](../README.md)
+
+Three of the most used AWS services that this lab did not test before. 46 faults: 45 are found without an AWS login, and the last one by a free question to AWS.
+
+```mermaid
+flowchart LR
+    f["46 faults"] --> a["Static<br/><b>8</b>"]
+    f --> b["Mocked<br/><b>32</b>"]
+    f --> c["Offline plan<br/><b>1</b>"]
+    f --> d["Simulated AWS<br/><b>25</b>"]
+    a & b & c & d --> e["Together<br/><b>45 of 46</b>"]
+    f --> r["Real AWS, dry run<br/><b>the missing one</b>"]
+    classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
+    classDef aws fill:#fde3cf,stroke:#b34700,color:#3d1a00
+    class a,b,c,d,e free
+    class r aws
+```
+
+| Service | What the test does | Found |
+|---|---|---|
+| [EC2](#ec2) | starts servers, stops one, grows, applies again | 15 of 16 |
+| [KMS](#kms) | encrypts data, changes the key, reads the data again | 15 of 15 |
+| [CloudFront](#cloudfront) | sends seven requests through the settings | 15 of 15 |
+
+**Why these three?** In a [study of 2nd Watch customers](https://www.networkworld.com/article/951751/30-most-used-aws-cloud-services.html) nearly all used S3 and EC2, 87% used KMS, and 36% used CloudFront (ElastiCache: the same). S3 was tested here already. The study is from 2016 and covers the customers of one company; no newer public ranking with numbers was found.
+
+## Run it
+
+| Command | What it does | Time | Cost |
+|---|---|---|---|
+| `LANES=16 ./run-top-services.sh` | everything, 16 at a time | about 2.5 minutes | none, no login |
+| `./run-top-services.sh kms` | one service | not measured | none, no login |
+| `./run-aws-cli.sh top` | asks real AWS, creates nothing | about 45 seconds | three paid requests, estimated under US$0.01 |
+
+## What real AWS corrected
+
+```mermaid
+flowchart LR
+    g["The good key policy"] --> l["4 checks without AWS<br/><b>all passed</b>"]
+    g --> a["AWS Access Analyzer<br/><b>error</b>"]
+    a --> w["DescribeKey with a condition<br/>that it does not know:<br/>never allowed"]
+    w --> t["Fixed, and now<br/>a mocked test, and fault 14"]
+    classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
+    classDef aws fill:#fde3cf,stroke:#b34700,color:#3d1a00
+    class l,t free
+    class a,w aws
+```
+
+The first "good" version had a real mistake, and no local check saw it. `aws accessanalyzer validate-policy` is free and creates nothing. Use it for every policy that you write.
+
+## EC2
+
+```mermaid
+flowchart LR
+    b["Load balancer"] -->|"8080 only"| g
+    subgraph g ["Group: 2 to 6 servers, 2 zones"]
+        s1["Server"]
+        s2["Server"]
+    end
+    t["Template:<br/>image, disk, start script"] -->|"newest version"| g
+    g -->|"does not answer"| r["Replaced"]
+    g -->|"60% load"| m["One more"]
+```
+
+| Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS, asked only |
+|---|---|---|---|---|---|---|
+| 1 metadata without token | every program on the server can read its AWS login (IMDSv1) | **caught** | **caught** | - | **caught** | n/a |
+| 2 disk is readable | the disk is not encrypted | - | **caught** | - | **caught** | n/a |
+| 3 disk has wrong name | `/dev/sdb` is an extra disk; the system disk keeps its old settings | - | - | - | **caught** | n/a |
+| 4 disk stays behind | the disk is kept when the server ends, and still costs money | - | **caught** | - | **caught** | n/a |
+| 5 ssh open to everyone | a new rule opens SSH to the world | **caught** | - | - | **caught** | n/a |
+| 6 app on other port | the app listens on 80, the firewall opens 8080 | - | **caught** | - | **caught** | n/a |
+| 7 start script not encoded | the start script is sent as plain text | - | **caught** | - | **caught** | n/a |
+| 8 silent server stays | only a stopped server is replaced, not one that does not answer | - | **caught** | - | - | n/a |
+| 9 no time to start | a server is judged after 0 seconds, so it never gets ready | - | **caught** | - | - | n/a |
+| 10 all in one zone | all servers are in the first zone | - | **caught** | - | **caught** | n/a |
+| 11 release never arrives | the group always uses version 1 of the template | - | **caught** | - | - | n/a |
+| 12 old servers stay | running servers are not replaced after a release | - | **caught** | - | - | n/a |
+| 13 extra servers are stopped | each apply sets the number back to the smallest one | - | - | - | **caught** | n/a |
+| 14 grows too late | new servers start at 95% load | - | **caught** | - | - | n/a |
+| 15 one server accepted | the rule for two servers is gone | - | **caught** | - | - | n/a |
+| 16 size for other processor | `t4g.micro` has an ARM processor, the image is for Intel | - | - | - | - | **caught** |
+
+- Fault 3 is easy to miss: the encrypted disk is there, but it is an **extra** one. The system disk has another name and stays unencrypted. The first good version had this mistake too; the simulator showed it.
+- Fault 13: Terraform and the automatic scaling both set the number of servers. Without `ignore_changes`, each apply stops the extra servers.
+- Fault 16: only AWS knows which processor an image needs. `aws ec2 run-instances --dry-run` says it without starting anything.
+- A new release is tested with mocks only, because the simulator cannot replace servers one after the other. It also starts all servers in one zone; so the test asks which zones the group uses.
+
+## KMS
+
+```mermaid
+sequenceDiagram
+    participant T as Test
+    participant K as Key
+    participant B as Bucket
+    T->>K: Encrypt "secret" for the app shop-data
+    T->>B: Store a file
+    T->>K: Apply the changed code
+    T->>K: Decrypt for shop-data
+    K-->>T: secret
+    T->>K: Decrypt for another app
+    K-->>T: refused
+    T->>B: Read the file
+    B-->>T: secret
+```
+
+| Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS, asked only |
+|---|---|---|---|---|---|---|
+| 1 never renewed | no yearly renewal of the key | - | **caught** | - | **caught** | n/a |
+| 2 deleted after a week | only 7 days to notice that the key was deleted | - | **caught** | - | - | n/a |
+| 3 everyone may use it | the users are `*` | - | **caught** | - | - | **caught** |
+| 4 admins read data | people who manage the key can also decrypt | - | **caught** | - | - | - |
+| 5 everyone locked out | the account is missing in the policy | **caught** | **caught** | - | - | - |
+| 6 no data keys | without `GenerateDataKey`, S3 cannot store a file | - | **caught** | - | - | - |
+| 7 works for every app | the key does not ask for the name of the app | - | **caught** | - | - | - |
+| 8 rights can be passed on | grants are possible for everyone, not only for AWS services | - | **caught** | - | - | - |
+| 9 key is replaced | an option that needs a new key; the old one is deleted | - | - | - | **caught** | n/a |
+| 10 key is off | the key is switched off by the change | - | - | - | **caught** | n/a |
+| 11 files use the aws key | the bucket uses the key of AWS, not ours | **caught** | **caught** | - | - | n/a |
+| 12 every file asks kms | no bucket key: a paid request for each file | - | **caught** | - | - | n/a |
+| 13 name without alias | the name does not start with `alias/` | - | **caught** | **caught** | **caught** | n/a |
+| 14 right that never works | `DescribeKey` with a condition that it does not know | - | **caught** | - | - | **caught** |
+| 15 name for another key | the name points to the key that AWS made for S3 | - | - | - | **caught** | n/a |
+
+- **Fault 9 is the worst one:** one option makes a new key and deletes the old one. The mocked test passes, and the old data cannot be read any more.
+- Fault 11: the simulated test passes, because the bucket exists already. When the line is deleted from the code, the provider keeps the old key and changes nothing. A new bucket would get the key of AWS.
+- Access Analyzer finds fault 14 (a right that never works) and fault 3 (open to everyone). It does not find faults 4 to 8: these policies are valid, only wrong.
+- The simulator does not check who may use a key. So the rights are tested with mocks, as text.
+
+## CloudFront
+
+```mermaid
+flowchart LR
+    v(["Visitor"]) -->|"http"| h["Redirect to https"]
+    v -->|"https"| c["CloudFront<br/>firewall, headers"]
+    c -->|"/"| s[("Private bucket")]
+    c -->|"/orders/7<br/>is not a file"| i["index.html"]
+    c -->|"/api/*<br/>never stored"| a["API, https"]
+    o["Another distribution"] -.-x|"no access"| s
+```
+
+| Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS, asked only |
+|---|---|---|---|---|---|---|
+| 1 api answers are stored | one customer sees the orders of another one | - | **caught** | - | **caught** | n/a |
+| 2 http is accepted | pages are sent without encryption | **caught** | **caught** | - | **caught** | n/a |
+| 3 old encryption | TLS 1.0 is accepted | **caught** | **caught** | - | - | n/a |
+| 4 everyone reads the bucket | any distribution of any customer may read the bucket | - | **caught** | - | **caught** | n/a |
+| 5 api without encryption | CloudFront talks to the API over HTTP | - | **caught** | - | **caught** | n/a |
+| 6 api path too short | the pattern is `/api`, so `/api/orders` goes to the bucket | - | - | - | **caught** | n/a |
+| 7 orders cannot be placed | the API only gets GET requests | - | - | - | **caught** | n/a |
+| 8 api gets wrong host | the API gets the host name of the website, and refuses | - | - | - | **caught** | n/a |
+| 9 no start page | `/` shows an error | - | - | - | **caught** | n/a |
+| 10 pages of the app missing | a bookmark such as `/orders/7` shows an error | - | - | - | **caught** | n/a |
+| 11 bucket not signed | CloudFront does not sign its requests to the bucket | - | - | - | **caught** | n/a |
+| 12 own address missing | the distribution does not know its address | **caught** | - | - | **caught** | n/a |
+| 13 certificate from any region | the rule for us-east-1 is gone | - | **caught** | - | - | n/a |
+| 14 firewall forgotten | no web firewall in front | **caught** | **caught** | - | - | n/a |
+| 15 headers forgotten | the API answers without security headers | - | **caught** | - | - | n/a |
+
+- The simulator stores the settings, but it serves no requests. The probe reads the stored settings and answers as the CloudFront documentation describes. So it is a model of CloudFront, written for this lab.
+- Fault 1 is a data leak without any error: the answer for one customer is stored and sent to the next one.
+- The IDs of the four ready-made policies were compared with real AWS: all are right.
+
+## About the results
+
+28 December 2026, Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/top-services/` and `results/aws-cli/top-services.txt`. "n/a": not asked or not possible.
+
+- [EXPECTED.md](EXPECTED.md) was written before the first run, with 45 faults. 176 of 180 predictions were right. Wrong were three static checks (KMS 5 and 11, CloudFront 12) and the simulated check of KMS 11.
+- After the first run, KMS fault 14 was added, so "name for another key" is now number 15. The EC2 test was corrected too: it took any image, and had caught fault 9 by accident.
+- **No server, key or distribution was created on real AWS.** Servers cost money per hour, a key about US$1 per month.

@@ -1,0 +1,63 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "servers_are_locked_down"... pass
+  run "server_listens_where_the_firewall_is_open"... fail
+
+Error: Error in function call
+
+  on tests/mocked.tftest.hcl line 43, in run "server_listens_where_the_firewall_is_open":
+  43:     condition     = strcontains(base64decode(aws_launch_template.server.user_data), "PORT=${aws_vpc_security_group_ingress_rule.server.from_port} ")
+    ├────────────────
+    │ while calling base64decode(str)
+    │ aws_launch_template.server.user_data is "#!/bin/bash\nexport PORT=8080 RELEASE=one\nexec /opt/shop/start\n"
+
+Call to function "base64decode" failed: failed to decode base64 data
+"#!/bin/bash\nexport PORT=8080 RELEASE=one\nexec /opt/shop/start\n".
+  run "broken_servers_are_replaced"... skip
+  run "a_release_reaches_every_server"... skip
+  run "the_group_grows_in_time"... skip
+  run "one_server_is_refused"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed, 4 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "around"... pass
+  run "first_release"... fail
+
+Error: creating EC2 Launch Template (shop): operation error EC2: CreateLaunchTemplate, https response error StatusCode: 400, RequestID: epX4CR49Id1AgqWQokfxv6mR9HQLNhNV7QwWepEen023ZE18aOF6, api error InvalidUserData.Malformed: Invalid BASE64 encoding of user data.
+
+  with aws_launch_template.server,
+  on main.tf line 88, in resource "aws_launch_template" "server":
+  88: resource "aws_launch_template" "server" {
+
+  run "servers_are_inspected"... skip
+  run "one_server_dies"... skip
+  run "the_group_grew"... skip
+  run "applied_again"... skip
+  run "nothing_was_reset"... skip
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed, 5 skipped.

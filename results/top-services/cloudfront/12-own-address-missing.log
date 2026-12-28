@@ -1,0 +1,44 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "domain" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 17:
+  17: variable "domain" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "visitors_are_protected"... pass
+  run "answers_of_the_api_are_never_stored"... pass
+  run "only_our_distribution_reads_the_bucket"... pass
+  run "certificate_from_another_region_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... pass
+
+Success! 4 passed, 0 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "visitors_come"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 62, in run "visitors_come":
+  62:     condition     = output.found.own_address == "yes"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "no"
+    │ + "yes"
+
+
+The distribution must answer for shop.example.com.
+tests/simulated.tftest.hcl... tearing down

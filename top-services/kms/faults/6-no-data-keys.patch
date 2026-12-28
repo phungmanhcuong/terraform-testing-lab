@@ -4,8 +4,8 @@
      }
      Users = {
        Principal = { AWS = var.user_role_arns }
--      Action    = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
-+      Action    = ["kms:Encrypt", "kms:Decrypt", "kms:DescribeKey"]
+-      Action    = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*"]
++      Action    = ["kms:Encrypt", "kms:Decrypt"]
        Condition = { StringEquals = { "kms:EncryptionContext:app" = var.name } }
      }
-     Services = {
+     Look = { # has no data, so it cannot ask for the name of the app

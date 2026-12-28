@@ -1,0 +1,59 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "servers_are_locked_down"... pass
+  run "server_listens_where_the_firewall_is_open"... pass
+  run "broken_servers_are_replaced"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 52, in run "broken_servers_are_replaced":
+  52:     condition     = aws_autoscaling_group.server.health_check_type == "ELB" && aws_autoscaling_group.server.health_check_grace_period >= 60
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+A server that does not answer must be replaced, but not while it starts.
+  run "a_release_reaches_every_server"... pass
+  run "the_group_grows_in_time"... pass
+  run "one_server_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 5 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "around"... pass
+  run "first_release"... pass
+  run "servers_are_inspected"... pass
+  run "one_server_dies"... pass
+  run "the_group_grew"... pass
+  run "applied_again"... pass
+  run "nothing_was_reset"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 7 passed, 0 failed.

@@ -1,0 +1,77 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0013 (HIGH): Distribution uses an insecure minimum TLS protocol version.
+════════════════════════════════════════
+You should not use outdated/insecure TLS versions for encryption. You should be using the latest TLS policies available.
+Note: that setting *minimum_protocol_version = "TLSv1.X"* is only possible when *cloudfront_default_certificate* is false (eg. you are not using the cloudfront.net domain name).
+If *cloudfront_default_certificate* is true then the Cloudfront API will only allow setting *minimum_protocol_version = "TLSv1"*, and setting it to any other value will result in a perpetual diff in your *terraform plan*'s.
+The only option when using the cloudfront.net domain name is to ignore this rule.
+
+
+See https://avd.aquasec.com/misconfig/aws-0013
+────────────────────────────────────────
+ main.tf:154
+   via main.tf:151-155 (viewer_certificate)
+    via main.tf:88-156 (aws_cloudfront_distribution.this)
+────────────────────────────────────────
+  88   resource "aws_cloudfront_distribution" "this" {
+  ..   
+ 154 [     minimum_protocol_version = "TLSv1"
+ ...   
+ 156   }
+────────────────────────────────────────
+
+
+tests/mocked.tftest.hcl... in progress
+  run "visitors_are_protected"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 20, in run "visitors_are_protected":
+  20:     condition     = one(aws_cloudfront_distribution.this.viewer_certificate).minimum_protocol_version == "TLSv1.2_2021"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "TLSv1"
+    │ + "TLSv1.2_2021"
+
+
+Old encryption (TLS 1.0 and 1.1) must be refused.
+  run "answers_of_the_api_are_never_stored"... pass
+  run "only_our_distribution_reads_the_bucket"... pass
+  run "certificate_from_another_region_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "visitors_come"... pass
+tests/simulated.tftest.hcl... tearing down

@@ -1,0 +1,10 @@
+--- a/main.tf
++++ b/main.tf
+@@ -50,6 +50,7 @@
+     Look = { # has no data, so it cannot ask for the name of the app
+       Principal = { AWS = var.user_role_arns }
+       Action    = ["kms:DescribeKey"]
++      Condition = { StringEquals = { "kms:EncryptionContext:app" = var.name } }
+     }
+     Services = {
+       Principal = { AWS = var.user_role_arns }

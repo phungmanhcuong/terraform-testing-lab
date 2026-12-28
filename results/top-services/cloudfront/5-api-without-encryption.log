@@ -1,0 +1,77 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "visitors_are_protected"... pass
+  run "answers_of_the_api_are_never_stored"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 44, in run "answers_of_the_api_are_never_stored":
+  44:     condition     = one([for o in aws_cloudfront_distribution.this.origin : one(o.custom_origin_config).origin_protocol_policy if o.origin_id == "api"]) == "https-only"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "http-only"
+    │ + "https-only"
+
+
+The way to the API must be encrypted too.
+  run "only_our_distribution_reads_the_bucket"... pass
+  run "certificate_from_another_region_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "visitors_come"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 52, in run "visitors_come":
+  52:     condition     = output.found.api == "api /api/orders, new each time, host api.example.com, https"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "api /api/orders, new each time, host api.example.com, http"
+    │ + "api /api/orders, new each time, host api.example.com, https"
+
+
+The API must get each request, with its own host name.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 57, in run "visitors_come":
+  57:     condition     = output.found.api_order == "api /api/orders, new each time, host api.example.com, https"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "api /api/orders, new each time, host api.example.com, http"
+    │ + "api /api/orders, new each time, host api.example.com, https"
+
+
+Placing an order (POST) must reach the API.
+tests/simulated.tftest.hcl... tearing down

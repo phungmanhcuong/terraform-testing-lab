@@ -1,0 +1,65 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "the_key_lives_long_and_is_renewed"... pass
+  run "everyone_has_only_the_own_rights"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 37, in run "everyone_has_only_the_own_rights":
+  37:     condition     = length([for a in one([for s in jsondecode(aws_kms_key.this.policy).Statement : s.Action if s.Sid == "Admins"]) : a if can(regex("^kms:(\\*|Decrypt|Encrypt|ReEncrypt|Generate)", a))]) == 0
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - 1
+    │ + 0
+
+
+People who manage the key must not read data.
+  run "every_right_can_be_used"... pass
+  run "nobody_is_locked_out"... pass
+  run "files_use_our_key"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 4 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "before"... pass
+  run "data_is_encrypted"... pass
+  run "changed"... pass
+  run "data_is_read_again"... pass
+  run "the_key_is_healthy"... pass
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/changed.
+
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: MWFfS5FayUomoatds4jOkDvnkiuMi0WsYtvz7vHkqDQOUZycnymm, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/changed, and they need to be cleaned up manually:
+  - aws_s3_bucket.this
+tests/simulated.tftest.hcl... fail
+
+Failure! 5 passed, 0 failed.

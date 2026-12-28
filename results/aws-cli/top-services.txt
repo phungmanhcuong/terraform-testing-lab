@@ -1,0 +1,15 @@
+image|first disk and processor: /dev/xvda x86_64
+ec2 server t3.micro, dry run|(DryRunOperation) when calling the RunInstances operation: Request would have succeeded, but DryRun flag is set. 
+ec2 server t4g.micro, dry run|(InvalidParameterValue) when calling the RunInstances operation: The architecture 'arm64' of the specified instance type does not match the architecture 'x86_64' of the specified AMI. Specify an insta
+cloudfront Managed-CachingOptimized|same ID in AWS
+cloudfront Managed-CachingDisabled|same ID in AWS
+cloudfront Managed-AllViewerExceptHostHeader|same ID in AWS
+cloudfront Managed-SecurityHeadersPolicy|same ID in AWS
+kms good|findings: none|not public: PASS
+kms 14-right-that-never-works|findings: ERROR UNSUPPORTED_ACTION_FOR_CONDITION_KEY |not public: not asked
+kms 3-everyone-may-use-it|findings: none|not public: FAIL
+kms 4-admins-read-data|findings: none|not public: not asked
+kms 5-everyone-locked-out|findings: none|not public: not asked
+kms 6-no-data-keys|findings: none|not public: not asked
+kms 7-works-for-every-app|findings: none|not public: PASS
+kms 8-rights-can-be-passed-on|findings: none|not public: not asked

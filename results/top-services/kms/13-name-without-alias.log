@@ -1,0 +1,72 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "the_key_lives_long_and_is_renewed"... fail
+
+Error: invalid value for name (must begin with 'alias/' and only contain [0-9A-Za-z_/-]+)
+
+  with aws_kms_alias.this,
+  on main.tf line 75, in resource "aws_kms_alias" "this":
+  75:   name          = var.name
+
+  run "everyone_has_only_the_own_rights"... skip
+  run "every_right_can_be_used"... skip
+  run "nobody_is_locked_out"... skip
+  run "files_use_our_key"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed, 4 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... fail
+
+Error: invalid value for name (must begin with 'alias/' and only contain [0-9A-Za-z_/-]+)
+
+  with aws_kms_alias.this,
+  on main.tf line 75, in resource "aws_kms_alias" "this":
+  75:   name          = var.name
+
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... fail
+
+Failure! 0 passed, 1 failed.
+tests/simulated.tftest.hcl... in progress
+  run "before"... pass
+  run "data_is_encrypted"... pass
+  run "changed"... fail
+
+Error: invalid value for name (must begin with 'alias/' and only contain [0-9A-Za-z_/-]+)
+
+  with aws_kms_alias.this,
+  on main.tf line 75, in resource "aws_kms_alias" "this":
+  75:   name          = var.name
+
+  run "data_is_read_again"... skip
+  run "the_key_is_healthy"... skip
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/before.
+
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: JKrSzH8Fkw8JrSjrYzseLU3hMyPzyeZ2XT76PluPynCkzWMCQ4LV, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/before, and they need to be cleaned up manually:
+  - aws_s3_bucket.this
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed, 2 skipped.

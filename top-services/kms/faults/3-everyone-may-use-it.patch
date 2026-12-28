@@ -6,6 +6,6 @@
      Users = {
 -      Principal = { AWS = var.user_role_arns }
 +      Principal = { AWS = "*" }
-       Action    = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*", "kms:DescribeKey"]
+       Action    = ["kms:Encrypt", "kms:Decrypt", "kms:GenerateDataKey*"]
        Condition = { StringEquals = { "kms:EncryptionContext:app" = var.name } }
      }

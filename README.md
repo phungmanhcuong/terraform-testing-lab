@@ -27,6 +27,7 @@ The numbers are the faults caught so far. Blue needs no AWS login and costs noth
 | [Tests for six AWS services](services/README.md) | Lambda, API Gateway, OpenSearch, DynamoDB events, SQS and S3, with 38 more faults |
 | [Seven complex scenarios](scenarios/README.md) | upgrades without data loss, fan-out, network, access, workflow, environments and two regions, with 45 faults, a simulated AWS and a double check on real AWS |
 | [Seven complete systems](systems/README.md) | something goes in at the start, the test looks at what comes out at the end: event bus, file intake, order saga, ordered payments, tenants, release and web platform, with 59 faults on a simulated AWS |
+| [EC2, KMS and CloudFront](top-services/README.md) | servers that are replaced, a key that changes, requests to a website, with 46 faults on a simulated AWS, and questions to real AWS |
 | [GitLab CI lab](gitlab-ci/README.md) | a pipeline with a limited runner and IAM roles made by hand |
 | [Expected results](EXPECTED.md) | what was predicted before the first AWS run |
 | `page/index.html` | the full guide for faults 1 to 7; clone the repository and open it in a browser |
@@ -69,11 +70,13 @@ flowchart LR
 | `./run-services.sh` | six service modules and their 38 faults, offline | about 1 minute | none, no login |
 | `./run-scenarios.sh` | seven complex scenarios and their 45 faults, with a simulated AWS | about 5 minutes | none, no login |
 | `./run-systems.sh` | seven complete systems and their 59 faults; `LANES=16` runs 16 at a time | about 9 minutes with `LANES=16` | none, no login |
+| `./run-top-services.sh` | EC2, KMS and CloudFront; `LANES=16` runs 16 at a time | about 2.5 minutes with `LANES=16` | none, no login |
 | `./run-locks.sh` | which lock keeps the data when a table gets a new key or name, with a simulated AWS | about 1 minute | none, no login |
 | `./run-aws.sh good` | creates 2 tables, writes and reads one item, deletes them | about 1.5 minutes | under US$0.01 |
 | `./run-aws.sh all` | faults 1 to 7, deletion protection and the policy check | about 5 minutes | under US$0.01 |
 | `./run-aws.sh more` | faults 8 to 23 | about 5.5 minutes | under US$0.01 |
 | `./run-aws-cli.sh read` | asks AWS to check workflows, policies and sizes | about 1.5 minutes | none |
+| `./run-aws-cli.sh top` | asks AWS about servers, key policies and CloudFront; creates nothing | about 45 seconds | estimated under US$0.01 |
 | `./run-aws-cli.sh live` | sends real messages and does real upgrades, then deletes everything | about 9 minutes | estimated under US$0.01 |
 | `./check-clean.sh` | lists test tables still in AWS (should be 0) | seconds | none |
 
@@ -146,6 +149,7 @@ flowchart LR
     root --> svc["<code>services/</code><br/>six services, 38 faults"]
     root --> sce["<code>scenarios/</code><br/>seven scenarios, 45 faults"]
     root --> sys["<code>systems/</code><br/>seven systems, 59 faults"]
+    root --> top["<code>top-services/</code><br/>EC2, KMS, CloudFront, 46 faults"]
     root --> ci["<code>gitlab-ci/</code><br/>the pipeline lab"]
     root --> results["<code>results/</code><br/>all logs and tables"]
     root --> page["<code>page/</code><br/>the guide"]

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Double check on real AWS with the AWS CLI, in us-east-1. Usage: run-aws-cli.sh read | live
+# Double check on real AWS with the AWS CLI, in us-east-1. Usage: run-aws-cli.sh read | top | live
 # read: only asks AWS, creates nothing. live: short-lived topics, queues, tables, buckets and one empty network, all named tftest-.
-# Run ./run-scenarios.sh first: it prepares the folders used here.
+# top: EC2, KMS and CloudFront; creates nothing. Only the question "is it public?" is paid: three requests, under one US cent.
+# Run ./run-scenarios.sh first, and for top ./run-top-services.sh: it prepares the folders used here.
 . "$(dirname "$0")/lib.sh"; export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1; B=$W/scenarios; O=$L/results/aws-cli; mkdir -p "$O"
 acc=$(aws sts get-caller-identity --query Account --output text) || exit 2
 [ "$(printf %s "$acc" | openssl dgst -sha256 -r | cut -c1-8)" = "$(cat "$L/.expected-account")" ] || { echo "not the expected AWS account: stopped"; exit 2; }
@@ -31,7 +32,24 @@ for r in json.load(sys.stdin)["prior_state"]["values"]["root_module"]["resources
   for c in t3.small.search t3.small; do echo "OpenSearch 2.19 with $c|$(aws opensearch describe-instance-type-limits --instance-type $c --engine-version OpenSearch_2.19 --query 'LimitsByRole.data.InstanceLimits.InstanceCountLimits.MaximumInstanceCount' --output text 2>&1 | tr '\n' ' ' | cut -c1-220)" | say; done
   exit
 fi
-[ "$1" = live ] || { echo "say read, or live [single|regions|fan-out|upgrade]"; exit 2; }; part=${2:-all}; is() { [ "$part" = all ] || [ "$part" = "$1" ]; }
+if [ "$1" = top ]; then
+  F=$O/top-services.txt; : >"$F"
+  image=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text)
+  echo "image|first disk and processor: $(aws ec2 describe-images --image-ids "$image" --query 'Images[0].[RootDeviceName,Architecture]' --output text | tr '\t' ' ')" | say
+  for t in t3.micro t4g.micro; do echo "ec2 server $t, dry run|$(aws ec2 run-instances --dry-run --image-id "$image" --instance-type $t 2>&1 | tr '\n' ' ' | sed 's/.*occurred //' | cut -c1-200)" | say; done
+  ids=$({ aws cloudfront list-cache-policies --type managed --query 'CachePolicyList.Items[].CachePolicy.[Id,CachePolicyConfig.Name]' --output text
+    aws cloudfront list-origin-request-policies --type managed --query 'OriginRequestPolicyList.Items[].OriginRequestPolicy.[Id,OriginRequestPolicyConfig.Name]' --output text
+    aws cloudfront list-response-headers-policies --type managed --query 'ResponseHeadersPolicyList.Items[].ResponseHeadersPolicy.[Id,ResponseHeadersPolicyConfig.Name]' --output text; } | tr '\t' ' ')
+  sed -nE 's/.*"([0-9a-f-]{36})" # (.*)/\1 Managed-\2/p' "$L/top-services/cloudfront/main.tf" | while read -r id name; do echo "cloudfront $name|$(grep -qx "$id $name" <<<"$ids" && echo "same ID in AWS" || echo "NOT FOUND")" | say; done
+  for p in good "$L"/top-services/kms/faults/*.patch; do n=$(basename "$p" .patch); d=$W/cli/kms-$n; rm -rf "$d"; mkdir -p "$d"; cp "$L/top-services/kms/main.tf" "$d/"; ln -s "$W/top-services/base-kms/.terraform" "$d/.terraform"; cp "$W/top-services/base-kms/.terraform.lock.hcl" "$d/"; [ "$p" = good ] || patch -s "$d/main.tf" "$p"
+    (cd "$d" && echo 'jsonencode({ Version = "2012-10-17", Statement = [for sid, s in local.statements : merge({ Sid = sid, Effect = "Allow", Resource = "*" }, s)] })' | "$T" console -var name=shop-data -var account_id=111122223333 -var admin_role_arn=arn:aws:iam::111122223333:role/key-admin -var 'user_role_arns=["arn:aws:iam::111122223333:role/shop"]' | python3 -c 'import json,sys; print(json.loads(sys.stdin.read()))' >policy.json)
+    cmp -s "$d/policy.json" "$W/cli/kms-good/policy.json" && [ "$p" != good ] && continue # this fault does not change the policy
+    x=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document "file://$d/policy.json" --query 'findings[].[findingType,issueCode]' --output text 2>&1 | tr '\n\t' '  ')
+    case $n in good|3-*|7-*) pub=$(aws accessanalyzer check-no-public-access --resource-type AWS::KMS::Key --policy-document "file://$d/policy.json" --query result --output text 2>&1);; *) pub="not asked";; esac
+    echo "kms $n|findings: ${x:-none}|not public: $pub" | say; done
+  exit
+fi
+[ "$1" = live ] || { echo "say read, top, or live [single|regions|fan-out|upgrade]"; exit 2; }; part=${2:-all}; is() { [ "$part" = all ] || [ "$part" = "$1" ]; }
 P=tftest-$(openssl rand -hex 4); echo "this run: $P"
 left() { { aws sns list-topics --query 'Topics[].TopicArn' --output text; aws sqs list-queues --queue-name-prefix "$P" --query QueueUrls --output text; aws dynamodb list-tables --query TableNames --output text; aws s3api list-buckets --query 'Buckets[].Name' --output text; aws ec2 describe-vpcs --filters "Name=tag:Name,Values=$P*" --query 'Vpcs[].VpcId' --output text; } | tr '\t' '\n' | grep -E "$P|^vpc-"; }
 clean() { trap '' INT TERM; for x in $(left); do echo "removing left-over $x" | hide; case $x in
