@@ -1,0 +1,91 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         1         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+
+main.tf (terraform)
+===================
+Tests: 1 (SUCCESSES: 0, FAILURES: 1)
+Failures: 1 (HIGH: 1, CRITICAL: 0)
+
+AWS-0016 (HIGH): Trail does not have log validation enabled.
+════════════════════════════════════════
+Illicit activity could be removed from the logs. Log validation should be activated on Cloudtrail logs to prevent the tampering of the underlying data in the S3 bucket. It is feasible that a rogue actor compromising an AWS account might want to modify the log data to remove trace of their actions.
+
+
+See https://avd.aquasec.com/misconfig/aws-0016
+────────────────────────────────────────
+ main.tf:151
+   via main.tf:145-167 (aws_cloudtrail.this)
+────────────────────────────────────────
+ 145   resource "aws_cloudtrail" "this" {
+ ...   
+ 151 [   enable_log_file_validation    = false
+ ...   
+ 167   }
+────────────────────────────────────────
+
+
+tests/mocked.tftest.hcl... in progress
+  run "everything_is_logged"... pass
+  run "nobody_can_change_the_log"... fail
+
+Error: Test assertion failed
+
+  on tests/mocked.tftest.hcl line 40, in run "nobody_can_change_the_log":
+  40:     condition     = aws_cloudtrail.this.enable_log_file_validation && aws_s3_bucket_versioning.log.versioning_configuration[0].status == "Enabled"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - false
+    │ + true
+
+
+A changed or deleted log file must be noticed.
+  run "the_log_is_kept"... pass
+  run "someone_wakes_up"... pass
+  run "short_log_is_refused"... pass
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 4 passed, 1 failed.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_things_happen"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 39, in run "five_things_happen":
+  39:     condition     = output.found.trail == "on, all regions, files are checked"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "on, all regions, files are not checked"
+    │ + "on, all regions, files are checked"
+
+
+The trail must run everywhere, and notice changed files.
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.

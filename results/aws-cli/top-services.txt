@@ -13,3 +13,7 @@ kms 5-everyone-locked-out|findings: none|not public: not asked
 kms 6-no-data-keys|findings: none|not public: not asked
 kms 7-works-for-every-app|findings: none|not public: PASS
 kms 8-rights-can-be-passed-on|findings: none|not public: not asked
+cloudtrail good|events found by each filter: access-denied: 3;log-stopped: 2;root-user: 1
+cloudtrail 10-aws-wakes-you-up|events found by each filter: access-denied: 3;log-stopped: 2;root-user: 1 5
+cloudtrail 8-root-alert-misspelled|events found by each filter: access-denied: 3;log-stopped: 2;root-user: 
+cloudtrail 9-and-instead-of-or|events found by each filter: access-denied: 3;log-stopped: ;root-user: 1

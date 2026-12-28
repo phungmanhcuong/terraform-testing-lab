@@ -54,12 +54,9 @@ tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 1OLjIu9QJRsGPxfry9j7r91ZBB8BuuZaRC5Fus2xkOf8Xb6OE7Va, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: B0cbn74kcLT6xpX1b4CB5Ec0IYPOsBcb5WVHXsQA8G7PB8yviJXI, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing
 tests/simulated.tftest.hcl/changed, and they need to be cleaned up manually:
   - aws_s3_bucket.this
-tests/simulated.tftest.hcl... fail
-
-Failure! 5 passed, 0 failed.

@@ -63,6 +63,3 @@ Disks must be encrypted, and go away with the server.
   run "applied_again"... pass
   run "nothing_was_reset"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 6 passed, 1 failed.

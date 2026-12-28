@@ -54,6 +54,3 @@ Error: Test assertion failed
 
 Applying again must not stop the extra servers.
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 6 passed, 1 failed.

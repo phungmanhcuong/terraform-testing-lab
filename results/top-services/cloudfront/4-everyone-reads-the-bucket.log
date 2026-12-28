@@ -28,7 +28,7 @@ Error: Test assertion failed
     │ --- actual
     │ +++ expected
     │ - ""
-    │ + "k9jyc91h"
+    │ + "rqicdds7"
 
 
 Any CloudFront customer could read the bucket.

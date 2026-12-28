@@ -58,7 +58,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "i7dab648"
+    │ - "bsu5s7xy"
     │ + "arn:aws:kms:eu-west-1:111122223333:key/11111111-2222-3333-4444-555555555555"
 
 
@@ -83,7 +83,7 @@ tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 9KLLJGkNP9dy8nApyhovrcF1XwP9h83dgodnbUHeUInTyPhH2ZVa, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: 2aItTvepSmv8wuw6akQJXdRk2Q6EaZXbKVrQb979awU89kVUIo9U, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing

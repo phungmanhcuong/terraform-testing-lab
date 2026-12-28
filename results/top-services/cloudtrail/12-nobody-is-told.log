@@ -1,0 +1,103 @@
+Success! The configuration is valid.
+
+1 issue(s) found:
+
+Warning: [Fixable] variable "alert_topic_arn" is declared but not used (terraform_unused_declarations)
+
+  on main.tf line 37:
+  37: variable "alert_topic_arn" {
+
+Reference: https://github.com/terraform-linters/tflint-ruleset-terraform/blob/v0.17.0/docs/rules/terraform_unused_declarations.md
+
+tests/mocked.tftest.hcl... in progress
+  run "everything_is_logged"... pass
+  run "nobody_can_change_the_log"... pass
+  run "the_log_is_kept"... pass
+  run "someone_wakes_up"... fail
+
+Error: Invalid function argument
+
+  on tests/mocked.tftest.hcl line 68, in run "someone_wakes_up":
+  68:     condition     = alltrue([for a in aws_cloudwatch_metric_alarm.alert : contains(a.alarm_actions, var.alert_topic_arn) && a.threshold == 1])
+    ├────────────────
+    │ a.alarm_actions is null
+
+Invalid value for "list" parameter: argument must not be null.
+
+Error: Invalid function argument
+
+  on tests/mocked.tftest.hcl line 68, in run "someone_wakes_up":
+  68:     condition     = alltrue([for a in aws_cloudwatch_metric_alarm.alert : contains(a.alarm_actions, var.alert_topic_arn) && a.threshold == 1])
+    ├────────────────
+    │ a.alarm_actions is null
+
+Invalid value for "list" parameter: argument must not be null.
+
+Error: Invalid function argument
+
+  on tests/mocked.tftest.hcl line 68, in run "someone_wakes_up":
+  68:     condition     = alltrue([for a in aws_cloudwatch_metric_alarm.alert : contains(a.alarm_actions, var.alert_topic_arn) && a.threshold == 1])
+    ├────────────────
+    │ a.alarm_actions is null
+
+Invalid value for "list" parameter: argument must not be null.
+  run "short_log_is_refused"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 3 passed, 1 failed, 1 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_things_happen"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 49, in run "five_things_happen":
+  49:     condition     = output.found.root_logs_in == "root-user"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "nothing"
+    │ + "root-user"
+
+
+The root user must raise the alert.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 54, in run "five_things_happen":
+  54:     condition     = output.found.trail_is_stopped == "log-stopped"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "nothing"
+    │ + "log-stopped"
+
+
+Stopping the log must raise the alert.
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 59, in run "five_things_happen":
+  59:     condition     = output.found.access_is_denied == "access-denied"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "nothing"
+    │ + "access-denied"
+
+
+A refused request must raise the alert.
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed.

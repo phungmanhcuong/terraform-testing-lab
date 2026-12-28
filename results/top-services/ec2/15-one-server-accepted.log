@@ -48,6 +48,3 @@ tests/simulated.tftest.hcl... in progress
   run "applied_again"... pass
   run "nothing_was_reset"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 7 passed, 0 failed.

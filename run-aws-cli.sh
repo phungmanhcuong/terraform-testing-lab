@@ -1,7 +1,7 @@
 #!/bin/bash
 # Double check on real AWS with the AWS CLI, in us-east-1. Usage: run-aws-cli.sh read | top | live
 # read: only asks AWS, creates nothing. live: short-lived topics, queues, tables, buckets and one empty network, all named tftest-.
-# top: EC2, KMS and CloudFront; creates nothing. Only the question "is it public?" is paid: three requests, under one US cent.
+# top: EC2, KMS, CloudTrail and CloudFront; creates nothing. Only the question "is it public?" is paid: three requests, under one US cent.
 # Run ./run-scenarios.sh first, and for top ./run-top-services.sh: it prepares the folders used here.
 . "$(dirname "$0")/lib.sh"; export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1; B=$W/scenarios; O=$L/results/aws-cli; mkdir -p "$O"
 acc=$(aws sts get-caller-identity --query Account --output text) || exit 2

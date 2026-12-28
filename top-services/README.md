@@ -1,16 +1,16 @@
-# EC2, KMS and CloudFront
+# EC2, KMS, CloudTrail and CloudFront
 
 [Back to the start](../README.md)
 
-Three of the most used AWS services that this lab did not test before. 46 faults: 45 are found without an AWS login, and the last one by a free question to AWS.
+The three most used AWS services that this lab had not tested before, and CloudFront as an extra. 60 faults: 59 are found without an AWS login, and the last one by a free question to AWS.
 
 ```mermaid
 flowchart LR
-    f["46 faults"] --> a["Static<br/><b>8</b>"]
-    f --> b["Mocked<br/><b>32</b>"]
+    f["60 faults"] --> a["Static<br/><b>11</b>"]
+    f --> b["Mocked<br/><b>42</b>"]
     f --> c["Offline plan<br/><b>1</b>"]
-    f --> d["Simulated AWS<br/><b>25</b>"]
-    a & b & c & d --> e["Together<br/><b>45 of 46</b>"]
+    f --> d["Simulated AWS<br/><b>34</b>"]
+    a & b & c & d --> e["Together<br/><b>59 of 60</b>"]
     f --> r["Real AWS, dry run<br/><b>the missing one</b>"]
     classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
     classDef aws fill:#fde3cf,stroke:#b34700,color:#3d1a00
@@ -22,17 +22,30 @@ flowchart LR
 |---|---|---|
 | [EC2](#ec2) | starts servers, stops one, grows, applies again | 15 of 16 |
 | [KMS](#kms) | encrypts data, changes the key, reads the data again | 15 of 15 |
+| [CloudTrail](#cloudtrail) | lets five things happen, and looks which alert is raised | 14 of 14 |
 | [CloudFront](#cloudfront) | sends seven requests through the settings | 15 of 15 |
 
-**Why these three?** In a [study of 2nd Watch customers](https://www.networkworld.com/article/951751/30-most-used-aws-cloud-services.html) nearly all used S3 and EC2, 87% used KMS, and 36% used CloudFront (ElastiCache: the same). S3 was tested here already. The study is from 2016 and covers the customers of one company; no newer public ranking with numbers was found.
+**Why these?** They come from a [count of 2nd Watch customers](https://www.informationweek.com/cloud/infrastructure-as-a-service/aws-s3-data-transfer-among-its-most-popular-services-report-/d/d-id/1326180):
+
+| Used by | Service | In this lab |
+|---|---|---|
+| 100% | S3 | tested before |
+| 99% | **EC2** | **new** |
+| 89% | SNS | tested before |
+| 87% | **KMS** | **new** |
+| 79% | SQS | tested before |
+| 73% | **CloudTrail** | **new** |
+| 67% | RDS, Route 53 | RDS: settings only; Route 53: not yet |
+| 36% | CloudFront | new, as an extra |
+
+The count is from 2016 and covers the customers of one company. No newer public count for each service was found.
 
 ## Run it
 
 | Command | What it does | Time | Cost |
 |---|---|---|---|
-| `LANES=16 ./run-top-services.sh` | everything, 16 at a time | about 2.5 minutes | none, no login |
-| `./run-top-services.sh kms` | one service | not measured | none, no login |
-| `./run-aws-cli.sh top` | asks real AWS, creates nothing | about 45 seconds | three paid requests, estimated under US$0.01 |
+| `LANES=16 ./run-top-services.sh` | everything, 16 at a time | about 4 minutes | none, no login |
+| `./run-aws-cli.sh top` | asks real AWS, creates nothing | about 1 minute | three paid requests, estimated under US$0.01 |
 
 ## What real AWS corrected
 
@@ -129,6 +142,39 @@ sequenceDiagram
 - Access Analyzer finds fault 14 (a right that never works) and fault 3 (open to everyone). It does not find faults 4 to 8: these policies are valid, only wrong.
 - The simulator does not check who may use a key. So the rights are tested with mocks, as text.
 
+## CloudTrail
+
+```mermaid
+flowchart LR
+    w(["Something happens<br/>in any region"]) --> t["Trail"]
+    t --> b[("Bucket<br/>encrypted, 400 days")]
+    t --> l["Log group<br/>90 days"]
+    l --> f{"Filter:<br/>root user?<br/>log stopped?<br/>access denied?"}
+    f -->|yes| a["Alarm"] --> p(["Someone is told"])
+    f -->|no| n["Only stored"]
+```
+
+| Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS, asked only |
+|---|---|---|---|---|---|---|
+| 1 trail is off | the trail exists, but logs nothing | - | **caught** | - | **caught** | n/a |
+| 2 one region only | nobody sees what happens in the other regions | - | **caught** | - | **caught** | n/a |
+| 3 changed files not noticed | no check of the log files | **caught** | **caught** | - | **caught** | n/a |
+| 4 reading not logged | only changes are logged | - | **caught** | - | **caught** | n/a |
+| 5 slash is missing | the bucket without `/` at the end | - | **caught** | - | - | n/a |
+| 6 any trail may write | trails of other accounts can write into the bucket | - | **caught** | - | - | n/a |
+| 7 log without own key | the log files use the key of AWS | **caught** | **caught** | - | - | n/a |
+| 8 root alert misspelled | the filter looks for `root`, the events say `Root` | - | - | - | **caught** | **caught** |
+| 9 and instead of or | the log must be stopped and deleted in the same event | - | - | - | **caught** | **caught** |
+| 10 aws wakes you up | work of AWS itself also raises the root alert | - | - | - | **caught** | **caught** |
+| 11 alarm looks elsewhere | the alarm reads another namespace than the filter writes | - | - | - | **caught** | n/a |
+| 12 nobody is told | the alarms have no receiver | **caught** | **caught** | - | **caught** | n/a |
+| 13 log kept for a month | the rule for one year is gone | - | **caught** | - | - | n/a |
+| 14 log group forever | the log group never deletes anything, and costs more each month | - | **caught** | - | - | n/a |
+
+- The simulator stores filters, but does not use them. The probe compares events and filters itself. **Real AWS gave the same answer** for the good filters and for faults 8, 9 and 10, with the same five events (`aws logs test-metric-filter`, creates nothing).
+- Faults 8 to 11 are silent: trail, filter and alarm all exist, but nobody is ever told, or everyone all the time. Only an event that is sent through shows it.
+- A filter compares text exactly: `root` is not `Root`.
+
 ## CloudFront
 
 ```mermaid
@@ -167,6 +213,6 @@ flowchart LR
 
 28 December 2026, Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/top-services/` and `results/aws-cli/top-services.txt`. "n/a": not asked or not possible.
 
-- [EXPECTED.md](EXPECTED.md) was written before the first run, with 45 faults. 176 of 180 predictions were right. Wrong were three static checks (KMS 5 and 11, CloudFront 12) and the simulated check of KMS 11.
+- [EXPECTED.md](EXPECTED.md) was written before the first run, except for KMS fault 14. 231 of 236 predictions were right. Wrong: KMS 5 (static), KMS 11 (static), KMS 11 (simulated), CloudFront 12 (static), CloudTrail 2 (static).
 - After the first run, KMS fault 14 was added, so "name for another key" is now number 15. The EC2 test was corrected too: it took any image, and had caught fault 9 by accident.
-- **No server, key or distribution was created on real AWS.** Servers cost money per hour, a key about US$1 per month.
+- **No server, key, trail or distribution was created on real AWS.** Servers cost money per hour, a key about US$1 per month.

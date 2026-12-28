@@ -5,7 +5,7 @@
      data_resource {
        type   = "AWS::S3::Object"
 -      values = ["${var.watched_bucket_arn}/"]
-+      values = ["${var.watched_bucket_arn}"]
++      values = [var.watched_bucket_arn]
      }
    }
  

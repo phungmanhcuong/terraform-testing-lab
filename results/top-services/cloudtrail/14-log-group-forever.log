@@ -1,0 +1,48 @@
+Success! The configuration is valid.
+
+
+Report Summary
+
+┌─────────┬───────────┬───────────────────┐
+│ Target  │   Type    │ Misconfigurations │
+├─────────┼───────────┼───────────────────┤
+│ .       │ terraform │         0         │
+├─────────┼───────────┼───────────────────┤
+│ main.tf │ terraform │         0         │
+└─────────┴───────────┴───────────────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+
+tests/mocked.tftest.hcl... in progress
+  run "everything_is_logged"... pass
+  run "nobody_can_change_the_log"... pass
+  run "the_log_is_kept"... fail
+
+Error: Operation failed
+
+  on tests/mocked.tftest.hcl line 59, in run "the_log_is_kept":
+  59:     condition     = aws_s3_bucket_lifecycle_configuration.log.rule[0].expiration[0].days >= 365 && aws_cloudwatch_log_group.log.retention_in_days > 0
+    ├────────────────
+    │ aws_cloudwatch_log_group.log.retention_in_days is null
+
+Error during operation: argument must not be null.
+  run "someone_wakes_up"... skip
+  run "short_log_is_refused"... skip
+tests/mocked.tftest.hcl... tearing down
+tests/mocked.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed, 2 skipped.
+tests/offline.tftest.hcl... in progress
+  run "aws_provider_accepts_the_plan"... pass
+tests/offline.tftest.hcl... tearing down
+tests/offline.tftest.hcl... pass
+
+Success! 1 passed, 0 failed.
+tests/simulated.tftest.hcl... in progress
+  run "created"... pass
+  run "five_things_happen"... pass
+tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... pass
+
+Success! 2 passed, 0 failed.

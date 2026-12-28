@@ -35,7 +35,7 @@ tests/simulated.tftest.hcl... in progress
   run "data_is_encrypted"... pass
   run "changed"... fail
 
-Error: updating KMS Alias (alias/shop-data): operation error KMS: UpdateAlias, https response error StatusCode: 400, RequestID: bKuDFR1dASIyov0zMkJRwPzkSS9JtvJsnzym7mnwcPJqo6bxEhPh, NotFoundException: Invalid keyId alias/aws/s3
+Error: updating KMS Alias (alias/shop-data): operation error KMS: UpdateAlias, https response error StatusCode: 400, RequestID: kngG2RfRMHdt57zwBmjujAlhLAtuoHjCarwxQMynRWhWDN1cPflP, NotFoundException: Invalid keyId alias/aws/s3
 
   with aws_kms_alias.this,
   on main.tf line 74, in resource "aws_kms_alias" "this":
@@ -47,12 +47,9 @@ tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: hiYww7dJAaUrfMiZWuRKcHkjUdY6VqkVWAajucraigXP4IAFPGqZ, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: YFUljRN9EO4a1H9ZK3JST9SXzwRmCf1OzOf3NTCxcBfgGjlYSsEo, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing
 tests/simulated.tftest.hcl/changed, and they need to be cleaned up manually:
   - aws_s3_bucket.this
-tests/simulated.tftest.hcl... fail
-
-Failure! 2 passed, 1 failed, 2 skipped.
