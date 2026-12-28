@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -61,7 +61,7 @@
+   }
+ 
+   stream_enabled   = var.orders_shape
+-  stream_view_type = var.orders_shape ? "NEW_AND_OLD_IMAGES" : null
++  stream_view_type = var.orders_shape ? "NEW_IMAGE" : null
+ 
+   point_in_time_recovery {
+     enabled = var.orders_shape

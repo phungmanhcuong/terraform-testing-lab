@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -60,7 +60,7 @@
+     }
+   }
+ 
+-  stream_enabled   = var.orders_shape
++  stream_enabled   = true
+   stream_view_type = var.orders_shape ? "NEW_AND_OLD_IMAGES" : null
+ 
+   point_in_time_recovery {

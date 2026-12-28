@@ -1,0 +1,20 @@
+--- a/main.tf
++++ b/main.tf
+@@ -43,7 +43,7 @@
+   dynamic "attribute" {
+     for_each = var.orders_shape ? [1] : []
+     content {
+-      name = "status"
++      name = "state"
+       type = "S"
+     }
+   }
+@@ -54,7 +54,7 @@
+       name            = "status-index"
+       projection_type = "KEYS_ONLY"
+       key_schema {
+-        attribute_name = "status"
++        attribute_name = "state"
+         key_type       = "HASH"
+       }
+     }

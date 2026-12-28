@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -44,7 +44,7 @@
+     for_each = var.orders_shape ? [1] : []
+     content {
+       name = "status"
+-      type = "S"
++      type = "N"
+     }
+   }
+ 

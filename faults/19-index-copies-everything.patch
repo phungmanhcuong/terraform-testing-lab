@@ -1,0 +1,11 @@
+--- a/main.tf
++++ b/main.tf
+@@ -52,7 +52,7 @@
+     for_each = var.orders_shape ? [1] : []
+     content {
+       name            = "status-index"
+-      projection_type = "KEYS_ONLY"
++      projection_type = "ALL"
+       key_schema {
+         attribute_name = "status"
+         key_type       = "HASH"
