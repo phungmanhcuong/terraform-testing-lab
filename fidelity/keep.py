@@ -19,6 +19,8 @@ ME = {"User": {"Path": "/", "UserName": "terraform", "UserId": "AIDAJ2UCCR6DPCEX
 
 def scrub(text, account, name, login):
     text = text.replace(account, "111122223333").replace(name.split("-")[1], "00000000")
+    text = re.sub(r"((?:pre_shared_key|PreSharedKey)(?:>|&gt;|\\*\": ?\\*\"))[\w.]{8,64}", r"\g<1>removed.secret.of.a.deleted.line", text)
+    text = re.sub(r'("value\\*": ?\\*")[A-Za-z0-9]{40}(?=\\*")', r"\g<1>" + "removed0" * 5, text)
     text = re.sub(r"https://[^\"\\<> ]+X-Amz-[^\"\\<> ]+", "https://signed-link.example.com/", text)
     text = re.sub(rf"\b{re.escape(login)}\b", "terraform", text)
     text = re.sub(r'("ID": ")[0-9a-f]{64}', r"\g<1>" + "75aa57f09aa0c8caeab4f8c24e99d10f8e7faeebf76c078efc7c6caea54ba06a", text)
@@ -77,6 +79,9 @@ if __name__ == "__main__":
             known |= ids | set(re.findall(r"\b(?:[a-z]{1,10}-){1,3}[0-9a-f]{17}\b", raw(r["answer"]).decode(errors="ignore")))
             key, status = f"{m.service_name}:{name}", r["status"]
             answer = wire.parse_answer(m, name, wire.protocol(m, r["path"], lower(r["headers"])), status, lower(r["answer_headers"]), raw(r["answer"])) if name in m.operation_names else {}
+            if key == "iam:GetUser" and "User" not in answer:  # the recorder signs it for the region of the test, and AWS knows IAM in one only
+                strange += 1
+                continue
             if key == "iam:GetUser":
                 answer = {"User": {**ME["User"], "CreateDate": answer["User"]["CreateDate"]}}
             if key == "ec2:DescribeImages" and answer.get("Images"):  # a catalogue that changes every week: only the newest one, which the lab uses

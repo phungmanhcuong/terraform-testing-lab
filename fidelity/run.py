@@ -27,6 +27,35 @@ FLOWS = {  # flow: (folder, short name, names in the test files that become the 
     "kms": ("top-services", "km", {'"shop-data"': '"{p}"', '"/probe/text"': '"/{p}/text"', '"shop-data-': '"{p}-'}),
     "cloudtrail": ("top-services", "ct", {'"shop-trail"': '"{p}"', "shop-trail-watched": "{p}-watched"}),
     "cloudfront": ("top-services", "cf", {'"shop-site"': '"{p}"', '"shop-site-': '"{p}-'}),
+    "firewall": ("network-services", "fw", {'"shop"': '"{p}"'}),
+    "firewall-parts": ("network-services", "fp", {'"shop"': '"{p}"'}),
+    "private-network": ("network-services", "pn", {'"shop"': '"{p}"'}),
+    "connected-networks": ("network-services", "cn", {'"shop"': '"{p}"'}),
+    "vpn": ("network-services", "vp", {'"shop"': '"{p}"'}),
+    "names": ("network-services", "na", {'"shop"': '"{p}"'}),
+    "web-firewall": ("network-services", "wf", {'"shop"': '"{p}"'}),
+    "private-service": ("network-services", "ps", {'"shop"': '"{p}"'}),
+    "service-network": ("network-services", "sn", {'"shop"': '"{p}"'}),
+    "accelerator": ("network-services", "ga", {'"shop"': '"{p}"'}),
+    "addresses": ("network-services", "ip", {'"shop"': '"{p}"'}),
+    "rest-api": ("network-services", "ra", {'"shop"': '"{p}"'}),
+    "http-api": ("network-services", "ha", {'"shop"': '"{p}"'}),
+    "threats": ("network-services", "gd", {'"shop"': '"{p}"'}),
+    "more-network": ("network-services", "mn", {'"shop"': '"{p}"'}),
+    "transit-more": ("network-services", "x1", {'"shop"': '"{p}"'}),
+    "private-service-by-hand": ("network-services", "x2", {'"shop"': '"{p}"'}),
+    "lattice": ("network-services", "x3", {'"shop"': '"{p}"'}),
+    "service-names": ("network-services", "x4", {'"shop"': '"{p}"'}),
+    "web-firewall-parts": ("network-services", "x5", {'"shop"': '"{p}"'}),
+    "endpoint-parts": ("network-services", "x6", {'"shop"': '"{p}"'}),
+    "transit-links": ("network-services", "x7", {'"shop"': '"{p}"'}),
+    "firewall-shared": ("network-services", "x8", {'"shop"': '"{p}"'}),
+    "associations": ("network-services", "x9", {'"shop"': '"{p}"'}),
+    "listener-rules": ("network-services", "y1", {'"shop"': '"{p}"'}),
+    "dns": ("network-services", "y2", {'"shop"': '"{p}"'}),
+    "dns-ways": ("network-services", "y3", {'"shop"': '"{p}"'}),
+    "log-folder": ("network-services", "y4", {'"shop"': '"{p}"'}),
+    "sign-in": ("network-services", "si", {'"shop"': '"{p}"'}),
 }
 REGION = "us-east-1"
 
@@ -82,7 +111,7 @@ def prepare(folder, flow, fault, name, account, key):
     base = WORK / "fidelity/ready" / flow  # the providers, downloaded once
     if not (base / "ready").exists():  # one at a time: two downloads into the same cache break each other
         shutil.copytree(source, base, dirs_exist_ok=True)
-        cache = WORK / "fidelity/plugins"  # an own one: a program that is replaced while it runs, breaks
+        cache = WORK / "fidelity/plugins-aws"  # an own one: a program that is replaced while it runs, breaks
         cache.mkdir(parents=True, exist_ok=True)
         subprocess.run([LAB / "bin/terraform", "init", "-input=false", "-no-color"], cwd=base, check=True, stdout=open(folder / "init.txt", "w"),
                        env={**os.environ, "TF_PLUGIN_CACHE_DIR": str(cache), "TF_PLUGIN_CACHE_MAY_BREAK_DEPENDENCY_LOCK_FILE": "1", "CHECKPOINT_DISABLE": "1"})

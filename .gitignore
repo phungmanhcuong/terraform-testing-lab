@@ -3,3 +3,5 @@ work/
 .expected-account
 results/offline/debug-*.log
 __pycache__/
+.terraform/
+.terraform.lock.hcl
