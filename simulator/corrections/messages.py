@@ -4,7 +4,7 @@ import itertools, json, random, string, uuid
 import moto.s3.notifications as s3_events
 from moto.sns.models import Subscription
 
-from layer import ACCOUNT, Refuse, after, backend, before, instead
+from layer import ACCOUNT, Ready, Refuse, after, backend, before, instead
 from people import ME, decide
 
 
@@ -58,13 +58,47 @@ def subscription(call):
     call.answer["Attributes"]["SubscriptionPrincipal"] = ME
 
 
+_post = Subscription.get_post_data
+
+
+def envelope(self, message, message_id, subject, message_attributes=None):
+    """The wrapping of a message: each reader has its own address to leave, and a topic that keeps the order signs nothing."""
+    data = _post(self, message, message_id, subject, message_attributes)
+    data["UnsubscribeURL"] = f"https://sns.{self.topic.arn.split(':')[3]}.amazonaws.com/?Action=Unsubscribe&SubscriptionArn={self.arn}"
+    if self.topic.arn.endswith(".fifo"):
+        for k in ("Signature", "SignatureVersion", "SigningCertURL"):
+            data.pop(k, None)
+        data["SequenceNumber"] = CURRENT.get("number")
+    return data
+
+
+Subscription.get_post_data, CURRENT = envelope, {}
+
+
+def fifo_key(p):
+    return p["TopicArn"], p.get("MessageDeduplicationId") or p.get("Message"), p.get("MessageGroupId")
+
+
+@before("sns", "Publish")
+def repeated(call):
+    """A topic that keeps the order drops a message that it knows already."""
+    p = call.params
+    if not p.get("TopicArn", "").endswith(".fifo"):
+        return
+    topic = call.state().topics.get(p["TopicArn"])
+    if topic is not None and not p.get("MessageDeduplicationId") and str(topic.content_based_deduplication).lower() != "true":
+        raise Refuse("InvalidParameter", "Invalid parameter: The topic should either have ContentBasedDeduplication enabled or MessageDeduplicationId provided explicitly", 400)
+    if fifo_key(p) in SENT:
+        raise Ready(dict(zip(("MessageId", "SequenceNumber"), SENT[fifo_key(p)])))
+    CURRENT["number"] = f"1{next(NUMBER) * 1000 + 2000:019d}"
+
+
 @after("sns", "Publish")
 def number(call):
     p = call.params
     if p.get("TopicArn", "").endswith(".fifo"):
-        key = p["TopicArn"], p.get("MessageDeduplicationId") or p.get("Message"), p.get("MessageGroupId")
-        if key not in SENT:  # the same message again gets the same number again
-            SENT[key] = call.answer["MessageId"], f"1{next(NUMBER) * 1000 + 2000:019d}"
+        key = fifo_key(p)
+        SENT[key] = call.answer["MessageId"], CURRENT["number"]
         call.answer["MessageId"], call.answer["SequenceNumber"] = SENT[key]
 
 

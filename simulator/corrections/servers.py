@@ -227,7 +227,9 @@ SOURCES = {}
 # -- servers
 def setup_root(self):
     """The first disk has the name that the image gives it."""
-    volume = self.ec2_backend.create_volume(size=8, zone_name=self._placement.zone)
+    image = next(iter(self.ec2_backend.describe_images(ami_ids=[self.image_id])), None)
+    kind = "gp3" if image is not None and (image.name or "").startswith("al20") else "gp2"  # the image decides
+    volume = self.ec2_backend.create_volume(size=8, zone_name=self._placement.zone, volume_type=kind)
     self.ec2_backend.attach_volume(volume.id, self.id, self.root_device_name, True)
 
 
@@ -477,14 +479,35 @@ def note_new(call, g, cause):
                 "StartTime": now(), "EndTime": now().replace(microsecond=0), "StatusCode": "Successful", "Progress": 100, "Details": details(call, s.instance), "AutoScalingGroupARN": g.arn})
 
 
+GRACE = {}
+
+
+@before("autoscaling", "CreateAutoScalingGroup", "SetDesiredCapacity", "UpdateAutoScalingGroup")
+def as_it_was(call):
+    p = call.params
+    g = call.state().autoscaling_groups.get(p["AutoScalingGroupName"])
+    call.was = (g.desired_capacity, [s.instance for s in g.instance_states]) if g else (0, [])
+    if p.get("HealthCheckGracePeriod") is not None:
+        GRACE[call.region, p["AutoScalingGroupName"]] = int(p["HealthCheckGracePeriod"])
+
+
 @after("autoscaling", "CreateAutoScalingGroup", "SetDesiredCapacity", "UpdateAutoScalingGroup")
 def started(call):
     g = call.state().autoscaling_groups.get(call.params["AutoScalingGroupName"])
     if g:
+        old, there = call.was[0], {s.instance.id for s in g.instance_states}
+        for i in [i for i in call.was[1] if i.id not in there]:  # a smaller group: some servers go
+            LEAVING.setdefault(g.name, []).append((i, now()))
+            word = f"a user request update of AutoScalingGroup constraints to min: {g.min_size}, max: {g.max_size}, desired: {g.desired_capacity}" if call.operation == "UpdateAutoScalingGroup" else "a user request explicitly set group desired capacity"
+            ACTIVITIES.setdefault(g.name, []).insert(0, {
+                "ActivityId": str(uuid.uuid4()), "AutoScalingGroupName": g.name, "Description": f"Terminating EC2 instance: {i.id} - Waiting For ELB Connection Draining.",
+                "Cause": f"At {when()} {word} changing the desired capacity from {old} to {g.desired_capacity}.  At {when()} an instance was taken out of service in response to a "
+                         f"difference between desired and actual capacity, shrinking the capacity from {old} to {g.desired_capacity}.  At {when()} instance {i.id} was selected for termination.",
+                "StartTime": now(), "StatusCode": "WaitingForELBConnectionDraining", "Progress": 50, "Details": details(call, i), "AutoScalingGroupARN": g.arn})
         n = g.desired_capacity
         first = call.operation == "CreateAutoScalingGroup"
-        note_new(call, g, f"At {when()} a user request {'created an AutoScalingGroup changing' if first else 'explicitly set group desired capacity changing'} the desired capacity from 0 to {n}.  "
-                          f"At {when()} an instance was started in response to a difference between desired and actual capacity, increasing the capacity from 0 to {n}.")
+        note_new(call, g, f"At {when()} a user request {'created an AutoScalingGroup changing' if first else 'explicitly set group desired capacity changing'} the desired capacity from {old} to {n}.  "
+                          f"At {when()} an instance was started in response to a difference between desired and actual capacity, increasing the capacity from {old} to {n}.")
 
 
 @before("autoscaling", "TerminateInstanceInAutoScalingGroup")
@@ -516,6 +539,7 @@ def activities(call):
 def scaling_groups(call):
     for g in call.answer["AutoScalingGroups"]:
         real = call.state().autoscaling_groups[g["AutoScalingGroupName"]]
+        g["HealthCheckGracePeriod"] = GRACE.get((call.region, g["AutoScalingGroupName"]), 0)
         if not g.get("CapacityRebalance"):
             g.pop("CapacityRebalance", None)
         g.update(AvailabilityZoneIds=[zone_id(call, z) for z in g["AvailabilityZones"]], AvailabilityZoneDistribution={"CapacityDistributionStrategy": "balanced-best-effort"},
@@ -524,7 +548,7 @@ def scaling_groups(call):
                  TrafficSources=[{"Identifier": a, "Type": "elbv2"} for a in g.get("TargetGroupARNs", [])])
         elb = backend("elbv2", call.region)
         drain = max([int(elb.target_groups[a].attributes.get("deregistration_delay.timeout_seconds", 300)) for a in g.get("TargetGroupARNs", []) if a in elb.target_groups], default=0)
-        for i in [i for i, since in LEAVING.get(g["AutoScalingGroupName"], []) if now() < since + timedelta(seconds=drain + 48)]:  # measured on real AWS
+        for i in [i for i, since in LEAVING.get(g["AutoScalingGroupName"], []) if now() < since + timedelta(seconds=drain + 45)]:  # between 22 and 58 on real AWS
             g["Instances"].append({"InstanceId": i.id, "InstanceType": i.instance_type, "AvailabilityZone": i.placement.zone, "LifecycleState": "Terminating", "HealthStatus": "Healthy",
                                    "ProtectedFromScaleIn": False, "LaunchTemplate": {"LaunchTemplateId": real.ec2_launch_template.id, "LaunchTemplateName": real.ec2_launch_template.name}})
         for i in g["Instances"]:
@@ -729,6 +753,8 @@ def health(call):
     tg = elb.target_groups[call.params["TargetGroupArn"]]
     used = any(call.params["TargetGroupArn"] in json.dumps([a.to_dict() if hasattr(a, "to_dict") else getattr(a, "data", {}) for a in l.default_actions], default=str)
                for b in elb.load_balancers.values() for l in b.listeners.values())
+    ended = {i.id for i in backend("ec2", call.region).all_instances() if i._state.name == "terminated"}
+    call.answer["TargetHealthDescriptions"] = [t for t in call.answer["TargetHealthDescriptions"] if t["Target"]["Id"] not in ended]
     for t in call.answer["TargetHealthDescriptions"]:
         if t.get("HealthCheckPort") == "traffic-port":
             t["HealthCheckPort"] = str(t["Target"].get("Port") or tg.port)

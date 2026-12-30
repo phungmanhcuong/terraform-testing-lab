@@ -75,3 +75,17 @@ def unsigned(call):
 @after("lambda", "GetAlias", "UpdateAlias", "DeleteAlias", "AddPermission")
 def status(call):
     """Only the wrong HTTP status of moto: the answer is written again with the right one."""
+
+
+@before("lambda", "CreateAlias", "UpdateAlias")
+def shares(call):
+    """A second version for a part of the requests must be a number, and another version than the first one."""
+    p = call.params
+    weights = (p.get("RoutingConfig") or {}).get("AdditionalVersionWeights") or {}
+    if any(not k.isdigit() for k in weights):
+        text = ", ".join(f"{k}={v}" for k, v in weights.items())
+        raise Refuse("ValidationException", f"1 validation error detected: Value '{{{text}}}' at 'routingConfig.additionalVersionWeights' failed to satisfy constraint: Map keys must satisfy "
+                     "constraint: [Member must have length less than or equal to 1024, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: [0-9]+]", 400)
+    first = p.get("FunctionVersion")
+    if first in weights:
+        raise Refuse("InvalidParameterValueException", f"Invalid function version {first}. Function version {first} is already included in routing configuration.", 400)

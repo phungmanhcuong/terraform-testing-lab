@@ -1,12 +1,27 @@
 """KMS: the policy of a key is enforced. A key that is off or deleted stops everything that is encrypted with it."""
-import json, random, secrets, string
+import json, random, re, secrets, string, uuid
 from datetime import timedelta
+
+import moto.kms.models as kms_models
+from moto.kms.responses import KmsResponse
 
 from layer import ACCOUNT, Refuse, after, backend, before
 from people import ME, decide, unknown
 
+_check = KmsResponse._validate_cmk_id
+
+
+def check(self, key_id):
+    """Moto expects hyphens in the ID of a multi-region key. AWS writes mrk- and 32 characters."""
+    if re.fullmatch(r"mrk-[0-9a-f]{32}", key_id) and key_id in self.kms_backend.keys:
+        return
+    _check(self, key_id)
+
+
+KmsResponse._validate_cmk_id = check
 ROOT = f"arn:aws:iam::{ACCOUNT}:root"
 MATERIAL = {}
+kms_models.generate_key_id = lambda multi_region=False: "mrk-" + uuid.uuid4().hex if multi_region else str(uuid.uuid4())
 OPEN = {"CreateKey", "ListAliases", "ListKeys", "GenerateRandom"}
 
 
@@ -44,8 +59,13 @@ def policy(call):
         raise Refuse("MalformedPolicyDocumentException", "The new key policy will not allow you to update the key policy in the future.")
 
 
+WORK = {"Encrypt", "Decrypt", "GenerateDataKey", "GenerateDataKeyWithoutPlaintext", "ReEncrypt", "Sign", "Verify", "GenerateMac", "VerifyMac"}
+
+
 def enforce(call):
     p, kms = call.params, call.state()
+    if call.operation in ("CreateAlias", "UpdateAlias") and "alias/" in p.get("TargetKeyId", ""):
+        raise Refuse("ValidationException", "Aliases must refer to keys. Not aliases")
     name = p.get("KeyId") or p.get("TargetKeyId") or p.get("AliasName")
     if call.operation in ("Decrypt", "ReEncrypt"):
         import base64
@@ -56,6 +76,10 @@ def enforce(call):
     context = {"kms:encryptioncontext:" + k.lower(): v for k, v in (p.get("EncryptionContext") or {}).items()}
     if not allowed(key, "kms:" + call.operation, context):
         raise Refuse("AccessDeniedException", refusal("kms:" + call.operation, key.arn, call.region))
+    if call.operation in WORK and key.key_state == "PendingDeletion":
+        raise Refuse("KMSInvalidStateException", f"{key.arn} is pending deletion.")
+    if call.operation in WORK and key.key_state == "Disabled":
+        raise Refuse("DisabledException", f"{key.arn} is disabled.")
 
 
 from wire import service_model

@@ -177,3 +177,25 @@ from wire import service_model
 for name in service_model("s3").operation_names:
     if name not in HERE and "{Bucket}" in service_model("s3").operation_model(name).http["requestUri"]:
         BEFORE["s3", name].insert(0, right_region)
+
+
+@before("s3", "CreateBucket")
+def only_once(call):
+    """Creating a bucket again is an error. Only an empty request in us-east-1 is accepted, as in the first years of S3."""
+    if bucket(call) is not None and (call.region != "us-east-1" or call.body.strip()):
+        raise Refuse("BucketAlreadyOwnedByYou", "Your previous request to create the named bucket succeeded and you already own it.", 409)
+
+
+@after("s3", "ListObjectVersions")
+def versions(call):
+    call.answer.setdefault("EncodingType", "url") if "encoding-type" in call.params else None
+    for v in call.answer.get("Versions", []):
+        v["ChecksumAlgorithm"], v["ChecksumType"] = [CHECKSUM.get((call.uri["Bucket"], v["Key"]), ("CRC64NVME",))[0]], "FULL_OBJECT"
+    for v in call.answer.get("Versions", []) + call.answer.get("DeleteMarkers", []):
+        (v.get("Owner") or {}).pop("DisplayName", None)
+
+
+@after("s3", "DeleteObjects")
+def quiet(call):
+    if b"<Quiet>true</Quiet>" in call.body:
+        call.answer.pop("Deleted", None)

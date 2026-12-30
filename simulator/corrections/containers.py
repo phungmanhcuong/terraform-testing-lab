@@ -214,3 +214,21 @@ def certificate(call):
         c.update(Issuer=cn if c.get("Issuer") in (None, "", f"CN={cn}") else c["Issuer"].removeprefix("CN="), DomainValidationOptions=[{"DomainName": cn}],
                  KeyUsages=c.get("KeyUsages") or [{"Name": "ANY"}], RenewalEligibility="INELIGIBLE", CertificateKeyPairOrigin="CUSTOMER_PROVIDED",
                  Options={"CertificateTransparencyLoggingPreference": "DISABLED", "Export": "DISABLED"}, KeyAlgorithm=(c.get("KeyAlgorithm") or "RSA-2048").replace("_", "-"))
+
+
+@before("ecs", "CreateService", "UpdateService")
+def port_exists(call):
+    """The load balancer can only send to a port that the container has."""
+    p, name = call.params, call.params.get("taskDefinition")
+    if not name or not p.get("loadBalancers"):
+        return
+    try:
+        containers = call.state().describe_task_definition(name).container_definitions
+    except Exception:
+        return  # moto refuses it
+    for l in p["loadBalancers"]:
+        c = next((c for c in containers if c["name"] == l.get("containerName")), None)
+        if c is None:
+            raise Refuse("InvalidParameterException", f"The container {l.get('containerName')} does not exist in the task definition.")
+        if l.get("containerPort") not in [m.get("containerPort") for m in c.get("portMappings", [])]:
+            raise Refuse("InvalidParameterException", f"The container {c['name']} did not have a container port {l.get('containerPort')} defined.")

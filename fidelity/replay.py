@@ -24,6 +24,7 @@ ID = re.compile(r"""(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
   |(?P<request>\b[A-Z0-9]{52}\b)
   |(?P<aws>\b(?:[a-z]{1,10}-){1,3}(?:[0-9a-f]{17}|[0-9a-f]{8})\b)
   |(?P<ecs>(?<=/)\d{16,20}\b)
+  |(?P<mrk>\bmrk-[0-9a-f]{32}\b)
   |(?P<hex>(?<![0-9a-zA-Z])(?:[0-9a-f]{64}|[0-9a-f]{40}|[0-9a-f]{36}|[0-9a-f]{32}|[0-9a-f]{16,17})(?![0-9a-zA-Z]))
   |(?P<who>\b(?:AROA|AIDA|AIPA|ANPA|AKIA|ASIA|ANVA)[A-Z0-9]{12,17}\b)
   |(?P<cf>\bE[A-Z0-9]{12,13}\b)
@@ -116,6 +117,8 @@ class Replay:
             return "same form" if type(real) is type(sim) and (not isinstance(real, str) or re.sub(r"\.\d+", ".0", re.sub(r"\d", "0", real)) == re.sub(r"\.\d+", ".0", re.sub(r"\d", "0", sim))) else "another form"
         if self.op == "ec2:DescribeImages" and field in ("Name", "Description", "ImageLocation"):  # a newer image has another version in its name
             return "same form" if re.sub(r"\d+", "0", real) == re.sub(r"\d+", "0", str(sim)) else "different"
+        if field == "VPCZoneIdentifier":  # a list in one text, in any order
+            return "same form" if sorted(self.put(real).split(",")) == sorted(sim.split(",")) else "different"
         if field in OPAQUE and OPAQUE_FOR.get((service, field), True):
             if isinstance(real, str) and isinstance(sim, str) and len(real) > 20:
                 self.ids.setdefault(real, sim)  # a later request may send it back
