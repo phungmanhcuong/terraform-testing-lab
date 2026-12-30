@@ -1,7 +1,19 @@
 # Modules for networks, APIs and sign-in
 
-These modules were created, changed and deleted on real AWS on 30 December 2026. A recorder kept every request and answer. The recordings
-are in [mockkit-terraform](https://github.com/phungmanhcuong/mockkit-terraform/tree/main/tests/recordings), which answers like AWS from them.
+29 modules, from Network Firewall to Cognito. On 30 December 2026, 25 of them were created, changed and deleted on real AWS. A recorder kept
+every request and answer. The recordings are in
+[mockkit-terraform](https://github.com/phungmanhcuong/mockkit-terraform/tree/main/tests/recordings), which answers like AWS from them.
+
+The other four pass on that mock, but not in this form on real AWS:
+
+| Module | On real AWS |
+|---|---|
+| `dns` | Everything was created. Then the check in the test stopped, because it looked for a fixed name. Corrected, not run again |
+| `dns-ways` | Refused: two records with the same address. Corrected, not run again |
+| `transit-more` | Created. A later change was refused. Corrected, not run again |
+| `firewall-shared` | Never run, because of the cost |
+
+## Commands
 
 | | |
 |---|---|
