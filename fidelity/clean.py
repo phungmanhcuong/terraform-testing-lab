@@ -175,7 +175,7 @@ KINDS = [  # group, name, how to list, how to delete. A group starts when the gr
     (2, "event rule", lambda: [b["Name"] for b in c("events").list_rules(NamePrefix=P)["Rules"]], rule_gone),
     (2, "server", lambda: [i["InstanceId"] for r in c("ec2").describe_instances(Filters=[{"Name": "tag:Name", "Values": [P + "*"]}, {"Name": "instance-state-name", "Values": ["pending", "running", "stopping", "stopped"]}])["Reservations"] for i in r["Instances"]], lambda n: c("ec2").terminate_instances(InstanceIds=[n])),
     (2, "log group", named("logs", "describe_log_groups", "logGroups", "logGroupName"), lambda n: c("logs").delete_log_group(logGroupName=n)),
-    (2, "bucket", lambda: [b["Name"] for b in c("s3").list_buckets()["Buckets"] if ours(b["Name"])], lambda n: bucket_gone(n, c("s3").get_bucket_location(Bucket=n)["LocationConstraint"] or HOME)),
+    (2, "bucket", lambda: [b["Name"] for b in c("s3").list_buckets()["Buckets"] if P in b["Name"]], lambda n: bucket_gone(n, c("s3").get_bucket_location(Bucket=n)["LocationConstraint"] or HOME)),
     (2, "key", keys, key_gone),
     (3, "target group", named("elbv2", "describe_target_groups", "TargetGroups", "TargetGroupName"), lambda n: c("elbv2").delete_target_group(TargetGroupArn=c("elbv2").describe_target_groups(Names=[n])["TargetGroups"][0]["TargetGroupArn"])),
     (3, "server template", named("ec2", "describe_launch_templates", "LaunchTemplates", "LaunchTemplateName"), lambda n: c("ec2").delete_launch_template(LaunchTemplateName=n)),
@@ -213,5 +213,8 @@ for turn in range(60 if mode == "delete" else 0):
 left = look()
 for k, x in left:
     print("left:", k[1], re.sub(r"\d{12}", "<account>", x))
+free = c("ec2").describe_volumes(Filters=[{"Name": "status", "Values": ["available"]}])["Volumes"]
+if free:  # a disk of a server group has no tag that says which run made it, so a person has to decide
+    print(f"look at these: {len(free)} disks without a server:", " ".join(v["VolumeId"] for v in free))
 print(f"{P}: {len(left)} left in AWS")
 sys.exit(1 if left else 0)
