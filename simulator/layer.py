@@ -4,8 +4,9 @@
     @after("sqs", "GetQueueAttributes") corrects the answer (call.answer) of moto
     @instead("events", "TestEventPattern") answers where moto has nothing
 """
-import io, os, sys, time, traceback
+import io, os, sys, threading, time, traceback
 from collections import defaultdict
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl
 
@@ -30,6 +31,7 @@ def now():
 
 ACCOUNT = os.environ.setdefault("MOTO_ACCOUNT_ID", "111122223333")
 GLOBAL = {"iam", "cloudfront", "s3", "sts", "s3control"}
+LOCKS = defaultdict(threading.RLock)  # Terraform asks for many things at once: one after the other for each service
 BEFORE, AFTER, INSTEAD = defaultdict(list), defaultdict(list), {}
 
 
@@ -136,7 +138,9 @@ class Layer:
         if "Credential=" not in environ.get("HTTP_AUTHORIZATION", ""):
             status, headers, data = self.ask_moto(environ, body)
         else:
-            status, headers, data = self.corrected(environ, body)
+            service = environ["HTTP_AUTHORIZATION"].split("Credential=")[1].split(",")[0].split("/")[-2]
+            with LOCKS[service] if service != "states" else nullcontext():  # a workflow waits for its own steps
+                status, headers, data = self.corrected(environ, body)
         headers = {k: v for k, v in headers.items() if k.lower() not in ("content-length", "transfer-encoding", "connection")}
         size = headers.pop("X-Head-Length", None) or str(len(data))
         start_response(f"{status} -", [*((k, str(v)) for k, v in headers.items()), ("Content-Length", size)])
