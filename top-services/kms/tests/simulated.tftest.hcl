@@ -9,10 +9,16 @@ provider "aws" {
 }
 
 variables {
-  name           = "shop-data"
-  account_id     = "111122223333"
-  admin_role_arn = "arn:aws:iam::111122223333:role/key-admin"
-  user_role_arns = ["arn:aws:iam::111122223333:role/shop"]
+  name = "shop-data"
+}
+
+run "around" {
+  command   = apply
+  state_key = "around"
+
+  module {
+    source = "./tests/around"
+  }
 }
 
 run "before" {
@@ -21,6 +27,12 @@ run "before" {
 
   module {
     source = "./tests/version-1"
+  }
+
+  variables {
+    account_id     = run.around.account_id
+    admin_role_arn = run.around.me
+    user_role_arns = [run.around.me]
   }
 }
 
@@ -46,6 +58,12 @@ run "data_is_encrypted" {
 run "changed" {
   command   = apply
   state_key = "shop"
+
+  variables {
+    account_id     = run.around.account_id
+    admin_role_arn = run.around.me
+    user_role_arns = [run.around.me]
+  }
 }
 
 run "data_is_read_again" {

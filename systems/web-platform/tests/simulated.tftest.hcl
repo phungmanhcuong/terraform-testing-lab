@@ -8,15 +8,9 @@ provider "aws" {
   skip_metadata_api_check     = true
 }
 
-# The simulator does not know the tags of this one, and the provider would ask for them without end.
-override_resource {
-  target = aws_appautoscaling_target.app
-}
-
 variables {
   name  = "shop"
   image = "111122223333.dkr.ecr.eu-west-1.amazonaws.com/shop:1"
-  roles = { start = "arn:aws:iam::111122223333:role/start", app = "arn:aws:iam::111122223333:role/app" }
 }
 
 run "network" {
@@ -34,6 +28,7 @@ run "created" {
   variables {
     network         = run.network.network
     certificate_arn = run.network.certificate_arn
+    roles           = run.network.roles
   }
 }
 

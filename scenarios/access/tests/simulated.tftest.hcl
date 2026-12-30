@@ -10,13 +10,25 @@ provider "aws" {
 }
 
 variables {
-  name          = "shop"
-  account_id    = "111122223333"
-  tool_role_arn = "arn:aws:iam::444455556666:role/tool"
-  external_id   = "agreed-text"
-  boundary_arn  = "arn:aws:iam::111122223333:policy/limit"
+  name        = "shop"
+  external_id = "agreed-text"
+}
+
+run "around" {
+  command   = apply
+  state_key = "around"
+
+  module {
+    source = "./tests/around"
+  }
 }
 
 run "role_is_created" {
   command = apply
+
+  variables {
+    account_id    = run.around.account_id
+    tool_role_arn = run.around.tool_role_arn
+    boundary_arn  = run.around.boundary_arn
+  }
 }

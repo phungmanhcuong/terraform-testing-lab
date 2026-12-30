@@ -1,4 +1,4 @@
-import base64, boto3, json, re, sys
+import base64, boto3, json, os, re, sys, time
 step, q = sys.argv[1], json.load(sys.stdin)
 ec2, scaling = boto3.client("ec2"), boto3.client("autoscaling")
 
@@ -31,6 +31,13 @@ if step == "kill":
 elif step == "grow":
     scaling.set_desired_capacity(AutoScalingGroupName=q["group"], DesiredCapacity=4)
 g = group()
+if os.environ.get("ASK_REAL_AWS"):  # real servers need time to start; the simulator does it at once
+    for _ in range(40):
+        if [i["LifecycleState"] for i in g["Instances"]].count("InService") == g["DesiredCapacity"]:
+            break
+        time.sleep(6)
+        g = group()
+g["Instances"] = [i for i in g["Instances"] if i["LifecycleState"] == "InService"]  # one that is replaced stays in the list for minutes
 ids = [i["InstanceId"] for i in g["Instances"]]
 servers = [i for r in ec2.describe_instances(InstanceIds=ids)["Reservations"] for i in r["Instances"] if i["State"]["Name"] == "running"]
 found = {"servers": f"{len(servers)} in {len(g['AvailabilityZones'])} zones"}  # the zones that the group uses

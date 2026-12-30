@@ -39,7 +39,7 @@ locals {
       Principal = { AWS = var.admin_role_arn }
       Action = [
         "kms:Create*", "kms:Describe*", "kms:Enable*", "kms:List*", "kms:Put*", "kms:Update*", "kms:Revoke*",
-        "kms:Disable*", "kms:Get*", "kms:TagResource", "kms:UntagResource", "kms:ScheduleKeyDeletion", "kms:CancelKeyDeletion",
+        "kms:Disable*", "kms:Get*", "kms:Delete*", "kms:TagResource", "kms:UntagResource", "kms:ScheduleKeyDeletion", "kms:CancelKeyDeletion",
       ]
     }
     Users = {
@@ -55,6 +55,11 @@ locals {
       Principal = { AWS = var.user_role_arns }
       Action    = ["kms:CreateGrant"]
       Condition = { Bool = { "kms:GrantIsForAWSResource" = "true" } }
+    }
+    Files = { # S3 asks for the key with the name of the bucket, never with the name of the app
+      Principal = { AWS = var.user_role_arns }
+      Action    = ["kms:Decrypt", "kms:GenerateDataKey*"]
+      Condition = { StringLike = { "kms:ViaService" = "s3.*.amazonaws.com" } }
     }
   }
 }

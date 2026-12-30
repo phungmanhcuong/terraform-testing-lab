@@ -8,19 +8,25 @@ provider "aws" {
   skip_metadata_api_check     = true
 }
 
-# The simulator cannot check a workflow, and the provider asks for that before it creates one.
-# So the test starts the same definition itself, and the simulator carries out each step.
-override_resource {
-  target = aws_sfn_state_machine.this
+variables {
+  name = "shop"
 }
 
-variables {
-  name     = "shop"
-  role_arn = "arn:aws:iam::111122223333:role/workflow"
+run "role" {
+  command   = apply
+  state_key = "role"
+
+  module {
+    source = "./tests/role"
+  }
 }
 
 run "created" {
   command = apply
+
+  variables {
+    role_arn = run.role.arn
+  }
 }
 
 run "orders_are_placed" {
@@ -32,7 +38,7 @@ run "orders_are_placed" {
 
   variables {
     step = "order"
-    with = merge(run.created.tables, { definition = run.created.definition, role = "arn:aws:iam::111122223333:role/workflow" })
+    with = merge(run.created.tables, { workflow = run.created.workflow_arn })
   }
 
   assert {

@@ -10,7 +10,7 @@ provider "aws" {
 
 variables {
   name       = "shop"
-  account_id = "123456789012"
+  account_id = "111122223333"
 }
 
 run "two_customers" {

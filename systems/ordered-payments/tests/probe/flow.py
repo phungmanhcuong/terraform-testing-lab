@@ -1,6 +1,6 @@
 import boto3, json, os, sys
 step, q = sys.argv[1], json.load(sys.stdin)
-wait = 0 if os.environ.get("AWS_ENDPOINT_URL") else 5  # the simulator answers at once
+wait = 5 if os.environ.get("ASK_REAL_AWS") else 0  # the simulator answers at once
 
 
 def read(url, delete=True):

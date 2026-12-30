@@ -1,4 +1,4 @@
-# What exists before the servers: network, load balancer, profile, and an image that the simulator knows.
+# What exists before the servers: network, load balancer, profile and image.
 resource "aws_vpc" "this" {
   cidr_block = "10.0.0.0/16"
 }
@@ -20,6 +20,8 @@ resource "aws_lb_target_group" "this" {
   vpc_id   = aws_vpc.this.id
   protocol = "HTTP"
   port     = 8080
+
+  deregistration_delay = 0
 }
 
 resource "aws_iam_role" "server" {
@@ -36,19 +38,13 @@ resource "aws_iam_instance_profile" "server" {
   role = aws_iam_role.server.name
 }
 
-data "aws_ami" "any" {
+data "aws_ami" "linux" {
   most_recent = true
   owners      = ["amazon"]
 
   filter {
-    name   = "architecture"
-    values = ["x86_64"]
-  }
-
-  # The simulator starts every server from this disk, whatever the image says.
-  filter {
-    name   = "root-device-name"
-    values = ["/dev/sda1"]
+    name   = "name"
+    values = ["al2023-ami-2023.*-x86_64"]
   }
 }
 
@@ -62,5 +58,5 @@ output "network" {
 }
 
 output "image" {
-  value = { id = data.aws_ami.any.id, root_device = data.aws_ami.any.root_device_name }
+  value = { id = data.aws_ami.linux.id, root_device = data.aws_ami.linux.root_device_name }
 }

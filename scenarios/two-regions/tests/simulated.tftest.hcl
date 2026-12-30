@@ -9,11 +9,6 @@ provider "aws" {
   skip_metadata_api_check     = true
 }
 
-# The simulator checks the rules for copying files, but copies nothing. It never reports the copy of the table as ready, so the table is left out here.
-override_resource {
-  target = aws_dynamodb_table.this
-}
-
 variables {
   name          = "shop-files"
   copy_role_arn = "arn:aws:iam::111122223333:role/copy"

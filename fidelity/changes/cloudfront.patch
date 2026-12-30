@@ -1,0 +1,34 @@
+--- a/main.tf
++++ b/main.tf
+@@ -91,9 +91,7 @@
+   is_ipv6_enabled     = true
+   http_version        = "http2and3"
+   price_class         = "PriceClass_100"
+-  aliases             = [var.domain]
+   default_root_object = "index.html"
+-  web_acl_id          = var.firewall_arn
+ 
+   origin {
+     origin_id                = "site"
+@@ -149,9 +147,7 @@
+   }
+ 
+   viewer_certificate {
+-    acm_certificate_arn      = var.certificate_arn
+-    ssl_support_method       = "sni-only"
+-    minimum_protocol_version = "TLSv1.2_2021"
++    cloudfront_default_certificate = true
+   }
+ }
+ 
+--- a/tests/simulated.tftest.hcl
++++ b/tests/simulated.tftest.hcl
+@@ -59,7 +59,7 @@
+   }
+ 
+   assert {
+-    condition     = output.found.own_address == "yes"
++    condition     = output.found.own_address == "no"
+     error_message = "The distribution must answer for shop.example.com."
+   }
+ 

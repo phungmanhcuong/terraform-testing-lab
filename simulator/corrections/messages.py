@@ -1,0 +1,138 @@
+"""SNS, SQS, S3 events and EventBridge: a queue only takes messages that its policy allows, and messages look like those of AWS."""
+import itertools, json, random, string, uuid
+
+import moto.s3.notifications as s3_events
+from moto.sns.models import Subscription
+
+from layer import ACCOUNT, Refuse, after, backend, before, instead
+from people import ME, decide
+
+
+def queue(arn):
+    region, name = arn.split(":")[3], arn.split(":")[-1]
+    return backend("sqs", region).queues.get(name)
+
+
+def takes(arn, service, source):
+    """Does the policy of this queue let the AWS service send, for this source?"""
+    q = queue(arn)
+    if q is None:
+        return False
+    policy = q.policy if isinstance(q.policy, dict) else json.loads(q.policy) if q.policy else {}
+    names = [service, "*"]
+    return decide(policy, names, "sqs:SendMessage", arn, {"aws:sourcearn": source, "aws:sourceaccount": ACCOUNT}) == "Allow"
+
+
+# -- topics
+_deliver = Subscription.publish
+
+
+def deliver(self, *a, **k):
+    if self.protocol == "sqs" and not takes(self.endpoint, "sns.amazonaws.com", self.topic.arn):
+        return None  # AWS drops the message without a word
+    return _deliver(self, *a, **k)
+
+
+Subscription.publish = deliver
+RATES = ("Application", "Firehose", "HTTP", "Lambda", "SQS")
+NUMBER, SENT = itertools.count(1), {}
+
+
+@after("sns", "GetTopicAttributes")
+def topic(call):
+    a = call.answer["Attributes"]
+    if not a.get("DeliveryPolicy"):
+        a.pop("DeliveryPolicy", None)
+    for r in RATES:
+        a.setdefault(r + "SuccessFeedbackSampleRate", "0")
+    policy = json.loads(a["EffectiveDeliveryPolicy"])
+    if "http" not in policy:
+        policy.pop("guaranteed", None)
+        for k in ("sicklyRetryPolicy", "throttlePolicy"):
+            policy.pop(k, None)
+        a["EffectiveDeliveryPolicy"] = json.dumps({"http": {**policy, "disableSubscriptionOverrides": False, "defaultRequestPolicy": {"headerContentType": "text/plain; charset=UTF-8"}}})
+
+
+@after("sns", "GetSubscriptionAttributes")
+def subscription(call):
+    call.answer["Attributes"]["SubscriptionPrincipal"] = ME
+
+
+@after("sns", "Publish")
+def number(call):
+    p = call.params
+    if p.get("TopicArn", "").endswith(".fifo"):
+        key = p["TopicArn"], p.get("MessageDeduplicationId") or p.get("Message"), p.get("MessageGroupId")
+        if key not in SENT:  # the same message again gets the same number again
+            SENT[key] = call.answer["MessageId"], f"1{next(NUMBER) * 1000 + 2000:019d}"
+        call.answer["MessageId"], call.answer["SequenceNumber"] = SENT[key]
+
+
+# -- files in buckets
+def request_ids():
+    pick = lambda n, more="": "".join(random.choices(string.ascii_uppercase + string.digits + more, k=n))
+    return pick(16), pick(75, string.ascii_lowercase + "+/") + "="
+
+
+_event, _test = s3_events._get_s3_event, s3_events._get_test_event
+
+
+def file_event(event_name, bucket, key, notification_id):
+    e = _event(event_name, bucket, key, notification_id)
+    r = e["Records"][0]
+    short, long = request_ids()
+    r["eventVersion"] = "2.7"
+    r.update(userIdentity={"principalId": "AWS:AIDAJ2UCCR6DPCEXAMPLE"}, requestParameters={"sourceIPAddress": "203.0.113.7"},
+             responseElements={"x-amz-request-id": short, "x-amz-id-2": long})
+    r["s3"]["bucket"]["ownerIdentity"] = {"principalId": "A3NL1KOZZKExample"}
+    r["s3"]["object"]["key"] = r["s3"]["object"]["key"].replace("%2F", "/")
+    r["s3"]["object"]["sequencer"] = uuid.uuid4().hex[:18].upper()
+    return e
+
+
+def test_event(name):
+    e = _test(name)
+    e["RequestId"], e["HostId"] = request_ids()
+    return e
+
+
+s3_events._get_s3_event, s3_events._get_test_event = file_event, test_event
+
+
+@before("s3", "PutBucketNotificationConfiguration")
+def queue_must_allow(call):
+    from xml.etree import ElementTree
+    for x in ElementTree.fromstring(call.body).iter():
+        if x.tag.endswith("}Queue") and not takes(x.text, "s3.amazonaws.com", "arn:aws:s3:::" + call.uri["Bucket"]):
+            raise Refuse("InvalidArgument", "Unable to validate the following destination configurations", 400)
+
+
+# -- events
+@after("events", "DescribeArchive")
+def counted_later(call):
+    """AWS counts the events of an archive only much later."""
+    call.answer["EventCount"] = call.answer["SizeBytes"] = 0
+
+
+@instead("events", "TestEventPattern")
+def pattern(call):
+    from moto.events.models import EventPattern
+    return {"Result": bool(EventPattern.load(call.params["EventPattern"]).matches_event(json.loads(call.params["Event"])))}
+
+
+from moto.events.models import Rule
+
+_send = Rule._send_to_sqs_queue
+
+
+def to_queue(self, resource_id, event, group_id=None):
+    arn = f"arn:aws:sqs:{self.region_name}:{ACCOUNT}:{resource_id}"
+    if takes(arn, "events.amazonaws.com", self.arn):
+        return _send(self, resource_id, event, group_id)
+    for t in self.targets:  # refused: the event goes to the queue for undelivered ones, if there is one
+        dead = (t.get("DeadLetterConfig") or {}).get("Arn")
+        if t.get("Arn") == arn and dead and takes(dead, "events.amazonaws.com", self.arn):
+            _send(self, dead.split(":")[-1], event)
+
+
+Rule._send_to_sqs_queue = to_queue

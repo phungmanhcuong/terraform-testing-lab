@@ -158,3 +158,8 @@ output "tables" {
   description = "Names of the three tables"
   value       = { for k, t in aws_dynamodb_table.this : k => t.name }
 }
+
+output "workflow_arn" {
+  description = "Start orders here"
+  value       = aws_sfn_state_machine.this.arn
+}

@@ -1,6 +1,6 @@
 import boto3, json, os, sys
 step, q = sys.argv[1], json.load(sys.stdin)
-wait = 0 if os.environ.get("AWS_ENDPOINT_URL") else 5  # the simulator answers at once
+wait = 5 if os.environ.get("ASK_REAL_AWS") else 0  # the simulator answers at once
 
 
 def read(url, delete=True):
@@ -14,15 +14,11 @@ def read(url, delete=True):
     return got
 
 
-import time, urllib.request
+import time
 
 db, sfn = boto3.client("dynamodb"), boto3.client("stepfunctions")
-if os.environ.get("AWS_ENDPOINT_URL"):  # tells the simulator to carry out the steps
-    urllib.request.urlopen(os.environ["AWS_ENDPOINT_URL"] + "/moto-api/config",
-                           json.dumps({"stepfunctions": {"execute_state_machine": True}}).encode())
 db.put_item(TableName=q["stock"], Item={"id": {"S": "lamp"}, "amount": {"N": "10"}})
 db.put_item(TableName=q["money"], Item={"id": {"S": "ann"}, "amount": {"N": "100"}})
-machine = sfn.create_state_machine(name="orders", definition=q["definition"], roleArn=q["role"])["stateMachineArn"]
 
 
 def value(table, id, field, type):
@@ -31,7 +27,7 @@ def value(table, id, field, type):
 
 def order(run, id, quantity, price):
     body = json.dumps({"id": id, "item": "lamp", "customer": "ann", "quantity": quantity, "price": price})
-    e = sfn.start_execution(stateMachineArn=machine, name=run, input=body)["executionArn"]
+    e = sfn.start_execution(stateMachineArn=q["workflow"], name=run, input=body)["executionArn"]
     for _ in range(60):
         status = sfn.describe_execution(executionArn=e)["status"]
         if status != "RUNNING":

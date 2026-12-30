@@ -10,7 +10,7 @@ provider "aws" {
 
 variables {
   name     = "shop-api"
-  role_arn = "arn:aws:iam::123456789012:role/shop-api"
+  role_arn = "arn:aws:iam::111122223333:role/shop-api"
 }
 
 run "role" {

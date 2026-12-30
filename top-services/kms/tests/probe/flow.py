@@ -9,7 +9,8 @@ def attempt(what):
     try:
         return what()
     except ClientError as e:
-        return "refused" if e.response["Error"]["Code"] == "InvalidCiphertextException" else e.response["Error"]["Code"]
+        code = e.response["Error"]["Code"]  # the key policy refuses first; without it, the text does not open
+        return "refused" if code in ("AccessDeniedException", "InvalidCiphertextException") else code
 
 
 def decrypt(context):
