@@ -35,6 +35,8 @@ def plain(v):
         return [plain(x) for x in v]
     if isinstance(v, datetime.datetime):
         return {"$time": v.astimezone(datetime.timezone.utc).isoformat()}
+    if hasattr(v, "itertext"):  # a piece of XML that the SDK does not know
+        return "".join(v.itertext())
     if isinstance(v, bytes):
         try:
             return v.decode()
@@ -63,7 +65,7 @@ if __name__ == "__main__":
         v = json.loads((folder / "verdict.json").read_text())
         rows = sorted(map(json.loads, open(folder / "requests.jsonl")), key=lambda r: r["end"])
         kept, begin, left_out, strange, known = [], rows[0]["start"], 0, 0, set()
-        others = re.compile(re.escape(v["name"].rsplit("-", 1)[0]) + r"-(?!" + re.escape(v["name"].rsplit("-", 1)[1]) + r"\b)[a-z0-9]+")
+        others = re.compile(r"tftest-(?!" + re.escape(v["name"].removeprefix("tftest-")) + r"\b)[0-9a-f]{8}-[a-z0-9]+")
         for r in rows:
             m, name = operation(r)
             data = raw(r["body"])

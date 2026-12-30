@@ -39,7 +39,7 @@ def quiet(f, *a, **k):
     try:
         return f(*a, **k)
     except ClientError as e:
-        if not re.search(r"NotFound|NoSuch|NonExistent|does not exist|not found", str(e)):
+        if not re.search(r"NotFound|NoSuch|NonExistent|does not exist|not found|Could not find", str(e)):
             print("   ", str(e)[:200].replace("\n", " "))
 
 
@@ -140,10 +140,10 @@ def network_gone(vpc):
     ec2.delete_vpc(VpcId=vpc)
 
 
-def images():  # certificates have no name, only tags
+def certificates():  # they have no name, only tags
     acm = c("acm")
-    return [a["CertificateArn"] for a in pages(acm, "list_certificates", "CertificateSummaryList")
-            if any(t["Key"] == "run" and t["Value"].startswith(P) for t in acm.list_tags_for_certificate(CertificateArn=a["CertificateArn"])["Tags"])]
+    tags = lambda arn: (quiet(acm.list_tags_for_certificate, CertificateArn=arn) or {}).get("Tags", [])  # another run may delete one meanwhile
+    return [a["CertificateArn"] for a in pages(acm, "list_certificates", "CertificateSummaryList") if any(t["Key"] == "run" and t["Value"].startswith(P) for t in tags(a["CertificateArn"]))]
 
 
 def distributions():
@@ -182,7 +182,7 @@ KINDS = [  # group, name, how to list, how to delete. A group starts when the gr
     (3, "container definition", named("ecs", "list_task_definitions", "taskDefinitionArns", familyPrefix="tftest"), lambda n: (c("ecs").deregister_task_definition(taskDefinition=n), c("ecs").delete_task_definitions(taskDefinitions=[n]))),
     (3, "access control", access_controls, oac_gone),
     (3, "instance profile", named("iam", "list_instance_profiles", "InstanceProfiles", "InstanceProfileName"), profile_gone),
-    (3, "certificate", images, lambda n: c("acm").delete_certificate(CertificateArn=n)),
+    (3, "certificate", certificates, lambda n: c("acm").delete_certificate(CertificateArn=n)),
     (3, "address", lambda: tagged("elastic-ip", 0), lambda n: c("ec2").release_address(AllocationId=n)),
     (4, "role", named("iam", "list_roles", "Roles", "RoleName"), role_gone),
     (4, "network", lambda: tagged("vpc", 0), network_gone),

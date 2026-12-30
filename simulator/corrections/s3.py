@@ -96,8 +96,12 @@ def encryption_and_checksum(call):
         used = call.answer.get("SSEKMSKeyId") or how.get("KMSMasterKeyID")
         if used:
             call.answer["SSEKMSKeyId"] = arn_of(used)
-        if bucket_key:
+        if call.operation == "PutObject":  # a file keeps what was valid when it was stored
+            KEYED[b.name, key] = bucket_key
+        if KEYED.get((b.name, key), bucket_key):
             call.answer["BucketKeyEnabled"] = True
+        else:
+            call.answer.pop("BucketKeyEnabled", None)
         if call.operation == "PutObject":  # with a KMS key it is not the checksum of the content any more
             ETAG[b.name, key] = f'"{secrets.token_hex(16)}"'
         call.answer["ETag"] = ETAG.get((b.name, key), call.answer.get("ETag"))
@@ -118,7 +122,7 @@ def encryption_and_checksum(call):
         call.answer["Expiration"] = when
 
 
-CHECKSUM, ETAG = {}, {}
+CHECKSUM, ETAG, KEYED = {}, {}, {}
 
 
 def arn_of(key):

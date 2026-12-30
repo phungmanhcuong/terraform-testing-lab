@@ -37,7 +37,7 @@ ID = re.compile(r"""(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
   |(?P<serial>\b(?:[0-9a-f]{2}:){14,19}[0-9a-f]{2}\b)
   |(?P<ip>\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b(?!/))""", re.X)
 # Fields whose text means nothing to a program: only "is there, and has the same type" is compared.
-OPAQUE = {"currentServiceDeployment", "RequesterId", "ReceiptHandle", "NextToken", "nextToken", "Marker", "NextMarker", "SequenceNumber", "CiphertextBlob", "VersionId", "DeleteMarkerVersionId",
+OPAQUE = {"currentServiceDeployment", "Signature", "RequesterId", "ReceiptHandle", "NextToken", "nextToken", "Marker", "NextMarker", "SequenceNumber", "CiphertextBlob", "VersionId", "DeleteMarkerVersionId",
           "RevisionId", "requestId", "RequestId", "HostId", "ETag", "CallerReference", "eTag", "sequencer", "versionId", "x-amz-request-id",
           "x-amz-id-2", "Location", "executionArn", "creationToken", "IdempotencyToken", "SequencerToken", "taggedResourcesNextToken"}
 OPAQUE_FOR = {("s3", "ETag"): False}  # the ETag of a file is its checksum, so there it is compared
@@ -79,6 +79,8 @@ def tidy(value):
         return {k: tidy(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
         return [tidy(v) for v in value]
+    if hasattr(value, "itertext"):  # a piece of XML that the SDK does not know
+        return "".join(value.itertext())
     if isinstance(value, bytes):
         try:
             value = value.decode()
@@ -190,7 +192,7 @@ class Replay:
                 if b is None:
                     fits = sorted((x for x in rest if ID.sub(self.form, str(x[key])) == ID.sub(self.form, want) and str(x[key]) not in self.back), key=alike, reverse=True)
                     b = fits[0] if fits else None
-                    sure = len(fits) < 2 or alike(fits[0]) > alike(fits[1])  # two that look the same: no telling yet which one is which
+                    sure = len(fits) < 2 or alike(fits[0]) > alike(fits[1]) or len(a) > 6  # two that look the same: no telling yet which one is which, unless everything is known already
             elif isinstance(a, dict):
                 fits = sorted(rest, key=alike, reverse=True)
                 b = fits[0] if fits else None

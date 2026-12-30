@@ -9,15 +9,27 @@ provider "aws" {
 }
 
 variables {
-  name            = "shop-site"
-  domain          = "shop.example.com"
-  api_domain      = "api.example.com"
-  certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/11111111-2222-3333-4444-555555555555"
-  firewall_arn    = "arn:aws:wafv2:us-east-1:111122223333:global/webacl/shop/11111111-2222-3333-4444-555555555555"
+  name       = "shop-site"
+  domain     = "shop.example.com"
+  api_domain = "api.example.com"
+}
+
+run "around" {
+  command   = apply
+  state_key = "around"
+
+  module {
+    source = "./tests/around"
+  }
 }
 
 run "created" {
   command = apply
+
+  variables {
+    certificate_arn = run.around.certificate_arn
+    firewall_arn    = run.around.firewall_arn
+  }
 }
 
 run "visitors_come" {

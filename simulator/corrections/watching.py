@@ -25,8 +25,8 @@ def alarms(call):
         if a.get("StateReason") == "Unchecked: Initial alarm creation":
             made = ALARMS.get((call.region, a["AlarmName"]), a["AlarmConfigurationUpdatedTimestamp"])
             a["StateValue"] = "INSUFFICIENT_DATA"
-            if (now() - made).total_seconds() > 75 and a.get("TreatMissingData") in ("notBreaching", "breaching"):  # the first look at an alarm came after 41 to more than 65 seconds
-                looked, period = made + timedelta(seconds=75), a["Period"]
+            if (now() - made).total_seconds() > 55 and a.get("TreatMissingData") in ("notBreaching", "breaching"):  # the first look at an alarm came after 15 to more than 70 seconds, at random
+                looked, period = made + timedelta(seconds=55), a["Period"]
                 point = looked.astimezone(timezone.utc).replace(second=0, microsecond=0) - timedelta(seconds=period)
                 stamp = lambda t: t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{t.microsecond // 1000:03d}+0000"
                 calm, n = a["TreatMissingData"] == "notBreaching", a["EvaluationPeriods"]

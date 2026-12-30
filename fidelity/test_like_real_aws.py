@@ -3,7 +3,7 @@
     ./run-fidelity.sh        all tests, about one minute
 
 - Every recorded request is sent to the simulator again, and every value of the answer is compared.
-- seen and refused: recordings that were used to correct the simulator. held-back-a and held-back-b: recordings that were scored once
+- seen and refused: recordings that were used to correct the simulator. held-back-a, -b and -c: recordings that were scored once
   before anybody looked at them. That first score is in ../results/fidelity/.
 - The tests of the tests are at the end: a wrong answer must be found, and the simulator without corrections must fail.
 """
@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import replay, score
 
 LIMIT = 99.0  # percent of all values
-SETS = [s for s in ("seen", "refused", "held-back-a", "held-back-b") if (HERE / "recordings" / s).exists()]
+SETS = [s for s in ("seen", "refused", "held-back-a", "held-back-b", "held-back-c") if (HERE / "recordings" / s).exists()]
 ALL = [(s, p) for s in SETS for p in score.recordings(s)]
 name = lambda x: x if isinstance(x, str) else x.name.split(".")[0]
 DONE = {}

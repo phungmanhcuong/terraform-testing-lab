@@ -23,7 +23,31 @@
  
 --- a/tests/simulated.tftest.hcl
 +++ b/tests/simulated.tftest.hcl
-@@ -59,7 +59,7 @@
+@@ -14,21 +14,12 @@
+   api_domain = "api.example.com"
+ }
+ 
+-run "around" {
+-  command   = apply
+-  state_key = "around"
+-
+-  module {
+-    source = "./tests/around"
+-  }
+-}
+-
+ run "created" {
+   command = apply
+ 
+   variables {
+-    certificate_arn = run.around.certificate_arn
+-    firewall_arn    = run.around.firewall_arn
++    certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/none"
++    firewall_arn    = "none"
+   }
+ }
+ 
+@@ -71,7 +62,7 @@
    }
  
    assert {

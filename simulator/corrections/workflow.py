@@ -57,7 +57,16 @@ def failure(self, env, ex):
     return event
 
 
+_cause = StateTaskServiceDynamoDB._error_cause_from_client_error
+
+
+def cause(client_error):
+    error, text = _cause(client_error)
+    return error, re.sub(r"(?<=Request ID: )[^;]+", number(), text)
+
+
 StateTaskServiceDynamoDB._eval_service_task, StateTaskServiceDynamoDB._from_error = task, failure
+StateTaskServiceDynamoDB._error_cause_from_client_error = staticmethod(cause)
 
 
 def execution(call):
@@ -90,7 +99,7 @@ def how_it_ended(call):
         a["redriveStatus"] = "REDRIVABLE"
         for k, v in (("error", e.error), ("cause", e.cause)):
             if v:
-                a[k] = re.sub(r"(?<=Request ID: )[^;]+", number(), v)
+                a[k] = v
 
 
 @instead("stepfunctions", "ListStateMachineVersions")

@@ -86,6 +86,10 @@ def shares(call):
         text = ", ".join(f"{k}={v}" for k, v in weights.items())
         raise Refuse("ValidationException", f"1 validation error detected: Value '{{{text}}}' at 'routingConfig.additionalVersionWeights' failed to satisfy constraint: Map keys must satisfy "
                      "constraint: [Member must have length less than or equal to 1024, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: [0-9]+]", 400)
+    if any(not 0 <= float(v) <= 1 for v in weights.values()):
+        text = ", ".join(f"{k}={float(v)}" for k, v in weights.items())
+        raise Refuse("ValidationException", f"1 validation error detected: Value '{{{text}}}' at 'routingConfig.additionalVersionWeights' failed to satisfy constraint: Map value must satisfy "
+                     "constraint: [Member must have value less than or equal to 1.0, Member must have value greater than or equal to 0.0, Member must not be null]", 400)
     first = p.get("FunctionVersion")
     if first in weights:
         raise Refuse("InvalidParameterValueException", f"Invalid function version {first}. Function version {first} is already included in routing configuration.", 400)

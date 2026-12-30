@@ -9,7 +9,7 @@ flowchart LR
     f["45 faults"] --> a["Static<br/><b>3</b>"]
     f --> b["Mocked<br/><b>36</b>"]
     f --> c["Offline plan<br/><b>7</b>"]
-    f --> d["Simulated AWS<br/><b>9</b>"]
+    f --> d["Simulated AWS<br/><b>11</b>"]
     a & b & c & d --> e["Together<br/><b>45 of 45</b>"]
     e -.-> r["Double check on real AWS<br/>21 faults tried, 14 seen"]
     classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
@@ -38,7 +38,7 @@ flowchart LR
 | `./run-aws-cli.sh read` | asks AWS to check definitions, policies and sizes; creates nothing | about 1.5 minutes | none |
 | `./run-aws-cli.sh live` | real topics, queues, tables, buckets and an empty network, then deletes them; one part: `live upgrade` | about 9 minutes, one part 1 to 5 | estimated under US$0.01 |
 
-Also needed: `uv` and the AWS CLI. The simulator is [moto](https://github.com/getmoto/moto) 5.2.7; the script puts it into `work/`.
+Also needed: `uv` and the AWS CLI. The simulator is [moto](https://github.com/getmoto/moto) 5.2.7 with corrections, compared with real AWS value by value: [Is the simulator like real AWS?](../fidelity/README.md) The script puts it into `work/`.
 
 ## A fifth kind of check: simulated AWS
 
@@ -53,10 +53,10 @@ It creates resources and **uses** them, for free. So it sees what a plan cannot:
 
 | Where the simulator and real AWS both ran | |
 |---|---|
-| Same answer | 11 of 12 faults |
-| Different | region forgotten: the simulator accepts it, real AWS refuses |
+| Same answer | 12 of 12 faults |
+| Before the corrections | 11 of 12: a forgotten region was accepted, real AWS refuses it |
 
-The simulator also does not check permissions, does not copy files between buckets, and cannot validate a workflow. A pass there is no proof for AWS.
+The simulator still does not check the rights of the login that runs Terraform, and does not copy files between buckets. What else it cannot do: [Limits](../fidelity/README.md#limits).
 
 ## Fan-out
 
@@ -102,7 +102,7 @@ sequenceDiagram
 
 | Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS |
 |---|---|---|---|---|---|---|
-| 1 table renamed only | new name in the code, but no `moved` block | - | **caught** | - | **stuck** | **caught** |
+| 1 table renamed only | new name in the code, but no `moved` block | - | **caught** | - | **caught** | **caught** |
 | 2 buckets swapped | the `moved` blocks mix up two buckets | - | **caught** | - | **caught** | **caught** |
 | 3 key renamed | the key column has a new name; AWS can only make a new table | - | - | - | **caught** | **caught** |
 | 4 bucket names changed | new bucket names; AWS can only make new buckets | - | - | - | **caught** | **caught** |
@@ -117,7 +117,7 @@ What happened on real AWS (`results/aws-cli/upgrade.txt`):
 | 3 | no error at all, but a new empty table: **the order is lost** |
 | 5 | no error, data is there, recovery is off |
 
-- "Stuck": Terraform repeated the request until the time limit of the test.
+- Without the corrections, the simulator got stuck at fault 1. Now it says the same as AWS: the name of a deleted table stays taken for some seconds.
 - Mocked tests do not know that AWS replaces a table when its key changes. That is why they miss faults 3 and 4.
 
 ### Which lock keeps the data?
@@ -269,20 +269,20 @@ flowchart LR
 
 | Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS | Real AWS |
 |---|---|---|---|---|---|---|
-| 1 copy in the same region | both buckets are in the main region | - | **caught** | - | - | n/a |
-| 2 region forgotten once | the versioning setting is sent to the default region | - | **caught** | - | - | **caught** |
+| 1 copy in the same region | both buckets are in the main region | - | **caught** | - | **caught** | **caught** |
+| 2 region forgotten once | the versioning setting is sent to the default region | - | **caught** | - | **caught** | **caught** |
 | 3 main has no versions | copying needs versions on both sides | - | **caught** | - | **caught** | n/a |
 | 4 deleted files stay | deleted files stay in the copy | - | **caught** | - | - | n/a |
 | 5 copying is off | the rule exists, but is off | - | **caught** | - | - | n/a |
 | 6 table copy without recovery | the copy of the table cannot be restored | - | **caught** | - | - | n/a |
 | 7 same region accepted | the rule for two regions is gone | - | **caught** | - | - | n/a |
 
-**Fault 2 passed all four checks at first.** Real AWS refused it: the setting went to the default region, where the bucket does not exist. After that, a mocked test was added that compares the region of each setting with the region of its bucket.
+**Fault 2 passed all four checks at first,** also the simulator, which had no corrections then. Real AWS refused it: the setting went to the default region, where the bucket does not exist. After that, a mocked test was added that compares the region of each setting with the region of its bucket.
 
 ## About the results
 
-28 December 2026, Terraform 1.17.3, AWS provider 6.75.0. Logs: `results/scenarios/` and `results/aws-cli/`. "n/a": this check was not possible or was not run.
+28 December 2026, with the simulated AWS run again on 30 December 2026. Terraform 1.17.3, AWS provider 6.75.0. Logs: `results/scenarios/` and `results/aws-cli/`. "n/a": this check was not possible or was not run.
 
-- [EXPECTED.md](EXPECTED.md) was written before the runs. 3 of 161 predictions for the checks without AWS were wrong: environments 2 (the offline plan sees it), environments 6 (Trivy did not report it) and two regions 1 (the simulator accepts it). Two regions 2 was right at first, and changed with the new test.
+- [EXPECTED.md](EXPECTED.md) was written before the runs. 3 of 161 predictions for the checks without AWS were wrong: environments 2 (the offline plan sees it), environments 6 (Trivy did not report it) and two regions 1 (the simulator accepted it then). Two regions 2 was right at first, and changed with the new test.
 - Wrong about real AWS: the workflow validator finds three faults, not one; the policy simulator did not show access fault 6; and S3 accepts moving old versions to cheaper storage after 10 days.
-- Not run on real AWS: the copies between regions, the full network, the database, and Lambda. They need an IAM role or cost money per hour.
+- On 30 December 2026 the good versions and most faults of fan-out, upgrade, network, access and two regions also ran on real AWS: [results](../fidelity/README.md). Not run there: NAT gateways, the database, and the workflow itself.

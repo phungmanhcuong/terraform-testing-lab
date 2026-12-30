@@ -250,13 +250,16 @@ def spread(self, count_needed, propagated_tags):
     if not self.vpc_zone_identifier or self.launch_config:
         return _replace(self, count_needed, propagated_tags)
     whole, ec2 = self.vpc_zone_identifier, self.autoscaling_backend.ec2_backend
+    used, wanted = [i.instance.subnet_id for i in self.active_instances()], {}
     for _ in range(count_needed):
-        used = [i.instance.subnet_id for i in self.active_instances()]
         subnet = min(whole.split(","), key=used.count)
+        used.append(subnet)
+        wanted[subnet] = wanted.get(subnet, 0) + 1
+    for subnet, n in wanted.items():  # servers in the same subnet are started together
         zones, self.availability_zones = self.availability_zones, [ec2.get_subnet(subnet).availability_zone]
         self.vpc_zone_identifier = subnet
         try:
-            _replace(self, 1, propagated_tags)
+            _replace(self, n, propagated_tags)
         finally:
             self.vpc_zone_identifier, self.availability_zones = whole, zones
 
@@ -482,6 +485,35 @@ def note_new(call, g, cause):
 GRACE = {}
 
 
+def processors(ec2, size):
+    kind = next((t for t in ec2.describe_instance_types() if t.get("InstanceType") == size), {})
+    return (kind.get("ProcessorInfo") or {}).get("SupportedArchitectures") or []
+
+
+def mismatch(call, size, image_id):
+    """'x86_64' and so on, if this size of server has another processor than the image needs."""
+    ec2 = backend("ec2", call.region)
+    image = next(iter([i for i in ec2.amis.values() if i.id == image_id]), None)
+    can = processors(ec2, size)
+    if image is not None and can and image.architecture not in can:
+        return can[0], image.architecture
+
+
+@before("autoscaling", "CreateAutoScalingGroup", "UpdateAutoScalingGroup")
+def processor_fits(call):
+    t = call.params.get("LaunchTemplate") or {}
+    ec2 = backend("ec2", call.region)
+    real = next((x for x in ec2.launch_templates.values() if t and (x.id == t.get("LaunchTemplateId") or x.name == t.get("LaunchTemplateName"))), None)
+    if real is None:
+        return
+    d = real.get_version(t.get("Version") or "$Default").data
+    wrong = mismatch(call, d.get("InstanceType"), d.get("ImageId"))
+    if wrong:
+        raise Refuse("ValidationError", f"You must use a valid fully-formed launch template. The architecture '{wrong[0]}' of the specified instance type does not match the architecture "
+                     f"'{wrong[1]}' of the specified AMI. Specify an instance type and an AMI that have matching architectures, and try again. "
+                     "You can use 'describe-instance-types' or 'describe-images' to discover the architecture of the instance type or AMI.", 400)
+
+
 @before("autoscaling", "CreateAutoScalingGroup", "SetDesiredCapacity", "UpdateAutoScalingGroup")
 def as_it_was(call):
     p = call.params
@@ -532,7 +564,14 @@ LEAVING = {}
 
 @instead("autoscaling", "DescribeScalingActivities")
 def activities(call):
-    return {"Activities": ACTIVITIES.get(call.params.get("AutoScalingGroupName"), [])}
+    """A new server is announced, started, and in service after about 12 seconds."""
+    out = []
+    for a in ACTIVITIES.get(call.params.get("AutoScalingGroupName"), []):
+        age = (now() - a["StartTime"]).total_seconds()
+        if a["Description"].startswith("Launching") and age < 12:
+            a = {k: v for k, v in a.items() if k != "EndTime"} | ({"StatusCode": "PreInService", "Progress": 30} if age < 9 else {"StatusCode": "InProgress", "Progress": 50})
+        out.append(a)
+    return {"Activities": out}
 
 
 @after("autoscaling", "DescribeAutoScalingGroups")
@@ -637,6 +676,12 @@ def certificate_is_ready(call):
             raise Refuse("UnsupportedCertificate", f"The certificate '{arn}' must have a fully-qualified domain name, a supported signature, and a supported key size.", 400)
 
 
+@after("elbv2", "DescribeTargetGroups")
+def one_balancer_once(call):
+    for t in call.answer["TargetGroups"]:
+        t["LoadBalancerArns"] = list(dict.fromkeys(t.get("LoadBalancerArns") or []))
+
+
 TARGET_DEFAULTS = {
     "target_group_health.unhealthy_state_routing.minimum_healthy_targets.percentage": "off", "target_group_health.unhealthy_state_routing.minimum_healthy_targets.count": "1",
     "target_group_health.dns_failover.minimum_healthy_targets.percentage": "off", "target_group_health.dns_failover.minimum_healthy_targets.count": "1",
@@ -723,7 +768,7 @@ def names_exist(call):
     if any(n not in {b.name for b in have.values()} for n in names):
         raise Refuse("LoadBalancerNotFound", f"Load balancers '[{', '.join(names)}]' not found", 400)
     if any(a not in have for a in arns):
-        raise Refuse("LoadBalancerNotFound", f"Load balancers '[{', '.join(a.split('/')[-2] for a in arns)}]' not found" if False else "One or more load balancers not found", 400)
+        raise Refuse("LoadBalancerNotFound", "One or more load balancers not found", 400)
 
 
 @after("elbv2", "CreateListener", "DescribeListeners", "ModifyListener")

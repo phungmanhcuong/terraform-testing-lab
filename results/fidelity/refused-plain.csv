@@ -1,0 +1,8 @@
+flow,values,equal,same_form,different,percent,requests,requests_all_equal,skipped
+access-0-good,27,2,1,24,11.1,2,0,16
+cloudfront-0-good,235,63,2,170,27.7,27,16,3
+cloudtrail-0-good,324,254,8,62,80.9,66,47,42
+kms-0-good,92,57,1,34,63.0,24,16,19
+order-events-0-good,448,397,22,29,93.5,83,69,110
+order-saga-0-good,355,228,22,105,70.4,37,23,47
+web-platform-0-good,329,242,50,37,88.8,29,15,39

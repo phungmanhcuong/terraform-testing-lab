@@ -22,7 +22,9 @@ def rest_rules(m):
         uri, _, query = http["requestUri"].partition("?")
         rule = "".join(re.escape(p) if not p.startswith("{") else f"(?P<{p.strip('{}+')}>.+)" if p.endswith("+}") else f"(?P<{p.strip('{}')}>[^/]+)"
                        for p in re.split(r"(\{[^}]+\})", uri))
-        out.append((name, http["method"], re.compile("^" + rule + "/?$"), dict(parse_qsl(query, keep_blank_values=True)), uri.count("{")))
+        shape = m.operation_model(name).input_shape  # AbortMultipartUpload looks like DeleteObject, but always has an uploadId
+        must = {shape.members[x].serialization.get("name", x) for x in shape.required_members if shape.members[x].serialization.get("location") == "querystring"} if shape else set()
+        out.append((name, http["method"], re.compile("^" + rule + "/?$"), dict(parse_qsl(query, keep_blank_values=True)), uri.count("{"), must))
     return out
 
 
@@ -38,9 +40,9 @@ def identify(service, method, path, headers, body):
     url = urlsplit(path)
     query = dict(parse_qsl(url.query, keep_blank_values=True))
     fits = []
-    for name, verb, rule, q, holes in rest_rules(m):
+    for name, verb, rule, q, holes, must in rest_rules(m):
         found = verb == method and rule.match(url.path)
-        if found and all(k in query and v in ("", query[k]) for k, v in q.items()):
+        if found and must <= set(query) and all(k in query and v in ("", query[k]) for k, v in q.items()):
             fits.append((query.get("x-id") == name, len(q), -holes, name, {k: unquote(v) for k, v in found.groupdict().items()}))
     if not fits:
         return m, f"{method} {url.path}", {}

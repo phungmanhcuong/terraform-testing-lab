@@ -69,6 +69,8 @@ def envelope(self, message, message_id, subject, message_attributes=None):
         for k in ("Signature", "SignatureVersion", "SigningCertURL"):
             data.pop(k, None)
         data["SequenceNumber"] = CURRENT.get("number")
+    else:
+        data["SignatureVersion"] = "1"
     return data
 
 
@@ -120,6 +122,10 @@ def file_event(event_name, bucket, key, notification_id):
              responseElements={"x-amz-request-id": short, "x-amz-id-2": long})
     r["s3"]["bucket"]["ownerIdentity"] = {"principalId": "A3NL1KOZZKExample"}
     r["s3"]["object"]["key"] = r["s3"]["object"]["key"].replace("%2F", "/")
+    if isinstance(key, Marker):
+        r["s3"]["object"].pop("size", None)
+        if key.version_id == "null":
+            r["s3"]["object"].pop("eTag", None)
     r["s3"]["object"]["sequencer"] = uuid.uuid4().hex[:18].upper()
     return e
 
@@ -131,6 +137,24 @@ def test_event(name):
 
 
 s3_events._get_s3_event, s3_events._get_test_event = file_event, test_event
+
+
+class Marker:
+    """What is left of a deleted file."""
+
+    def __init__(self, name, version):
+        self.name, self.version_id, self.etag, self.size = name, version, '"d41d8cd98f00b204e9800998ecf8427e"', 0
+
+
+@after("s3", "DeleteObject")
+def deleted(call):
+    """AWS also tells that a file is gone. Moto says nothing."""
+    b = backend("s3").buckets.get(call.uri["Bucket"])
+    if b is None or call.params.get("versionId"):
+        return
+    kinds = s3_events.S3NotificationEvent
+    kind = kinds.OBJECT_REMOVED_DELETE_MARKER_CREATED_EVENT if call.answer.get("DeleteMarker") else kinds.OBJECT_REMOVED_DELETE_EVENT
+    s3_events.send_event(ACCOUNT, kind, b, Marker(call.uri["Key"], call.answer.get("VersionId") or "null"))
 
 
 @before("s3", "PutBucketNotificationConfiguration")

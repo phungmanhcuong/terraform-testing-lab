@@ -1,7 +1,7 @@
 """IAM and STS: a policy may only name people and roles that exist, and the login of the program is a user."""
 import json, random, string
 from datetime import datetime, timezone
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from layer import ACCOUNT, Refuse, after, backend, before, instead
 from people import ME, unknown
@@ -49,6 +49,15 @@ def limit(call):
 
 
 def role(r, whole):
+    text = r.get("AssumeRolePolicyDocument")
+    if whole and text:  # the bare number of an account is stored as its root
+        d = json.loads(unquote(text)) if isinstance(text, str) else text
+        for s in d.get("Statement", []) if isinstance(d.get("Statement"), list) else []:
+            p = s.get("Principal")
+            if isinstance(p, dict) and "AWS" in p:
+                full = [f"arn:aws:iam::{x}:root" if x.isdigit() else x for x in ([p["AWS"]] if isinstance(p["AWS"], str) else p["AWS"])]
+                p["AWS"] = full[0] if len(full) == 1 else full
+        r["AssumeRolePolicyDocument"] = quote(json.dumps(d)) if isinstance(text, str) else d
     b = r.get("PermissionsBoundary")
     if b:
         b["PermissionsBoundaryType"] = "Policy"
