@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.etree import ElementTree
 
-from layer import ACCOUNT, Refuse, after, backend, before
+from layer import ACCOUNT, BEFORE, Refuse, after, backend, before
 
 BLOCKED = {"EncryptionType": ["SSE-C"]}  # since 2026, new buckets refuse keys that the program brings along
 TABLE = []
@@ -158,3 +158,19 @@ def smallest_size(call):
 @after("s3", "PutBucketPolicy")
 def no_content(call):
     call.status = 204
+
+
+HERE = {"CreateBucket", "HeadBucket", "GetBucketLocation", "ListBuckets"}
+
+
+def right_region(call):
+    """A bucket only answers in its own region. A setting that is sent to another region is refused."""
+    b = bucket(call)
+    if b is not None and b.region_name != call.region:
+        raise Refuse("PermanentRedirect", "The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.", 301)
+
+
+from wire import service_model
+for name in service_model("s3").operation_names:
+    if name not in HERE and "{Bucket}" in service_model("s3").operation_model(name).http["requestUri"]:
+        BEFORE["s3", name].insert(0, right_region)

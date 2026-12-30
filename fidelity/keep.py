@@ -10,6 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "simulator")]
+import cbor2
 import wire
 from replay import lower, operation, raw, tidy
 
@@ -61,9 +62,17 @@ if __name__ == "__main__":
     for folder in map(Path, sys.argv[2:]):
         v = json.loads((folder / "verdict.json").read_text())
         rows = sorted(map(json.loads, open(folder / "requests.jsonl")), key=lambda r: r["end"])
-        kept, begin, left_out = [], rows[0]["start"], 0
+        kept, begin, left_out, strange, known = [], rows[0]["start"], 0, 0, set()
+        others = re.compile(re.escape(v["name"].rsplit("-", 1)[0]) + r"-(?!" + re.escape(v["name"].rsplit("-", 1)[1]) + r"\b)[a-z0-9]+")
         for r in rows:
             m, name = operation(r)
+            data = raw(r["body"])
+            text = r["path"] + (str(cbor2.loads(data)) if data and "cbor" in lower(r["headers"]).get("content-type", "") else data.decode(errors="ignore"))
+            ids = set(re.findall(r"\b(?:[a-z]{1,10}-){1,3}[0-9a-f]{17}\b", text))
+            if others.search(text) or ids - known and name.startswith("Describe"):  # about a thing of a run at the same time
+                strange += 1
+                continue
+            known |= ids | set(re.findall(r"\b(?:[a-z]{1,10}-){1,3}[0-9a-f]{17}\b", raw(r["answer"]).decode(errors="ignore")))
             key, status = f"{m.service_name}:{name}", r["status"]
             answer = wire.parse_answer(m, name, wire.protocol(m, r["path"], lower(r["headers"])), status, lower(r["answer_headers"]), raw(r["answer"])) if name in m.operation_names else {}
             if key == "iam:GetUser":
@@ -88,4 +97,4 @@ if __name__ == "__main__":
         head = {k: v[k] for k in ("flow", "fault", "verdict", "seconds")}
         with gzip.GzipFile(out / f"{folder.name}.jsonl.gz", "wb", mtime=0) as f:
             f.write(("\n".join([json.dumps(head), *kept]) + "\n").encode())
-        print(folder.name, len(kept), "requests,", v["verdict"], f"({left_out} lists shortened)" if left_out else "")
+        print(folder.name, len(kept), "requests,", v["verdict"], f"({left_out} lists shortened, {strange} requests about other runs left out)" if left_out or strange else "")

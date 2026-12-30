@@ -38,8 +38,12 @@ def follow():
 
 balancer = next(b for b in lb.describe_load_balancers()["LoadBalancers"] if b["DNSName"] == q["address"])
 listeners = {l["Port"]: l for l in lb.describe_listeners(LoadBalancerArn=balancer["LoadBalancerArn"])["Listeners"]}
-cluster = ecs.list_clusters()["clusterArns"][0]
-services = ecs.describe_services(cluster=cluster, services=ecs.list_services(cluster=cluster)["serviceArns"])["services"]
+services = []
+for cluster in ecs.list_clusters()["clusterArns"]:  # an account may have more than one
+    names = ecs.list_services(cluster=cluster)["serviceArns"]
+    services += ecs.describe_services(cluster=cluster, services=names)["services"] if names else []
+ours = {g["TargetGroupArn"] for g in lb.describe_target_groups(LoadBalancerArn=balancer["LoadBalancerArn"])["TargetGroups"]}
+services = [s for s in services if ours & {l["targetGroupArn"] for l in s["loadBalancers"]}]
 net = services[0]["networkConfiguration"]["awsvpcConfiguration"]
 first = listeners[80]["DefaultActions"][0]
 direct = any(s == "0.0.0.0/0" for _, _, s in rules(net["securityGroups"][0])) or set(net["subnets"]) != set(q["private"].split(","))

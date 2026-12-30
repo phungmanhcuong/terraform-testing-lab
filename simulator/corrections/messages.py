@@ -126,6 +126,13 @@ _send = Rule._send_to_sqs_queue
 
 
 def to_queue(self, resource_id, event, group_id=None):
+    for t in self.targets:  # a value that is not in the event becomes an empty text; moto leaves <name> in the message
+        paths = (t.get("InputTransformer") or {}).get("InputPathsMap") or {}
+        if t.get("Arn", "").endswith(":" + resource_id) and paths:
+            text = event if isinstance(event, str) else json.dumps(event)
+            for name in paths:
+                text = text.replace(f"<{name}>", "")
+            event = text if isinstance(event, str) else json.loads(text)
     arn = f"arn:aws:sqs:{self.region_name}:{ACCOUNT}:{resource_id}"
     if takes(arn, "events.amazonaws.com", self.arn):
         return _send(self, resource_id, event, group_id)

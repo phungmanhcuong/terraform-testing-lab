@@ -129,7 +129,7 @@ def look(states, start, at, found, whole):
         todo += [w for w in [s.get("Next"), s.get("Default"), *(c.get("Next") for c in [*s.get("Catch", []), *s.get("Choices", [])])] if w]
     for name in states:
         if name not in reached:
-            found.append({"severity": "ERROR", "code": "UNREACHABLE_STATE", "message": f"State \"{name}\" is not reachable.", "location": f"{at}/States/{name}"})
+            found.append({"severity": "ERROR", "code": "MISSING_TRANSITION_TARGET", "message": f"State \"{name}\" is not reachable.", "location": f"{at}/States/{name}"})
 
 
 @instead("stepfunctions", "ValidateStateMachineDefinition")

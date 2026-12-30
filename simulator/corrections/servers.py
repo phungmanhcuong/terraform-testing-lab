@@ -397,6 +397,52 @@ def wrong_kind(call):
         raise Refuse("InvalidInstanceID.Malformed", f"The instance ID '{i}' is malformed", 400)
 
 
+ENDED = []
+
+
+@before("elbv2", "DeleteLoadBalancer")
+def balancer_ends(call):
+    b = call.state().load_balancers.get(call.params["LoadBalancerArn"])
+    if b is not None and b.subnets:
+        ec2 = backend("ec2", call.region)
+        subnet = b.subnets[0] if hasattr(b.subnets[0], "cidr_block") else ec2.get_subnet(b.subnets[0])
+        ip, link = f"3.{random.randrange(1, 255)}.{random.randrange(1, 255)}.{random.randrange(1, 255)}", None
+        link = {"AllocationId": hexid("eipalloc"), "AssociationId": hexid("eipassoc"), "IpOwnerId": ACCOUNT, "PublicDnsName": "", "PublicIp": ip}
+        inside = subnet.cidr_block.rsplit(".", 1)[0] + ".20"
+        ENDED.append((now(), {
+            "Association": link, "Attachment": {"AttachTime": now(), "AttachmentId": hexid("eni-attach"), "DeleteOnTermination": False, "DeviceIndex": 1, "NetworkCardIndex": 0,
+                                                "InstanceOwnerId": "amazon-elb", "Status": "attached"},
+            "AvailabilityZone": subnet.availability_zone, "AvailabilityZoneId": zone_id(call, subnet.availability_zone), "ConnectionTrackingConfiguration": {"TcpEstablishedTimeout": 4060},
+            "Description": "ELB " + b.arn.split(":loadbalancer/")[-1], "Groups": [{"GroupId": g, "GroupName": getattr(group_by_id(ec2, g), "name", "")} for g in b.security_groups],
+            "InterfaceType": "interface", "Ipv6Addresses": [], "MacAddress": "0a:ff:" + ":".join(uuid.uuid4().hex[i:i + 2] for i in (0, 2, 4, 6)), "NetworkInterfaceId": hexid("eni"),
+            "OwnerId": ACCOUNT, "PublicDnsName": "", "PrivateIpAddress": inside, "PrivateIpAddresses": [{"Association": link, "Primary": True, "PrivateIpAddress": inside}],
+            "RequesterId": "amazon-elb", "RequesterManaged": True, "SourceDestCheck": True, "Status": "in-use", "SubnetId": subnet.id, "TagSet": [], "VpcId": subnet.vpc_id,
+            "Operator": dict(MANAGED)}))
+
+
+def group_by_id(ec2, gid):
+    return next((g for v in ec2.groups.values() for g in v.values() if g.id == gid), None)
+
+
+@after("ec2", "DescribeNetworkInterfaces")
+def cards_of_ended_balancers(call):
+    """The network cards of a load balancer stay for some seconds (3 to 18 on real AWS) and block its firewall and network.
+    First they are attached, then they are detached, then they are there alone, then they are gone."""
+    for since, card in ENDED:
+        age, c = (now() - since).total_seconds(), {k: v for k, v in card.items()}
+        if age >= 8:
+            continue
+        if age >= 5:
+            c.pop("Attachment")
+            c["Status"] = "available"
+        elif age >= 3:
+            c["Attachment"] = {**c["Attachment"], "Status": "detaching"}
+        have = {"description": [c["Description"]], "group-id": [g["GroupId"] for g in c["Groups"]], "subnet-id": [c["SubnetId"]], "vpc-id": [c["VpcId"]], "status": [c["Status"]],
+                "attachment.instance-owner-id": [c["Attachment"]["InstanceOwnerId"]] if "Attachment" in c else [], "network-interface-id": [c["NetworkInterfaceId"]]}
+        if all(set(f["Values"]) & set(have.get(f["Name"], [])) for f in call.params.get("Filters") or []):
+            call.answer["NetworkInterfaces"].append(c)
+
+
 @before("ec2", "DescribeNetworkInterfaces")
 def cards_of_ended_servers(call):
     """The network card of a server goes away with it."""

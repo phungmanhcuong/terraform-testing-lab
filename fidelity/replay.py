@@ -36,7 +36,7 @@ ID = re.compile(r"""(?P<uuid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
   |(?P<serial>\b(?:[0-9a-f]{2}:){14,19}[0-9a-f]{2}\b)
   |(?P<ip>\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b(?!/))""", re.X)
 # Fields whose text means nothing to a program: only "is there, and has the same type" is compared.
-OPAQUE = {"RequesterId", "ReceiptHandle", "NextToken", "nextToken", "Marker", "NextMarker", "SequenceNumber", "CiphertextBlob", "VersionId", "DeleteMarkerVersionId",
+OPAQUE = {"currentServiceDeployment", "RequesterId", "ReceiptHandle", "NextToken", "nextToken", "Marker", "NextMarker", "SequenceNumber", "CiphertextBlob", "VersionId", "DeleteMarkerVersionId",
           "RevisionId", "requestId", "RequestId", "HostId", "ETag", "CallerReference", "eTag", "sequencer", "versionId", "x-amz-request-id",
           "x-amz-id-2", "Location", "executionArn", "creationToken", "IdempotencyToken", "SequencerToken", "taggedResourcesNextToken"}
 OPAQUE_FOR = {("s3", "ETag"): False}  # the ETag of a file is its checksum, so there it is compared

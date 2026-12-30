@@ -1,8 +1,17 @@
 """CloudWatch alarms and logs, and CloudTrail"""
-import re
+import json, re
+from datetime import timedelta, timezone
 
-from layer import ACCOUNT, Refuse, after, backend, before
+from layer import ACCOUNT, Refuse, after, backend, before, now
 from people import exists, listed, role_may, trusts
+
+
+ALARMS = {}
+
+
+@after("cloudwatch", "PutMetricAlarm")
+def alarm_made(call):
+    ALARMS[call.region, call.params["AlarmName"]] = now()
 
 
 @after("cloudwatch", "DescribeAlarms")
@@ -14,7 +23,18 @@ def alarms(call):
                 a.pop(k)
         a["StateTransitionedTimestamp"] = a["StateUpdatedTimestamp"]
         if a.get("StateReason") == "Unchecked: Initial alarm creation":
+            made = ALARMS.get((call.region, a["AlarmName"]), a["AlarmConfigurationUpdatedTimestamp"])
             a["StateValue"] = "INSUFFICIENT_DATA"
+            if (now() - made).total_seconds() > 75 and a.get("TreatMissingData") in ("notBreaching", "breaching"):  # the first look at an alarm came after 41 to more than 65 seconds
+                looked, period = made + timedelta(seconds=75), a["Period"]
+                point = looked.astimezone(timezone.utc).replace(second=0, microsecond=0) - timedelta(seconds=period)
+                stamp = lambda t: t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.") + f"{t.microsecond // 1000:03d}+0000"
+                calm, n = a["TreatMissingData"] == "notBreaching", a["EvaluationPeriods"]
+                s = "" if n == 1 else "s"
+                a.update(StateValue="OK" if calm else "ALARM", StateUpdatedTimestamp=looked, StateTransitionedTimestamp=looked,
+                         StateReason=f"Threshold Crossed: no datapoints were received for {n} period{s} and {n} missing datapoint{s} {'was' if n == 1 else 'were'} treated as [{'NonBreaching' if calm else 'Breaching'}].",
+                         StateReasonData=json.dumps({"version": "1.0", "queryDate": stamp(looked), "statistic": a.get("Statistic"), "period": period, "recentDatapoints": [],
+                                                     "threshold": a["Threshold"], "evaluatedDatapoints": [{"timestamp": stamp(point)}]}))
 
 
 @after("logs", "DescribeLogGroups")
@@ -106,9 +126,18 @@ def selectors(call):
         s.setdefault("ExcludeManagementEventSources", [])
 
 
+@before("cloudtrail", "PutEventSelectors")
+def slash_at_the_end(call):
+    """The files of a bucket are written as bucket/ - the name of the bucket alone is refused."""
+    for s in call.params.get("EventSelectors") or []:
+        for d in s.get("DataResources") or []:
+            if d["Type"] == "AWS::S3::Object" and any(re.fullmatch(r"arn:aws:s3:::[^/]+", v) for v in d.get("Values") or []):
+                raise Refuse("InvalidEventSelectorsException", "One or more DataResources.Values values are invalid.")
+
+
 @after("cloudtrail", "GetTrailStatus")
 def not_delivered_yet(call):
-    """The first files come after about five minutes."""
+    """The first files come after about five minutes. When lines reach CloudWatch depends on what else happens in the account."""
     call.answer.pop("LatestDeliveryTime", None)
     for k in ("LatestDeliveryAttemptTime", "LatestNotificationAttemptTime", "LatestNotificationAttemptSucceeded", "LatestDeliveryAttemptSucceeded", "TimeLoggingStopped"):
         call.answer[k] = "" if k != "TimeLoggingStopped" or call.answer.get("IsLogging") else call.answer.get(k, "")

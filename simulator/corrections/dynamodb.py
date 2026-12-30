@@ -3,7 +3,7 @@ A copy in another region is a table there, with the same items."""
 import copy, uuid
 from datetime import datetime, timezone
 
-from layer import ACCOUNT, Refuse, after, backend, before
+from layer import ACCOUNT, Ready, Refuse, after, backend, before, now
 
 IDS = {}
 
@@ -102,3 +102,33 @@ def describe(call):
     tidy(call, t)
     if t.get("BillingModeSummary"):
         t["BillingModeSummary"].setdefault("LastUpdateToPayPerRequestDateTime", t["CreationDateTime"])
+
+
+GOING, GONE_AFTER = {}, 4  # seconds. On real AWS it was between 4 and 7.7
+
+
+@after("dynamodb", "DeleteTable")
+def goes_away(call):
+    t = call.answer["TableDescription"]
+    GOING[call.region, t["TableName"]] = now(), dict(t)
+
+
+def going(call, name):
+    since, last = GOING.get((call.region, name.split("/")[-1]), (None, None))
+    if since is not None and (now() - since).total_seconds() < GONE_AFTER and name.split("/")[-1] not in call.state().tables:
+        return last
+
+
+@before("dynamodb", "CreateTable")
+def name_is_taken(call):
+    """The name of a deleted table is free only after some seconds."""
+    name = call.params["TableName"]
+    if going(call, name):
+        raise Refuse("ResourceInUseException", f"Table already exists: {name}")
+
+
+@before("dynamodb", "DescribeTable")
+def still_there(call):
+    last = going(call, call.params["TableName"])
+    if last:
+        raise Ready({"Table": last})

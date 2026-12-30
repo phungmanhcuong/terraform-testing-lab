@@ -1,5 +1,5 @@
 """ECS, certificates and automatic scaling"""
-import time, uuid
+import random, string, uuid
 from datetime import datetime, timezone
 
 from layer import ACCOUNT, Refuse, after, backend, before, instead, now
@@ -63,7 +63,7 @@ def definitions(call):
         call.answer["tags"] = TAGS.get(arn, []) if "TAGS" in (call.params.get("include") or []) and t["status"] == "ACTIVE" else []
 
 
-TAGS, ASKED = {}, {}
+TAGS, ASKED, NUMBERS = {}, {}, {}
 BREAKER = {"resetOnHealthyTask": True, "thresholdConfiguration": {"type": "BOUNDED_PERCENT", "value": 50}}
 
 
@@ -120,6 +120,8 @@ def services(call):
                               "runningTaskCount": d["runningCount"], "pendingTaskCount": d["pendingCount"]})
         if not gone:
             s["currentServiceRevisions"] = revisions
+        if call.operation == "DescribeServices" and s["status"] == "ACTIVE" and (now() - made).total_seconds() >= 7:  # the first deployment gets its number later
+            s["currentServiceDeployment"] = f"arn:aws:ecs:{call.region}:{ACCOUNT}:service-deployment/{arn.split(':service/')[-1]}/" + NUMBERS.setdefault(arn, "".join(random.choices(string.ascii_letters + string.digits + "_-", k=21)))
 
 
 # -- automatic scaling of services

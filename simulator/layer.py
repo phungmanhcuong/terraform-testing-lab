@@ -38,6 +38,13 @@ class Refuse(Exception):
         self.code, self.message, self.status = code, message, status
 
 
+class Ready(Exception):
+    """Raised by a rule of @before that knows the complete answer already."""
+
+    def __init__(self, answer):
+        self.answer = answer
+
+
 def _rule(table):
     def rule(service, *operations):
         def add(f):
@@ -167,6 +174,8 @@ class Layer:
             elif call.status in (204, 409):  # moto says 200 where AWS has nothing to say
                 fresh = call.status
             return fresh, new, text
+        except Ready as e:
+            return call.written(e.answer)
         except Refuse as e:
             status, headers, data = call.written(ServiceException(e.code, e.message))
             return e.status or status, headers, data
