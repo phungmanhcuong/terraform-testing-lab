@@ -2,3 +2,4 @@ bin/
 work/
 .expected-account
 results/offline/debug-*.log
+__pycache__/

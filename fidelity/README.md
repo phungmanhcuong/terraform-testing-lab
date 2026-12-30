@@ -32,7 +32,7 @@ Share of all values that are the same as on real AWS, 30 December 2026:
 So: more than 99% for everything that was recorded, and about 98 to 99% for a flow that the simulator has not seen before.
 
 - **Seen, refused:** these recordings were used to find and correct differences. A high number is no surprise.
-- **Held back A, B, C:** faults chosen by a fixed rule (A and B: odd numbers, C: even numbers). The simulator was committed first (A: `f1a156f`, B: `113174f`, C: `2a09be9`), then each set was scored **once**, before anybody looked at it. This first look is the fair number. After it, the differences were corrected too.
+- **Held back A, B, C:** faults chosen by a fixed rule (A and B: odd numbers, C: even numbers). The simulator was committed first (A: `af74d43`, B: `0362669`, C: `d68409d`), then each set was scored **once**, before anybody looked at it. This first look is the fair number. After it, the differences were corrected too.
 - The held-back faults are variations of the 16 flows, so they are new, but not strangers. The first looks were measured again at the end, all with the same, final comparison: the first version of it did not see headers such as `ETag`, and took requests about parallel runs into account.
 - The numbers count for the requests that this lab sends to these 22 services. **They say nothing about other services or other requests.**
 
@@ -41,7 +41,7 @@ So: more than 99% for everything that was recorded, and about 98 to 99% for a fl
 | Command | What it does | Time | Cost |
 |---|---|---|---|
 | `./run-fidelity.sh` | all 330 tests, from the recordings, no AWS login | about 1 minute | none |
-| `SIMULATOR=<folder of an older simulator/> work/sim/bin/python fidelity/score.py like-aws held-back-c` | a first look again: `git archive 2a09be9 simulator` gives the version of that time | seconds | none |
+| `SIMULATOR=<folder of an older simulator/> work/sim/bin/python fidelity/score.py like-aws held-back-c` | a first look again: `git archive d68409d simulator` gives the version of that time | seconds | none |
 | `work/sim/bin/python fidelity/score.py plain seen` | the same comparison for moto without corrections | seconds | none |
 | `work/sim/bin/python fidelity/score.py like-aws seen kms --all` | one flow, with every difference | seconds | none |
 | `fidelity/record.sh 1a2b3c4d kms ec2:3` | records flows (and faults) on **real AWS** and deletes everything after | 1 to 7 minutes each | cents |
