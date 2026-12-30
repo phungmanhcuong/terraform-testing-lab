@@ -36,8 +36,8 @@ tests/simulated.tftest.hcl... in progress
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 58, in run "a_request_is_followed":
-  58:     condition     = output.found.way == "443 > balancer > app:8080 > table shop-orders"
+  on tests/simulated.tftest.hcl line 53, in run "a_request_is_followed":
+  53:     condition     = output.found.way == "443 > balancer > app:8080 > table shop-orders"
     ├────────────────
     │ Diff:
     │ --- actual

@@ -46,7 +46,7 @@ tests/simulated.tftest.hcl... in progress
   run "around"... pass
   run "first_release"... fail
 
-Error: creating EC2 Launch Template (shop): operation error EC2: CreateLaunchTemplate, https response error StatusCode: 400, RequestID: ZKpbHf36Ptdo6jOqB1XNF7F7xXIT0uplNoAlzk2pXC7a4rvFLBbB, api error InvalidUserData.Malformed: Invalid BASE64 encoding of user data.
+Error: creating EC2 Launch Template (shop): operation error EC2: CreateLaunchTemplate, https response error StatusCode: 400, RequestID: WcYcCsklyvIBR9M4I7THBJLrQEomgflwHN5FVlDkPTQ98GLFKJ2n, api error InvalidUserData.Malformed: Invalid BASE64 encoding of user data.
 
   with aws_launch_template.server,
   on main.tf line 88, in resource "aws_launch_template" "server":
@@ -58,6 +58,3 @@ Error: creating EC2 Launch Template (shop): operation error EC2: CreateLaunchTem
   run "applied_again"... skip
   run "nothing_was_reset"... skip
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 1 passed, 1 failed, 5 skipped.

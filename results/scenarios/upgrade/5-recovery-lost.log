@@ -44,6 +44,3 @@ tests/simulated.tftest.hcl... in progress
   run "data_is_still_there"... pass
   run "buckets_are_emptied_for_the_clean_up"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 5 passed, 0 failed.

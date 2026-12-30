@@ -84,20 +84,6 @@ tests/simulated.tftest.hcl... in progress
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 37, in run "messages_arrive_in_the_right_queue":
-  37:     condition     = output.billing == "order_paid"
-    ├────────────────
-    │ Diff:
-    │ --- actual
-    │ +++ expected
-    │ - "order_paid,product_changed"
-    │ + "order_paid"
-
-
-Billing must get the paid order only.
-
-Error: Test assertion failed
-
   on tests/simulated.tftest.hcl line 42, in run "messages_arrive_in_the_right_queue":
   42:     condition     = output.search == "order_paid,product_changed"
     ├────────────────

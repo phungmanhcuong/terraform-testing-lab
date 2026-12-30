@@ -41,6 +41,3 @@ tests/simulated.tftest.hcl... in progress
   run "created"... pass
   run "a_request_is_followed"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 3 passed, 0 failed.

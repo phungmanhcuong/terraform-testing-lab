@@ -47,6 +47,3 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "both_sides_are_created"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 1 passed, 0 failed.

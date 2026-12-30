@@ -33,10 +33,20 @@ tests/offline.tftest.hcl... pass
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "around"... pass
-  run "first_release"... pass
-  run "servers_are_inspected"... pass
-  run "one_server_dies"... pass
-  run "the_group_grew"... pass
-  run "applied_again"... pass
-  run "nothing_was_reset"... pass
+  run "first_release"... fail
+
+Error: creating Auto Scaling Group (shop): operation error Auto Scaling: CreateAutoScalingGroup, https response error StatusCode: 400, RequestID: request-id, api error ValidationError: You must use a valid fully-formed launch template. The architecture 'arm64' of the specified instance type does not match the architecture 'x86_64' of the specified AMI. Specify an instance type and an AMI that have matching architectures, and try again. You can use 'describe-instance-types' or 'describe-images' to discover the architecture of the instance type or AMI.
+
+  with aws_autoscaling_group.server,
+  on main.tf line 123, in resource "aws_autoscaling_group" "server":
+ 123: resource "aws_autoscaling_group" "server" {
+
+  run "servers_are_inspected"... skip
+  run "one_server_dies"... skip
+  run "the_group_grew"... skip
+  run "applied_again"... skip
+  run "nothing_was_reset"... skip
 tests/simulated.tftest.hcl... tearing down
+tests/simulated.tftest.hcl... fail
+
+Failure! 1 passed, 1 failed, 5 skipped.

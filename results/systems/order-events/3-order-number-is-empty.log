@@ -38,7 +38,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "\u003cid\u003e=1000,\u003cid\u003e=20,\u003cid\u003e=2000"
+    │ - "=1000,=20,=2000"
     │ + "big=2000,edge=1000,small=20"
 
 
@@ -52,7 +52,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "\u003cid\u003e=1000,\u003cid\u003e=20"
+    │ - "=1000,=20"
     │ + "edge=1000,small=20"
 
 
@@ -66,7 +66,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "\u003cid\u003e=2000"
+    │ - "=2000"
     │ + "big=2000"
 
 

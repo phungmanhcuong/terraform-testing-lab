@@ -45,16 +45,16 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "created"... fail
 
-Error: creating SQS Queue (payments-mail.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: iBnzZKq72I80lTPrUxXlp6VpwzyrHDoupfbJRw9KO4iMqw81jEp7, api error InvalidParameterCombination: Fifo queues cannot use non fifo dead letter queues
+Error: creating SQS Queue (payments-ledger.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: , api error InvalidParameterValue: Value {"deadLetterTargetArn":"arn:aws:sqs:eu-west-1:111122223333:payments-ledger-failed","maxReceiveCount":3} for parameter RedrivePolicy is invalid. Reason: Dead-letter queue must be same type of queue as the source..
 
-  with aws_sqs_queue.this["mail"],
+  with aws_sqs_queue.this["ledger"],
   on main.tf line 38, in resource "aws_sqs_queue" "this":
   38: resource "aws_sqs_queue" "this" {
 
 
-Error: creating SQS Queue (payments-ledger.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: nFF6wE6QmCS62HScykwMNqQDUcOePDZYBSC7BekzJNsz2PBnE0V2, api error InvalidParameterCombination: Fifo queues cannot use non fifo dead letter queues
+Error: creating SQS Queue (payments-mail.fifo): operation error SQS: CreateQueue, https response error StatusCode: 400, RequestID: , api error InvalidParameterValue: Value {"deadLetterTargetArn":"arn:aws:sqs:eu-west-1:111122223333:payments-mail-failed","maxReceiveCount":3} for parameter RedrivePolicy is invalid. Reason: Dead-letter queue must be same type of queue as the source..
 
-  with aws_sqs_queue.this["ledger"],
+  with aws_sqs_queue.this["mail"],
   on main.tf line 38, in resource "aws_sqs_queue" "this":
   38: resource "aws_sqs_queue" "this" {
 

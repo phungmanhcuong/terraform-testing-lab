@@ -38,13 +38,14 @@ tests/mocked.tftest.hcl... fail
 
 Failure! 3 passed, 1 failed.
 tests/simulated.tftest.hcl... in progress
+  run "role"... pass
   run "created"... pass
   run "orders_are_placed"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 49, in run "orders_are_placed":
-  49:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 55, in run "orders_are_placed":
+  55:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -57,8 +58,8 @@ Without enough stock, nothing may change.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
-  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 60, in run "orders_are_placed":
+  60:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -69,6 +70,3 @@ Error: Test assertion failed
 
 Without enough money, the stock must come back.
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 1 passed, 1 failed.

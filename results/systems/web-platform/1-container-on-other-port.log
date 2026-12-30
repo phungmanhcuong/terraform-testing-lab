@@ -52,23 +52,13 @@ tests/offline.tftest.hcl... pass
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "network"... pass
-  run "created"... pass
-  run "a_request_is_followed"... fail
+  run "created"... fail
 
-Error: Test assertion failed
+Error: creating ECS Service (shop): operation error ECS: CreateService, https response error StatusCode: 400, RequestID: , InvalidParameterException: The container app did not have a container port 8080 defined.
 
-  on tests/simulated.tftest.hcl line 58, in run "a_request_is_followed":
-  58:     condition     = output.found.way == "443 > balancer > app:8080 > table shop-orders"
-    ├────────────────
-    │ Diff:
-    │ --- actual
-    │ +++ expected
-    │ - "443 \u003e balancer \u003e nobody listens on 8080"
-    │ + "443 \u003e balancer \u003e app:8080 \u003e table shop-orders"
+  with aws_ecs_service.app,
+  on main.tf line 218, in resource "aws_ecs_service" "app":
+ 218: resource "aws_ecs_service" "app" {
 
-
-A request does not get from the load balancer to the table.
+  run "a_request_is_followed"... skip
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 2 passed, 1 failed.

@@ -24,13 +24,14 @@ tests/mocked.tftest.hcl... pass
 
 Success! 4 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "role"... pass
   run "created"... pass
   run "orders_are_placed"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 39, in run "orders_are_placed":
-  39:     condition     = output.found.good == "SUCCEEDED confirmed, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 45, in run "orders_are_placed":
+  45:     condition     = output.found.good == "SUCCEEDED confirmed, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -43,8 +44,8 @@ A good order takes 3 pieces and 30 of the money.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 44, in run "orders_are_placed":
-  44:     condition     = output.found.same_order_again == "FAILED confirmed, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 50, in run "orders_are_placed":
+  50:     condition     = output.found.same_order_again == "FAILED confirmed, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -57,8 +58,8 @@ The same order must not take stock or money again.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 49, in run "orders_are_placed":
-  49:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 55, in run "orders_are_placed":
+  55:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -71,8 +72,8 @@ Without enough stock, nothing may change.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
-  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 60, in run "orders_are_placed":
+  60:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -83,6 +84,3 @@ Error: Test assertion failed
 
 Without enough money, the stock must come back.
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 1 passed, 1 failed.

@@ -56,13 +56,10 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "both_sides_are_created"... fail
 
-Error: creating S3 Bucket (shop-files-main) Replication Configuration: operation error S3: PutBucketReplication, https response error StatusCode: 400, RequestID: IN7LNd9A1AbmFMiDBiQevvk5BERxH5b2tCmkefmkN59UGw3N3vr4, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error InvalidRequest: Versioning must be 'Enabled' on the bucket to apply a replication configuration
+Error: creating S3 Bucket (shop-files-main) Replication Configuration: operation error S3: PutBucketReplication, https response error StatusCode: 400, RequestID: o9ELUJik1bCpG0CDLTRzAhe0CrNma5GpDZdkctk6c8MfMibIyq5N, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error InvalidRequest: Versioning must be 'Enabled' on the bucket to apply a replication configuration
 
   with aws_s3_bucket_replication_configuration.this,
   on main.tf line 59, in resource "aws_s3_bucket_replication_configuration" "this":
   59: resource "aws_s3_bucket_replication_configuration" "this" {
 
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 0 passed, 1 failed.

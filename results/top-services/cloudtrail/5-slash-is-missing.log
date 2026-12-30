@@ -48,6 +48,23 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
-  run "created"... pass
-  run "five_things_happen"... pass
+  run "around"... pass
+  run "created"... fail
+
+Error: setting CloudTrail Trail (arn:aws:cloudtrail:eu-west-1:111122223333:trail/shop-trail) event selectors: operation error CloudTrail: PutEventSelectors, https response error StatusCode: 400, RequestID: , InvalidEventSelectorsException: One or more DataResources.Values values are invalid.
+
+  with aws_cloudtrail.this,
+  on main.tf line 145, in resource "aws_cloudtrail" "this":
+ 145: resource "aws_cloudtrail" "this" {
+
+  run "five_things_happen"... skip
 tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/created.
+
+Error: deleting S3 Bucket (shop-trail-log): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty. You must delete all versions in the bucket.
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/created, and they need to be cleaned up manually:
+  - aws_s3_bucket.log

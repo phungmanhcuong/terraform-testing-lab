@@ -25,13 +25,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 62, in run "visitors_come":
-  62:     condition     = output.found.own_address == "yes"
+  on tests/simulated.tftest.hcl line 74, in run "visitors_come":
+  74:     condition     = output.found.own_address == "yes"
     ├────────────────
     │ Diff:
     │ --- actual

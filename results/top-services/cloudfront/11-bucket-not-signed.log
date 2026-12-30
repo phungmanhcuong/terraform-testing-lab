@@ -30,13 +30,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 37, in run "visitors_come":
-  37:     condition     = output.found.start == "site index.html, stored"
+  on tests/simulated.tftest.hcl line 49, in run "visitors_come":
+  49:     condition     = output.found.start == "site index.html, stored"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -49,8 +50,8 @@ The start page must come from the bucket.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 47, in run "visitors_come":
-  47:     condition     = output.found.page_of_the_app == "site index.html, stored"
+  on tests/simulated.tftest.hcl line 59, in run "visitors_come":
+  59:     condition     = output.found.page_of_the_app == "site index.html, stored"
     ├────────────────
     │ Diff:
     │ --- actual

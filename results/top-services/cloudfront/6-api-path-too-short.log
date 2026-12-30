@@ -30,13 +30,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 52, in run "visitors_come":
-  52:     condition     = output.found.api == "api /api/orders, new each time, host api.example.com, https"
+  on tests/simulated.tftest.hcl line 64, in run "visitors_come":
+  64:     condition     = output.found.api == "api /api/orders, new each time, host api.example.com, https"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -49,8 +50,8 @@ The API must get each request, with its own host name.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 57, in run "visitors_come":
-  57:     condition     = output.found.api_order == "api /api/orders, new each time, host api.example.com, https"
+  on tests/simulated.tftest.hcl line 69, in run "visitors_come":
+  69:     condition     = output.found.api_order == "api /api/orders, new each time, host api.example.com, https"
     ├────────────────
     │ Diff:
     │ --- actual

@@ -42,8 +42,9 @@ tests/offline.tftest.hcl... fail
 
 Failure! 1 passed, 1 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "role_is_created"... pass
 tests/simulated.tftest.hcl... tearing down
 tests/simulated.tftest.hcl... pass
 
-Success! 1 passed, 0 failed.
+Success! 2 passed, 0 failed.

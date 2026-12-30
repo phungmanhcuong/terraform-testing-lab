@@ -127,3 +127,16 @@ def test_nothing_private_is_in_the_recordings():
         assert not accounts, f"{path.name}: another account number"
         assert not re.search(r"X-Amz-Signature|X-Amz-Security-Token|LS0tLS1CRUdJTiBQUklWQVRF|LS0tLS1CRUdJTiBSU0Eg", text), f"{path.name}: a signed link or a private key"
         assert set(re.findall(r'sourceIPAddress\\*": ?\\*"([^"\\]+)', text)) <= {"203.0.113.7"}, f"{path.name}: an address"
+
+
+# -- the same verdict: is a fault found on the simulator exactly when it is found on real AWS?
+def test_same_verdict_for_every_fault():
+    """results/fidelity/verdicts.csv holds what the test of the lab said on real AWS, results/*.csv what it says on the simulator."""
+    import csv
+    results, now = HERE.parent / "results", {}
+    for part in ("scenarios", "systems", "top-services"):
+        for r in csv.DictReader(open(results / f"{part}.csv")):
+            now[r["scenario"], r["module"]] = {"pass": "pass", "CAUGHT": "caught", "STUCK": "caught"}.get(r["simulated_aws"], "not run")
+    real = {(r["flow"], r["fault"]): r["real_aws"] for r in csv.DictReader(open(results / "fidelity/verdicts.csv"))}
+    assert len(real) >= 150
+    assert not [(k, "real AWS: " + v, "simulator: " + now[k]) for k, v in real.items() if now[k] != v]

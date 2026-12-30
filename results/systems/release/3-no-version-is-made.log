@@ -35,7 +35,7 @@ tests/simulated.tftest.hcl... in progress
   run "first_release_seen_by_callers"... pass
   run "try_out"... fail
 
-Error: updating Lambda Alias (arn:aws:lambda:eu-west-1:123456789012:function:shop-api:live): operation error Lambda: UpdateAlias, https response error StatusCode: 404, RequestID: lZeV8n7ZYb5PibvwwaZXbRvAXjMwzTjmKGt7ZxxtRkS7WyDslLeo, ResourceNotFoundException: Function not found: arn:aws:lambda:eu-west-1:123456789012:function:shop-api:1
+Error: updating Lambda Alias (arn:aws:lambda:eu-west-1:111122223333:function:shop-api:live): operation error Lambda: UpdateAlias, https response error StatusCode: 400, RequestID: , api error ValidationException: 1 validation error detected: Value '{$LATEST=0.1}' at 'routingConfig.additionalVersionWeights' failed to satisfy constraint: Map keys must satisfy constraint: [Member must have length less than or equal to 1024, Member must have length greater than or equal to 1, Member must satisfy regular expression pattern: [0-9]+]
 
   with aws_lambda_alias.live,
   on main.tf line 78, in resource "aws_lambda_alias" "live":

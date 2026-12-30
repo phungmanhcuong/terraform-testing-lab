@@ -64,9 +64,9 @@ Error Message: Traceback (most recent call last):
   File "./work/sim/lib/python3.10/site-packages/botocore/client.py", line 1147, in _make_api_call
     raise error_class(parsed_response, operation_name)
 botocore.errorfactory.InvalidParameterException: An error occurred
-(InvalidParameter) when calling the Publish operation: The topic should
-either have ContentBasedDeduplication enabled or MessageDeduplicationId
-provided explicitly
+(InvalidParameter) when calling the Publish operation: Invalid parameter: The
+topic should either have ContentBasedDeduplication enabled or
+MessageDeduplicationId provided explicitly
 
 State: exit status 1
   run "a_payment_fails_again_and_again"... skip

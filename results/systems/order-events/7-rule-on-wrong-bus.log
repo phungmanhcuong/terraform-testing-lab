@@ -27,11 +27,11 @@ Error: Test assertion failed
     │       "event_bus_name": null,
     │       "event_pattern": "{\"detail-type\":[\"order_paid\"],\"source\":[\"shop.orders\"]}",
     │       "force_destroy": null,
-    │       "id": "9ofu0xtw",
+    │       "id": "k9wrzt15",
     │       "is_enabled": null,
     │       "name": "shop-billing",
-    │       "name_prefix": "e7oa1vzp",
-    │       "region": "95e5gufe",
+    │       "name_prefix": "8a06c3cv",
+    │       "region": "f1ri5xf5",
     │       "role_arn": null,
     │       "schedule_expression": null,
     │       "state": null,
@@ -44,11 +44,11 @@ Error: Test assertion failed
     │       "event_bus_name": null,
     │       "event_pattern": "{\"detail\":{\"amount\":[{\"numeric\":[\"\\u003e\",1000]}]},\"detail-type\":[\"order_paid\"],\"source\":[\"shop.orders\"]}",
     │       "force_destroy": null,
-    │       "id": "9ni1omb2",
+    │       "id": "81tkjst3",
     │       "is_enabled": null,
     │       "name": "shop-review",
-    │       "name_prefix": "7xa6xnhz",
-    │       "region": "58c0n9kd",
+    │       "name_prefix": "617jdsqd",
+    │       "region": "bwjgace7",
     │       "role_arn": null,
     │       "schedule_expression": null,
     │       "state": null,
@@ -61,11 +61,11 @@ Error: Test assertion failed
     │       "event_bus_name": null,
     │       "event_pattern": "{\"detail\":{\"physical\":[true]},\"detail-type\":[\"order_paid\"],\"source\":[\"shop.orders\"]}",
     │       "force_destroy": null,
-    │       "id": "eju114s0",
+    │       "id": "4ummf2uq",
     │       "is_enabled": null,
     │       "name": "shop-warehouse",
-    │       "name_prefix": "vjmde2x5",
-    │       "region": "n7ktz3gy",
+    │       "name_prefix": "4d328m7t",
+    │       "region": "gu28ve9t",
     │       "role_arn": null,
     │       "schedule_expression": null,
     │       "state": null,
@@ -90,23 +90,23 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "created"... fail
 
-Error: creating EventBridge Target (shop-shop-warehouse-warehouse): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: Ym9SvssEYTXjXGMiXqyZ0jzZEbACE6POQuk5SSsiGc0Gn3iQ0IOi, ResourceNotFoundException: Rule shop-warehouse does not exist on EventBus shop.
+Error: creating EventBridge Target (shop-shop-warehouse-warehouse): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: pFN21o4iarMtAboxQdLtJLqwcc2dJrtKgiGmkYbYw0K3rOUOBokK, ResourceNotFoundException: Rule shop-warehouse does not exist on EventBus shop.
 
   with aws_cloudwatch_event_target.this["warehouse"],
   on main.tf line 76, in resource "aws_cloudwatch_event_target" "this":
   76: resource "aws_cloudwatch_event_target" "this" {
 
 
-Error: creating EventBridge Target (shop-shop-review-review): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: qh1HlFLXkuq8EPEo9CKoGONcOodXbJ3o7IVwS97RThpv1rQuJgCb, ResourceNotFoundException: Rule shop-review does not exist on EventBus shop.
+Error: creating EventBridge Target (shop-shop-billing-billing): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: c8OTxh1f7yANr9T92OgNyyMiLjNToahDGYOti7E0PDd46crBvOpr, ResourceNotFoundException: Rule shop-billing does not exist on EventBus shop.
 
-  with aws_cloudwatch_event_target.this["review"],
+  with aws_cloudwatch_event_target.this["billing"],
   on main.tf line 76, in resource "aws_cloudwatch_event_target" "this":
   76: resource "aws_cloudwatch_event_target" "this" {
 
 
-Error: creating EventBridge Target (shop-shop-billing-billing): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: hB8M1sYeDt316ll1qqD0FYrDsxAP8Y3UmCa9YhCxBFrC2bvtiJyD, ResourceNotFoundException: Rule shop-billing does not exist on EventBus shop.
+Error: creating EventBridge Target (shop-shop-review-review): operation error EventBridge: PutTargets, https response error StatusCode: 400, RequestID: BM6Z7XPGlQtR7VE8pM0sFHE4FGYsuyQ4i9XJnl2QdCMrp8WHqWul, ResourceNotFoundException: Rule shop-review does not exist on EventBus shop.
 
-  with aws_cloudwatch_event_target.this["billing"],
+  with aws_cloudwatch_event_target.this["review"],
   on main.tf line 76, in resource "aws_cloudwatch_event_target" "this":
   76: resource "aws_cloudwatch_event_target" "this" {
 

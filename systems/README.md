@@ -9,7 +9,7 @@ flowchart LR
     f["59 faults"] --> a["Static<br/><b>2</b>"]
     f --> b["Mocked<br/><b>44</b>"]
     f --> c["Offline plan<br/><b>5</b>"]
-    f --> d["Simulated AWS,<br/>complete flow<br/><b>36</b>"]
+    f --> d["Simulated AWS,<br/>complete flow<br/><b>37</b>"]
     a & b & c & d --> e["Together<br/><b>59 of 59</b>"]
     d -.- o["<b>12</b> of them were found<br/>only by the complete flow"]
     classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
@@ -118,7 +118,7 @@ flowchart LR
 | 1 every folder counts | CSV files in all folders start the worker, also its own results | - | **caught** | - | **caught** |
 | 2 ending in capitals | the filter looks for `.CSV` | - | - | - | **caught** |
 | 3 results in the same folder | results go to `in/results/`: a loop | - | **caught** | **caught** | **caught** |
-| 4 deleting is work | deleting a file also starts the worker | - | **caught** | - | - |
+| 4 deleting is work | deleting a file also starts the worker | - | **caught** | - | **caught** |
 | 5 second rule replaces first | a second notification resource; a bucket can have only one | - | - | - | **caught** |
 | 6 worker cannot write | the policy names the folder, not the files in it | - | - | **caught** | - |
 | 7 column has other name | the table column is `key`, the worker writes `file` | - | **caught** | - | **caught** |
@@ -127,8 +127,8 @@ flowchart LR
 
 - Faults 1 and 3 make a loop: each result starts the worker again. Here the table of finished files stops it. Without such a table it would never end, and cost money.
 - Fault 5: a bucket has only one notification setting. A second resource replaces the first, and Terraform reports no error.
-- Fault 4 passes the flow test, because the simulator sends no message for a deleted file. The mocked test finds it.
-- File names arrive encoded: `in/a.csv` comes as `in%2Fa.csv` here. The first version of the worker did not decode them and found no file.
+- Fault 4 passed the flow test at first, because moto sends no message for a deleted file. Real AWS does, and now the simulator too.
+- File names arrive encoded: a space comes as `+`. Moto also encodes the `/`, real AWS does not. The first version of the worker did not decode them and found no file.
 
 ## Order saga
 
@@ -153,7 +153,7 @@ flowchart LR
 | 7 quantity is the price | the customer pays the quantity, not the price | - | - | n/a | **caught** |
 | 8 no time limit | the workflow can wait for a year | - | **caught** | n/a | - |
 
-- The simulator cannot check a definition, and the provider asks for that before it creates a workflow. So the test leaves out this one resource (`override_resource`) and starts the same definition itself.
+- The provider asks AWS to check the definition before it creates a workflow. Moto cannot do that; with the corrections the simulator can, and it uses the role of the workflow as AWS does.
 - Fault 7 needs an order whose price and quantity differ. With 1 piece for 1 euro the test would pass.
 
 ## Ordered payments
@@ -180,7 +180,7 @@ flowchart LR
 | 7 failed payments are mixed | all readers use the same failed queue | - | - | - | **caught** |
 | 8 one reader forgotten | the mail system gets nothing | - | - | - | **caught** |
 
-Fault 2 is refused by the simulator: a queue that keeps the order needs a failed queue that does the same.
+Fault 2 is refused by AWS and by the simulator: a queue that keeps the order needs a failed queue that does the same.
 
 ## Tenants
 
@@ -205,7 +205,7 @@ sequenceDiagram
 
 | Fault | What was changed | Static | Mocked | Offline plan | Simulated AWS |
 |---|---|---|---|---|---|
-| 1 customers are numbered | names use the position in the list, so a new customer moves the others | - | **caught** | **caught** | **stuck** |
+| 1 customers are numbered | names use the position in the list, so a new customer moves the others | - | **caught** | **caught** | **caught** |
 | 2 names are cut | only the first 4 letters of a customer are used | - | **caught** | - | - |
 | 3 all tables open | a customer can read the tables of all | - | - | **caught** | - |
 | 4 special wish ignored | everyone keeps files for 30 days | - | **caught** | - | - |
@@ -214,7 +214,7 @@ sequenceDiagram
 | 7 one bucket for all | all customers share a bucket | - | - | - | **caught** |
 | 8 files path missing | the policy names the bucket, not the files in it | - | - | **caught** | - |
 
-- Fault 1: with numbers in the names, `beta` gets the old place of `zeta`, and Terraform tries to delete a bucket with files. "Stuck": it repeated this until the time limit of the test.
+- Fault 1: with numbers in the names, `beta` gets the old place of `zeta`, and Terraform tries to delete a bucket with files. AWS and the simulator refuse that.
 - Fault 7 passes the mocked tests, because a mock invents a different ID for each bucket, also when the names are the same.
 
 ## Release
@@ -269,14 +269,14 @@ flowchart LR
 | 10 one container accepted | the rule for two containers is gone | - | **caught** | - | - |
 
 - The network and the certificate of the test are made by `tests/network`.
-- Automatic scaling is left out in the simulation, because the simulator does not know one of its calls. The mocked tests cover the rule for it.
+- The network of the test has a way to the internet, a certificate and two roles. Without them real AWS refuses the load balancer and the containers.
 - Trivy did not report fault 6 at high or critical: port 8080 is open to the world.
 
 ## About the results
 
-28 December 2026, Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/systems/`. "n/a": this check is not possible here.
+28 December 2026, run again on 30 December 2026 with the corrected simulator. Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/systems/`. "n/a": this check is not possible here.
 
 - [EXPECTED.md](EXPECTED.md) was written before the first run with faults. 224 of 228 predictions were right. Wrong: file intake 4 (the simulator sends nothing for deleted files), tenants 7 (the mock hides equal names), ordered payments 2 (the simulator does check it) and web platform 6 (Trivy is silent).
 - For each caught fault, the error message was read, to see that it was caught for the right reason.
-- **Not run on real AWS.** The simulator does not check permissions, speed or limits. A pass here is no proof for AWS.
+- **On 30 December 2026 all good systems and most faults also ran on real AWS.** The verdicts were the same as on the corrected simulator: [results](../fidelity/README.md).
 - The probes play the worker and the reader. The real code of a worker needs its own tests.

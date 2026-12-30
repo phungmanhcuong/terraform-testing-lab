@@ -25,7 +25,7 @@ Error: Error in function call
   53:     condition     = jsondecode(aws_sqs_queue.work.redrive_policy).maxReceiveCount == 3
     ├────────────────
     │ while calling jsondecode(str)
-    │ aws_sqs_queue.work.redrive_policy is "ubaizb2d"
+    │ aws_sqs_queue.work.redrive_policy is "ur7ug0pp"
 
 Call to function "jsondecode" failed: invalid character 'u' looking for
 beginning of value.

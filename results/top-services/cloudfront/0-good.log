@@ -30,6 +30,7 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... pass
 tests/simulated.tftest.hcl... tearing down

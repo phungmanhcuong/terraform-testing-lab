@@ -24,9 +24,7 @@ tests/mocked.tftest.hcl... pass
 
 Success! 4 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "role"... pass
   run "created"... pass
   run "orders_are_placed"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 2 passed, 0 failed.

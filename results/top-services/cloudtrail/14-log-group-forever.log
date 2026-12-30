@@ -40,9 +40,7 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "five_things_happen"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 2 passed, 0 failed.

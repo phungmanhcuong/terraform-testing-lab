@@ -31,13 +31,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "five_things_happen"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 69, in run "five_things_happen":
-  69:     condition     = output.found.aws_itself == "nothing"
+  on tests/simulated.tftest.hcl line 81, in run "five_things_happen":
+  81:     condition     = output.found.aws_itself == "nothing"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -48,3 +49,15 @@ Error: Test assertion failed
 
 Work of AWS itself must not wake anyone.
 tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/created.
+
+Error: deleting S3 Bucket (shop-trail-log): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty. You must delete all versions in the bucket.
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/created, and they need to be cleaned up manually:
+  - aws_s3_bucket.log
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed.

@@ -3,7 +3,7 @@ file-intake,0-good,pass,pass,pass,pass
 file-intake,1-every-folder-counts,pass,CAUGHT,pass,CAUGHT
 file-intake,2-ending-in-capitals,pass,pass,pass,CAUGHT
 file-intake,3-results-in-the-same-folder,pass,CAUGHT,CAUGHT,CAUGHT
-file-intake,4-deleting-is-work,pass,CAUGHT,pass,pass
+file-intake,4-deleting-is-work,pass,CAUGHT,pass,CAUGHT
 file-intake,5-second-rule-replaces-first,pass,pass,pass,CAUGHT
 file-intake,6-worker-cannot-write,pass,pass,CAUGHT,pass
 file-intake,7-column-has-other-name,pass,CAUGHT,pass,CAUGHT
@@ -46,7 +46,7 @@ release,6-alarm-comes-late,pass,CAUGHT,pass,pass
 release,7-try-out-too-large,pass,CAUGHT,pass,pass
 release,8-share-for-old-version,pass,CAUGHT,pass,CAUGHT
 tenants,0-good,pass,pass,pass,pass
-tenants,1-customers-are-numbered,pass,CAUGHT,CAUGHT,STUCK
+tenants,1-customers-are-numbered,pass,CAUGHT,CAUGHT,CAUGHT
 tenants,2-names-are-cut,pass,CAUGHT,pass,pass
 tenants,3-all-tables-open,pass,pass,CAUGHT,pass
 tenants,4-special-wish-ignored,pass,CAUGHT,pass,pass

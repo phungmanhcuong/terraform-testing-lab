@@ -31,6 +31,7 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "before"... pass
   run "data_is_encrypted"... pass
   run "changed"... pass
@@ -38,8 +39,8 @@ tests/simulated.tftest.hcl... in progress
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 65, in run "data_is_read_again":
-  65:     condition     = output.found.text == "secret"
+  on tests/simulated.tftest.hcl line 83, in run "data_is_read_again":
+  83:     condition     = output.found.text == "secret"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -52,37 +53,50 @@ The data from before the change must stay readable.
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 70, in run "data_is_read_again":
-  70:     condition     = output.found.file == "secret"
+  on tests/simulated.tftest.hcl line 88, in run "data_is_read_again":
+  88:     condition     = output.found.file == "secret"
     ├────────────────
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "key is Disabled"
+    │ - "KMS.DisabledException"
     │ + "secret"
 
 
 The file from before the change must stay readable.
   run "the_key_is_healthy"... fail
 
-Error: Test assertion failed
+Error: External Program Execution Failed
 
-  on tests/simulated.tftest.hcl line 94, in run "the_key_is_healthy":
-  94:     condition     = output.found.state == "Enabled, encrypts"
-    ├────────────────
-    │ Diff:
-    │ --- actual
-    │ +++ expected
-    │ - "Disabled, encrypts"
-    │ + "Enabled, encrypts"
+  with data.external.flow,
+  on tests/probe/main.tf line 12, in data "external" "flow":
+  12:   program = ["python", "${path.module}/flow.py", var.step]
 
+The data source received an unexpected error while attempting to execute the
+program.
 
-The key must be on, and made for encryption.
+Program:
+./work/sim/bin/python
+Error Message: Traceback (most recent call last):
+  File "./work/top-services/kms-10-key-is-off/tests/probe/flow.py", line 39, in <module>
+    s3.put_object(Bucket=q["bucket"], Key="new", Body=b"secret")
+  File "./work/sim/lib/python3.10/site-packages/botocore/client.py", line 659, in _api_call
+    return self._make_api_call(operation_name, kwargs)
+  File "./work/sim/lib/python3.10/site-packages/botocore/context.py", line 123, in wrapper
+    return func(*args, **kwargs)
+  File "./work/sim/lib/python3.10/site-packages/botocore/client.py", line 1147, in _make_api_call
+    raise error_class(parsed_response, operation_name)
+botocore.exceptions.ClientError: An error occurred (KMS.DisabledException)
+when calling the PutObject operation:
+arn:aws:kms:eu-west-1:111122223333:key/98a43e94-54ee-4c04-a695-3b5baa6ad523
+is disabled.
+
+State: exit status 1
 tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: SFMr4DtdlKF5zM5K5DoAHxGTcvufCsdL8uAPMhvV7mGDskpoQeVs, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing
@@ -90,4 +104,4 @@ tests/simulated.tftest.hcl/changed, and they need to be cleaned up manually:
   - aws_s3_bucket.this
 tests/simulated.tftest.hcl... fail
 
-Failure! 3 passed, 2 failed.
+Failure! 4 passed, 2 failed.

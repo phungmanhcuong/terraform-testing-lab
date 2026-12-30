@@ -47,7 +47,7 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "network_is_created"... fail
 
-Error: creating EC2 Subnet: operation error EC2: CreateSubnet, https response error StatusCode: 400, RequestID: QvG1gw7A718qtMcIXDtuRBaijqzm1VvvkhEwTDvW5jzO883aBFNY, api error InvalidSubnet.Conflict: The CIDR '10.0.32.0/20' conflicts with another subnet
+Error: creating EC2 Subnet: operation error EC2: CreateSubnet, https response error StatusCode: 400, RequestID: bdNJDzikKcrD10HuMKJXmVP4MkziZHbBpK2qzUolLFdobut7ohma, api error InvalidSubnet.Conflict: The CIDR '10.0.32.0/20' conflicts with another subnet
 
   with aws_subnet.private["a"],
   on main.tf line 51, in resource "aws_subnet" "private":

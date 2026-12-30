@@ -130,13 +130,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 42, in run "visitors_come":
-  42:     condition     = output.found.without_encryption == "redirect to https"
+  on tests/simulated.tftest.hcl line 54, in run "visitors_come":
+  54:     condition     = output.found.without_encryption == "redirect to https"
     ├────────────────
     │ Diff:
     │ --- actual

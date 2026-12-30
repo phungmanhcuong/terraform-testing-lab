@@ -26,8 +26,8 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "6w0ubom0"
-    │ + "6qxengxx"
+    │ - "mrpmpw5c"
+    │ + "un9p54vn"
 
 
 The table was deleted and made again: all orders are lost.
@@ -45,3 +45,27 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "version_1_exists"... pass
   run "data_is_written"... pass
+  run "version_2_is_applied"... fail
+
+Error: creating AWS DynamoDB Table (shop-orders): operation error DynamoDB: CreateTable, https response error StatusCode: 400, RequestID: , ResourceInUseException: Table already exists: shop-orders
+
+  with aws_dynamodb_table.orders,
+  on main.tf line 32, in resource "aws_dynamodb_table" "orders":
+  32: resource "aws_dynamodb_table" "orders" {
+
+  run "data_is_still_there"... skip
+  run "buckets_are_emptied_for_the_clean_up"... skip
+tests/simulated.tftest.hcl... tearing down
+Terraform encountered an error destroying resources created while executing
+tests/simulated.tftest.hcl/version_2_is_applied.
+
+Error: deleting S3 Bucket (shop-invoices): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Terraform left the following resources in state after executing
+tests/simulated.tftest.hcl/version_2_is_applied, and they need to be cleaned
+up manually:
+  - aws_s3_bucket.files["invoices"]
+tests/simulated.tftest.hcl... fail
+
+Failure! 2 passed, 1 failed, 2 skipped.

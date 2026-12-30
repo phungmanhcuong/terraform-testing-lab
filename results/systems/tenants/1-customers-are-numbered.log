@@ -59,3 +59,23 @@ Failure! 0 passed, 1 failed.
 tests/simulated.tftest.hcl... in progress
   run "two_customers"... pass
   run "both_write_something"... pass
+  run "beta_comes_in_between"... fail
+
+Error: deleting S3 Bucket (shop-1): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+
+
+Error: creating AWS DynamoDB Table (shop-1): operation error DynamoDB: CreateTable, https response error StatusCode: 400, RequestID: , ResourceInUseException: Table already exists: shop-1
+
+  with aws_dynamodb_table.this["beta"],
+  on main.tf line 39, in resource "aws_dynamodb_table" "this":
+  39: resource "aws_dynamodb_table" "this" {
+
+
+Error: creating S3 Bucket (shop-1): operation error S3: CreateBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.
+
+  with aws_s3_bucket.this["beta"],
+  on main.tf line 59, in resource "aws_s3_bucket" "this":
+  59: resource "aws_s3_bucket" "this" {
+
+  run "everyone_finds_only_the_own_data"... skip
+tests/simulated.tftest.hcl... tearing down

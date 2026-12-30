@@ -29,8 +29,8 @@ Error: Test assertion failed
     │     "copy": {
     │       "block_public_acls": true,
     │       "block_public_policy": true,
-    │       "bucket": "vmyy9rtk",
-    │       "id": "gsgj20cf",
+    │       "bucket": "0u1q8sgt",
+    │       "id": "hhs7d3jc",
     │       "ignore_public_acls": true,
     │       "region": "eu-central-1",
     │       "restrict_public_buckets": true,
@@ -39,8 +39,8 @@ Error: Test assertion failed
     │     "main": {
     │       "block_public_acls": true,
     │       "block_public_policy": true,
-    │       "bucket": "bqasi8lh",
-    │       "id": "ckpwi3kc",
+    │       "bucket": "8w6allhc",
+    │       "id": "pvd5cuac",
     │       "ignore_public_acls": true,
     │       "region": "eu-west-1",
     │       "restrict_public_buckets": true,
@@ -49,27 +49,27 @@ Error: Test assertion failed
     │   }
     │ aws_s3_bucket_versioning.this is {
     │     "copy": {
-    │       "bucket": "vmyy9rtk",
+    │       "bucket": "0u1q8sgt",
     │       "expected_bucket_owner": null,
-    │       "id": "1c5idh3t",
+    │       "id": "1dqycqor",
     │       "mfa": null,
-    │       "region": "3z2sjbnk",
+    │       "region": "qf8o0szu",
     │       "versioning_configuration": [
     │         {
-    │           "mfa_delete": "g4ue8hgv",
+    │           "mfa_delete": "2fsroxdj",
     │           "status": "Enabled"
     │         }
     │       ]
     │     },
     │     "main": {
-    │       "bucket": "bqasi8lh",
+    │       "bucket": "8w6allhc",
     │       "expected_bucket_owner": null,
-    │       "id": "2gft6j07",
+    │       "id": "h8iwlcz7",
     │       "mfa": null,
-    │       "region": "ewc4848x",
+    │       "region": "gsgauls8",
     │       "versioning_configuration": [
     │         {
-    │           "mfa_delete": "299c94lc",
+    │           "mfa_delete": "cejk6fxi",
     │           "status": "Enabled"
     │         }
     │       ]
@@ -94,5 +94,12 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
-  run "both_sides_are_created"... pass
+  run "both_sides_are_created"... fail
+
+Error: creating S3 Bucket (shop-files-copy) Versioning: operation error S3: PutBucketVersioning, https response error StatusCode: 301, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error PermanentRedirect: The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.
+
+  with aws_s3_bucket_versioning.this["copy"],
+  on main.tf line 49, in resource "aws_s3_bucket_versioning" "this":
+  49: resource "aws_s3_bucket_versioning" "this" {
+
 tests/simulated.tftest.hcl... tearing down

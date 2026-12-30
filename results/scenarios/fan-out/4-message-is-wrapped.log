@@ -90,7 +90,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "{  Message: order_paid,  MessageAttributes: {    type: {      Type: String,      Value: order_paid    }  },  MessageId: cc568583-2274-4326-839f-e613dd1a5e1c,  Signature: bJFWGKCoJYkDMhdzp31/rrlHMqHdQh"
+    │ - "      Type: String,,      Value: order_paid,    type: {,    },  Message: order_paid,,  MessageAttributes: {,  MessageId: a03b0aeb-36f4-4521-910a-ef2517413ce9,,  Signature: BNiAERi//KAMsP7RZIf9W0g+TKn/"
     │ + "order_paid"
 
 
@@ -104,7 +104,7 @@ Error: Test assertion failed
     │ Diff:
     │ --- actual
     │ +++ expected
-    │ - "{  Message: order_paid,  MessageAttributes: {    type: {      Type: String,      Value: order_paid    }  },  MessageId: cc568583-2274-4326-839f-e613dd1a5e1c,  Signature: S8ZhMJZpBJa8vn0cpduUohwLawJiEb"
+    │ - "      Type: String,,      Type: String,,      Value: order_paid,      Value: product_changed,    type: {,    type: {,    },    },  Message: order_paid,,  Message: product_changed,,  MessageAttributes:"
     │ + "order_paid,product_changed"
 
 

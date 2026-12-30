@@ -49,6 +49,3 @@ Error: Test assertion failed
 The upgrade lost data.
   run "buckets_are_emptied_for_the_clean_up"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 4 passed, 1 failed.

@@ -24,13 +24,14 @@ tests/mocked.tftest.hcl... pass
 
 Success! 4 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "role"... pass
   run "created"... pass
   run "orders_are_placed"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 49, in run "orders_are_placed":
-  49:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
+  on tests/simulated.tftest.hcl line 55, in run "orders_are_placed":
+  55:     condition     = output.found.no_stock == "FAILED refused, stock 7, money 70"
     ├────────────────
     │ Diff:
     │ --- actual
@@ -41,6 +42,3 @@ Error: Test assertion failed
 
 Without enough stock, nothing may change.
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 1 passed, 1 failed.

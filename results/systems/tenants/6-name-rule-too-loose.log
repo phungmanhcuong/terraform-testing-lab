@@ -41,20 +41,3 @@ tests/simulated.tftest.hcl... in progress
   run "beta_comes_in_between"... pass
   run "everyone_finds_only_the_own_data"... pass
 tests/simulated.tftest.hcl... tearing down
-Terraform encountered an error destroying resources created while executing
-tests/simulated.tftest.hcl/beta_comes_in_between.
-
-Error: deleting S3 Bucket (shop-zeta): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: OAYpgGVevR7dV8rO6UtdxstAQVDsZSFtuUaaEHzEkGJqim5S7k4y, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
-
-
-Error: deleting S3 Bucket (shop-acme): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: idLBycokuJDCc80uOZHdPo0Y8L7ALH7x4aflrhBdHJKtAEUrGP0b, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
-
-
-Terraform left the following resources in state after executing
-tests/simulated.tftest.hcl/beta_comes_in_between, and they need to be cleaned
-up manually:
-  - aws_s3_bucket.this["acme"]
-  - aws_s3_bucket.this["zeta"]
-tests/simulated.tftest.hcl... fail
-
-Failure! 4 passed, 0 failed.

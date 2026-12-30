@@ -47,24 +47,17 @@ tests/simulated.tftest.hcl... in progress
   run "role"... pass
   run "first_release"... pass
   run "first_release_seen_by_callers"... pass
-  run "try_out"... pass
-  run "try_out_seen_by_callers"... fail
+  run "try_out"... fail
 
-Error: Test assertion failed
+Error: updating Lambda Alias (arn:aws:lambda:eu-west-1:111122223333:function:shop-api:live): operation error Lambda: UpdateAlias, https response error StatusCode: 400, RequestID: , api error ValidationException: 1 validation error detected: Value '{2=10.0}' at 'routingConfig.additionalVersionWeights' failed to satisfy constraint: Map value must satisfy constraint: [Member must have value less than or equal to 1.0, Member must have value greater than or equal to 0.0, Member must not be null]
 
-  on tests/simulated.tftest.hcl line 78, in run "try_out_seen_by_callers":
-  78:     condition     = output.found.live == "90% one, 10% two"
-    ├────────────────
-    │ Diff:
-    │ --- actual
-    │ +++ expected
-    │ - "-900% one, 1000% two"
-    │ + "90% one, 10% two"
+  with aws_lambda_alias.live,
+  on main.tf line 78, in resource "aws_lambda_alias" "live":
+  78: resource "aws_lambda_alias" "live" {
 
-
-Only 10 percent may get release two.
-  run "all_get_it"... pass
-  run "all_get_it_seen_by_callers"... pass
-  run "back_again"... pass
-  run "back_again_seen_by_callers"... pass
+  run "try_out_seen_by_callers"... skip
+  run "all_get_it"... skip
+  run "all_get_it_seen_by_callers"... skip
+  run "back_again"... skip
+  run "back_again_seen_by_callers"... skip
 tests/simulated.tftest.hcl... tearing down

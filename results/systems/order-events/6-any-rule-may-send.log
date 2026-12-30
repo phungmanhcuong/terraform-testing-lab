@@ -24,22 +24,22 @@ Error: Test assertion failed
     ├────────────────
     │ aws_sqs_queue_policy.this is {
     │     "billing": {
-    │       "id": "ey7tawj4",
+    │       "id": "g3c9xi5y",
     │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
-    │       "queue_url": "o06dhj0i",
-    │       "region": "usxy0wdr"
+    │       "queue_url": "com6qp0v",
+    │       "region": "rdsqbreo"
     │     },
     │     "review": {
-    │       "id": "ytlym230",
+    │       "id": "5y0zz9z3",
     │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
-    │       "queue_url": "9yong15z",
-    │       "region": "3z3opw3e"
+    │       "queue_url": "2s2ds9m1",
+    │       "region": "87qjtau3"
     │     },
     │     "warehouse": {
-    │       "id": "gspc29y7",
+    │       "id": "3e386xpv",
     │       "policy": "{\"Statement\":[{\"Action\":\"sqs:SendMessage\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Resource\":\"arn:aws:sqs:eu-west-1:111122223333:invented\"}],\"Version\":\"2012-10-17\"}",
-    │       "queue_url": "yf8zpvyx",
-    │       "region": "bjqlah5q"
+    │       "queue_url": "r6hoh54m",
+    │       "region": "vcb3lj95"
     │     }
     │   }
 

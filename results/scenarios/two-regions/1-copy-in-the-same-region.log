@@ -45,8 +45,19 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
-  run "both_sides_are_created"... pass
-tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
+  run "both_sides_are_created"... fail
 
-Success! 1 passed, 0 failed.
+Error: creating S3 Bucket (shop-files-copy) Public Access Block: operation error S3: PutPublicAccessBlock, https response error StatusCode: 301, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error PermanentRedirect: The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.
+
+  with aws_s3_bucket_public_access_block.this["copy"],
+  on main.tf line 39, in resource "aws_s3_bucket_public_access_block" "this":
+  39: resource "aws_s3_bucket_public_access_block" "this" {
+
+
+Error: creating S3 Bucket (shop-files-copy) Versioning: operation error S3: PutBucketVersioning, https response error StatusCode: 301, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error PermanentRedirect: The bucket you are attempting to access must be addressed using the specified endpoint. Please send all future requests to this endpoint.
+
+  with aws_s3_bucket_versioning.this["copy"],
+  on main.tf line 49, in resource "aws_s3_bucket_versioning" "this":
+  49: resource "aws_s3_bucket_versioning" "this" {
+
+tests/simulated.tftest.hcl... tearing down

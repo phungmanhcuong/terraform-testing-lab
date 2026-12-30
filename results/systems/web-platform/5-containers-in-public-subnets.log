@@ -50,8 +50,8 @@ tests/simulated.tftest.hcl... in progress
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 63, in run "a_request_is_followed":
-  63:     condition     = output.found.direct == "closed"
+  on tests/simulated.tftest.hcl line 58, in run "a_request_is_followed":
+  58:     condition     = output.found.direct == "closed"
     ├────────────────
     │ Diff:
     │ --- actual

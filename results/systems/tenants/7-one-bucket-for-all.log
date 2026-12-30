@@ -30,9 +30,9 @@ Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
   run "two_customers"... fail
 
-Error: creating S3 Bucket (shop): operation error S3: CreateBucket, https response error StatusCode: 409, RequestID: brkbEJP6L8OSH4HgTppzGhla0Z3vVOF9goFIlVSeUxaK20udcqOR, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.
+Error: creating S3 Bucket (shop): operation error S3: CreateBucket, https response error StatusCode: 409, RequestID: XIT6WkIygTZjbX13flfVUsQK88xFCWMv3s6ipc2XzdYJacyGHMrJ, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, BucketAlreadyOwnedByYou: Your previous request to create the named bucket succeeded and you already own it.
 
-  with aws_s3_bucket.this["zeta"],
+  with aws_s3_bucket.this["acme"],
   on main.tf line 59, in resource "aws_s3_bucket" "this":
   59: resource "aws_s3_bucket" "this" {
 
@@ -40,6 +40,3 @@ Error: creating S3 Bucket (shop): operation error S3: CreateBucket, https respon
   run "beta_comes_in_between"... skip
   run "everyone_finds_only_the_own_data"... skip
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... fail
-
-Failure! 0 passed, 1 failed, 3 skipped.

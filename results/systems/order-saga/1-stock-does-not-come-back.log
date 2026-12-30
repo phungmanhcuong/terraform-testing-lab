@@ -38,23 +38,17 @@ tests/mocked.tftest.hcl... fail
 
 Failure! 3 passed, 1 failed.
 tests/simulated.tftest.hcl... in progress
-  run "created"... pass
-  run "orders_are_placed"... fail
+  run "role"... pass
+  run "created"... fail
 
-Error: Test assertion failed
+Error: invalid Step Functions State Machine definition: ERROR (MISSING_TRANSITION_TARGET): State "ReturnStock" is not reachable.
 
-  on tests/simulated.tftest.hcl line 54, in run "orders_are_placed":
-  54:     condition     = output.found.no_money == "FAILED refused, stock 7, money 70"
-    ├────────────────
-    │ Diff:
-    │ --- actual
-    │ +++ expected
-    │ - "FAILED refused, stock 5, money 70"
-    │ + "FAILED refused, stock 7, money 70"
+  with aws_sfn_state_machine.this,
+  on main.tf line 146, in resource "aws_sfn_state_machine" "this":
+ 146: resource "aws_sfn_state_machine" "this" {
 
-
-Without enough money, the stock must come back.
+  run "orders_are_placed"... skip
 tests/simulated.tftest.hcl... tearing down
 tests/simulated.tftest.hcl... fail
 
-Failure! 1 passed, 1 failed.
+Failure! 1 passed, 1 failed, 1 skipped.

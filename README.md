@@ -28,6 +28,7 @@ The numbers are the faults caught so far. Blue needs no AWS login and costs noth
 | [Seven complex scenarios](scenarios/README.md) | upgrades without data loss, fan-out, network, access, workflow, environments and two regions, with 45 faults, a simulated AWS and a double check on real AWS |
 | [Seven complete systems](systems/README.md) | something goes in at the start, the test looks at what comes out at the end: event bus, file intake, order saga, ordered payments, tenants, release and web platform, with 59 faults on a simulated AWS |
 | [EC2, KMS, CloudTrail and CloudFront](top-services/README.md) | servers that are replaced, a key that changes, events that raise an alert, requests to a website, with 60 faults on a simulated AWS, and questions to real AWS |
+| [Is the simulator like real AWS?](fidelity/README.md) | 159 recordings of real AWS, compared value by value: more than 99% the same, and 152 of 152 test verdicts |
 | [GitLab CI lab](gitlab-ci/README.md) | a pipeline with a limited runner and IAM roles made by hand |
 | [Expected results](EXPECTED.md) | what was predicted before the first AWS run |
 | `page/index.html` | the full guide for faults 1 to 7; clone the repository and open it in a browser |
@@ -71,6 +72,7 @@ flowchart LR
 | `./run-scenarios.sh` | seven complex scenarios and their 45 faults, with a simulated AWS | about 5 minutes | none, no login |
 | `./run-systems.sh` | seven complete systems and their 59 faults; `LANES=16` runs 16 at a time | about 9 minutes with `LANES=16` | none, no login |
 | `./run-top-services.sh` | EC2, KMS, CloudTrail and CloudFront; `LANES=16` runs 16 at a time | about 4 minutes with `LANES=16` | none, no login |
+| `./run-fidelity.sh` | compares the simulator with recorded answers of real AWS | about 1 minute | none, no login |
 | `./run-locks.sh` | which lock keeps the data when a table gets a new key or name, with a simulated AWS | about 1 minute | none, no login |
 | `./run-aws.sh good` | creates 2 tables, writes and reads one item, deletes them | about 1.5 minutes | under US$0.01 |
 | `./run-aws.sh all` | faults 1 to 7, deletion protection and the policy check | about 5 minutes | under US$0.01 |
@@ -150,6 +152,8 @@ flowchart LR
     root --> sce["<code>scenarios/</code><br/>seven scenarios, 45 faults"]
     root --> sys["<code>systems/</code><br/>seven systems, 59 faults"]
     root --> top["<code>top-services/</code><br/>four services, 60 faults"]
+    root --> fid["<code>fidelity/</code><br/>recordings of real AWS and the comparison"]
+    root --> sim["<code>simulator/</code><br/>moto, corrected to be like real AWS"]
     root --> ci["<code>gitlab-ci/</code><br/>the pipeline lab"]
     root --> results["<code>results/</code><br/>all logs and tables"]
     root --> page["<code>page/</code><br/>the guide"]

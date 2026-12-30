@@ -22,28 +22,28 @@ Error: Test assertion failed
     ├────────────────
     │ aws_s3_bucket.this is {
     │     "acme": {
-    │       "acceleration_status": "nhjy89hr",
-    │       "acl": "4fktjz85",
-    │       "arn": "r28vuz5k",
+    │       "acceleration_status": "mijsfmdn",
+    │       "acl": "1oukc9t0",
+    │       "arn": "eyhwm7du",
     │       "bucket": "shop-acme",
-    │       "bucket_domain_name": "gy41qtcy",
-    │       "bucket_namespace": "0vojcv72",
-    │       "bucket_prefix": "cxuyj4o3",
-    │       "bucket_region": "nfcz4gyw",
-    │       "bucket_regional_domain_name": "n5i7o0ot",
+    │       "bucket_domain_name": "1hmcpzk0",
+    │       "bucket_namespace": "a7phmv0y",
+    │       "bucket_prefix": "dgzu3iad",
+    │       "bucket_region": "e5z2f61s",
+    │       "bucket_regional_domain_name": "non8wspx",
     │       "cors_rule": [],
     │       "force_destroy": true,
     │       "grant": [],
-    │       "hosted_zone_id": "0x8rj1dc",
-    │       "id": "lip790om",
+    │       "hosted_zone_id": "2m7040d1",
+    │       "id": "z72mj5d2",
     │       "lifecycle_rule": [],
     │       "logging": [],
     │       "object_lock_configuration": [],
     │       "object_lock_enabled": false,
-    │       "policy": "kuhlsecm",
-    │       "region": "zddgm0j1",
+    │       "policy": "00u7i51g",
+    │       "region": "i8p7kuka",
     │       "replication_configuration": [],
-    │       "request_payer": "9mponv9q",
+    │       "request_payer": "3cq8g4va",
     │       "server_side_encryption_configuration": [],
     │       "tags": {
     │         "tenant": "acme"
@@ -52,32 +52,32 @@ Error: Test assertion failed
     │       "timeouts": null,
     │       "versioning": [],
     │       "website": [],
-    │       "website_domain": "nwye2kts",
-    │       "website_endpoint": "whyghrgb"
+    │       "website_domain": "6m5dm51h",
+    │       "website_endpoint": "ljggwa13"
     │     },
     │     "zeta": {
-    │       "acceleration_status": "98nl7dri",
-    │       "acl": "yjpde9qp",
-    │       "arn": "zhxlqc91",
+    │       "acceleration_status": "ox703bom",
+    │       "acl": "im350g3r",
+    │       "arn": "fe3m03t4",
     │       "bucket": "shop-zeta",
-    │       "bucket_domain_name": "bvc36f0s",
-    │       "bucket_namespace": "nm6sdml3",
-    │       "bucket_prefix": "uw2nrom2",
-    │       "bucket_region": "pehg6486",
-    │       "bucket_regional_domain_name": "5pza1yno",
+    │       "bucket_domain_name": "ry314ak6",
+    │       "bucket_namespace": "8bv0uxo7",
+    │       "bucket_prefix": "mf2mn05l",
+    │       "bucket_region": "ylyxz2ng",
+    │       "bucket_regional_domain_name": "rwqfg6hl",
     │       "cors_rule": [],
     │       "force_destroy": true,
     │       "grant": [],
-    │       "hosted_zone_id": "dft9hyjn",
-    │       "id": "w9cj5r0w",
+    │       "hosted_zone_id": "gs15w8ln",
+    │       "id": "yhtf9q85",
     │       "lifecycle_rule": [],
     │       "logging": [],
     │       "object_lock_configuration": [],
     │       "object_lock_enabled": false,
-    │       "policy": "fl92hsfo",
-    │       "region": "u1mud6c5",
+    │       "policy": "zkf9tcms",
+    │       "region": "mob0wufe",
     │       "replication_configuration": [],
-    │       "request_payer": "7uc854a0",
+    │       "request_payer": "lv8v0kbh",
     │       "server_side_encryption_configuration": [],
     │       "tags": {
     │         "tenant": "zeta"
@@ -86,8 +86,8 @@ Error: Test assertion failed
     │       "timeouts": null,
     │       "versioning": [],
     │       "website": [],
-    │       "website_domain": "3b9et74d",
-    │       "website_endpoint": "eequivv1"
+    │       "website_domain": "wqtlfsq3",
+    │       "website_endpoint": "mm6jez1t"
     │     }
     │   }
 
@@ -111,6 +111,3 @@ tests/simulated.tftest.hcl... in progress
   run "beta_comes_in_between"... pass
   run "everyone_finds_only_the_own_data"... pass
 tests/simulated.tftest.hcl... tearing down
-tests/simulated.tftest.hcl... pass
-
-Success! 4 passed, 0 failed.

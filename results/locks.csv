@@ -1,9 +1,9 @@
 lock,change,plan,apply,order
 none,key,accepted,done,LOST
-none,name,accepted,stuck,LOST
+none,name,accepted,refused,LOST
 protection,key,accepted,refused,kept
 protection,name,accepted,refused,kept
 prevent,key,refused,refused,kept
-prevent,name,accepted,stuck,LOST
+prevent,name,accepted,refused,LOST
 both,key,refused,refused,kept
 both,name,accepted,refused,kept

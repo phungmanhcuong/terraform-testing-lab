@@ -25,7 +25,7 @@ cloudtrail,14-log-group-forever,pass,CAUGHT,pass,pass
 cloudtrail,2-one-region-only,pass,CAUGHT,pass,CAUGHT
 cloudtrail,3-changed-files-not-noticed,CAUGHT,CAUGHT,pass,CAUGHT
 cloudtrail,4-reading-not-logged,pass,CAUGHT,pass,CAUGHT
-cloudtrail,5-slash-is-missing,pass,CAUGHT,pass,pass
+cloudtrail,5-slash-is-missing,pass,CAUGHT,pass,CAUGHT
 cloudtrail,6-any-trail-may-write,pass,CAUGHT,pass,pass
 cloudtrail,7-log-without-own-key,CAUGHT,CAUGHT,pass,pass
 cloudtrail,8-root-alert-misspelled,pass,pass,pass,CAUGHT
@@ -38,7 +38,7 @@ ec2,12-old-servers-stay,pass,CAUGHT,pass,pass
 ec2,13-extra-servers-are-stopped,pass,pass,pass,CAUGHT
 ec2,14-grows-too-late,pass,CAUGHT,pass,pass
 ec2,15-one-server-accepted,pass,CAUGHT,pass,pass
-ec2,16-size-for-other-processor,pass,pass,pass,pass
+ec2,16-size-for-other-processor,pass,pass,pass,CAUGHT
 ec2,2-disk-is-readable,pass,CAUGHT,pass,CAUGHT
 ec2,3-disk-has-wrong-name,pass,pass,pass,CAUGHT
 ec2,4-disk-stays-behind,pass,CAUGHT,pass,CAUGHT

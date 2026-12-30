@@ -115,7 +115,7 @@ Terraform will perform the following actions:
 
 Plan: 1 to add, 0 to change, 1 to destroy.
 aws_dynamodb_table.table: Destroying... [id=none-key]
-aws_dynamodb_table.table: Destruction complete after 0s
+aws_dynamodb_table.table: Destruction complete after 6s
 aws_dynamodb_table.table: Creating...
 aws_dynamodb_table.table: Creation complete after 6s [id=none-key]
 

@@ -2,25 +2,22 @@
 
 [Back to the start](../README.md)
 
-The three most used AWS services that this lab had not tested before, and CloudFront as an extra. 60 faults: 59 are found without an AWS login, and the last one by a free question to AWS.
+The three most used AWS services that this lab had not tested before, and CloudFront as an extra. All 60 faults are found without an AWS login.
 
 ```mermaid
 flowchart LR
     f["60 faults"] --> a["Static<br/><b>11</b>"]
     f --> b["Mocked<br/><b>42</b>"]
     f --> c["Offline plan<br/><b>1</b>"]
-    f --> d["Simulated AWS<br/><b>34</b>"]
-    a & b & c & d --> e["Together<br/><b>59 of 60</b>"]
-    f --> r["Real AWS, dry run<br/><b>the missing one</b>"]
+    f --> d["Simulated AWS<br/><b>36</b>"]
+    a & b & c & d --> e["Together<br/><b>60 of 60</b>"]
     classDef free fill:#cfe8fc,stroke:#0b5cad,color:#0b2540
-    classDef aws fill:#fde3cf,stroke:#b34700,color:#3d1a00
     class a,b,c,d,e free
-    class r aws
 ```
 
 | Service | What the test does | Found |
 |---|---|---|
-| [EC2](#ec2) | starts servers, stops one, grows, applies again | 15 of 16 |
+| [EC2](#ec2) | starts servers, stops one, grows, applies again | 16 of 16 |
 | [KMS](#kms) | encrypts data, changes the key, reads the data again | 15 of 15 |
 | [CloudTrail](#cloudtrail) | lets five things happen, and looks which alert is raised | 14 of 14 |
 | [CloudFront](#cloudfront) | sends seven requests through the settings | 15 of 15 |
@@ -63,6 +60,8 @@ flowchart LR
 
 The first "good" version had a real mistake, and no local check saw it. `aws accessanalyzer validate-policy` is free and creates nothing. Use it for every policy that you write.
 
+On 30 December 2026 the test ran on real AWS, and **the module had a second mistake: nobody could store a file in its bucket.** S3 asks for the key with the name of the bucket, but the policy wanted the name of the app. The simulator did not look at key policies then. Now the module has a statement for S3, and the simulator refuses such a request with the same words as AWS. More: [Is the simulator like real AWS?](../fidelity/README.md)
+
 ## EC2
 
 ```mermaid
@@ -94,12 +93,12 @@ flowchart LR
 | 13 extra servers are stopped | each apply sets the number back to the smallest one | - | - | - | **caught** | n/a |
 | 14 grows too late | new servers start at 95% load | - | **caught** | - | - | n/a |
 | 15 one server accepted | the rule for two servers is gone | - | **caught** | - | - | n/a |
-| 16 size for other processor | `t4g.micro` has an ARM processor, the image is for Intel | - | - | - | - | **caught** |
+| 16 size for other processor | `t4g.micro` has an ARM processor, the image is for Intel | - | - | - | **caught** | **caught** |
 
 - Fault 3 is easy to miss: the encrypted disk is there, but it is an **extra** one. The system disk has another name and stays unencrypted. The first good version had this mistake too; the simulator showed it.
 - Fault 13: Terraform and the automatic scaling both set the number of servers. Without `ignore_changes`, each apply stops the extra servers.
-- Fault 16: only AWS knows which processor an image needs. `aws ec2 run-instances --dry-run` says it without starting anything.
-- A new release is tested with mocks only, because the simulator cannot replace servers one after the other. It also starts all servers in one zone; so the test asks which zones the group uses.
+- Fault 16 was found only by AWS at first (`aws ec2 run-instances --dry-run` starts nothing). Now the simulator compares the size with the image too.
+- A new release is tested with mocks only. The simulator knows how to replace servers since 30 December 2026, but at once, not one after the other.
 
 ## KMS
 
@@ -140,7 +139,7 @@ sequenceDiagram
 - **Fault 9 is the worst one:** one option makes a new key and deletes the old one. The mocked test passes, and the old data cannot be read any more.
 - Fault 11: the simulated test passes, because the bucket exists already. When the line is deleted from the code, the provider keeps the old key and changes nothing. A new bucket would get the key of AWS.
 - Access Analyzer finds fault 14 (a right that never works) and fault 3 (open to everyone). It does not find faults 4 to 8: these policies are valid, only wrong.
-- The simulator does not check who may use a key. So the rights are tested with mocks, as text.
+- The simulator checks key policies since 30 December 2026, for the login of the test. What other people may do is tested with mocks, as text.
 
 ## CloudTrail
 
@@ -160,7 +159,7 @@ flowchart LR
 | 2 one region only | nobody sees what happens in the other regions | - | **caught** | - | **caught** | n/a |
 | 3 changed files not noticed | no check of the log files | **caught** | **caught** | - | **caught** | n/a |
 | 4 reading not logged | only changes are logged | - | **caught** | - | **caught** | n/a |
-| 5 slash is missing | the bucket without `/` at the end | - | **caught** | - | - | n/a |
+| 5 slash is missing | the bucket without `/` at the end | - | **caught** | - | **caught** | **caught** |
 | 6 any trail may write | trails of other accounts can write into the bucket | - | **caught** | - | - | n/a |
 | 7 log without own key | the log files use the key of AWS | **caught** | **caught** | - | - | n/a |
 | 8 root alert misspelled | the filter looks for `root`, the events say `Root` | - | - | - | **caught** | **caught** |
@@ -211,8 +210,8 @@ flowchart LR
 
 ## About the results
 
-28 December 2026, Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/top-services/` and `results/aws-cli/top-services.txt`. "n/a": not asked or not possible.
+28 December 2026, run again on 30 December 2026 with the corrected simulator. Terraform 1.17.3, AWS provider 6.75.0, moto 5.2.7. Logs: `results/top-services/` and `results/aws-cli/top-services.txt`. "n/a": not asked or not possible.
 
 - [EXPECTED.md](EXPECTED.md) was written before the first run, except for KMS fault 14. 231 of 236 predictions were right. Wrong: KMS 5 (static), KMS 11 (static), KMS 11 (simulated), CloudFront 12 (static), CloudTrail 2 (static).
 - After the first run, KMS fault 14 was added, so "name for another key" is now number 15. The EC2 test was corrected too: it took any image, and had caught fault 9 by accident.
-- **No server, key, trail or distribution was created on real AWS.** Servers cost money per hour, a key about US$1 per month.
+- "Real AWS, asked only" is from 28 December 2026, when nothing was created there, except for CloudTrail 5. On 30 December 2026 the good versions and most faults ran on real AWS, with real servers, keys, trails and distributions: [results](../fidelity/README.md).

@@ -28,7 +28,7 @@ Error: Test assertion failed
     │ --- actual
     │ +++ expected
     │ - ""
-    │ + "rqicdds7"
+    │ + "ml11pqe2"
 
 
 Any CloudFront customer could read the bucket.
@@ -44,13 +44,14 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "created"... pass
   run "visitors_come"... fail
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 67, in run "visitors_come":
-  67:     condition     = output.found.bucket_for_others == "closed"
+  on tests/simulated.tftest.hcl line 79, in run "visitors_come":
+  79:     condition     = output.found.bucket_for_others == "closed"
     ├────────────────
     │ Diff:
     │ --- actual

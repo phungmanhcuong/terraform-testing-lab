@@ -51,5 +51,19 @@ tests/simulated.tftest.hcl... in progress
   run "created"... pass
   run "files_are_uploaded_and_worked_on"... pass
   run "the_same_message_twice_is_harmless"... pass
-  run "a_deleted_file_is_no_work"... pass
+  run "a_deleted_file_is_no_work"... fail
+
+Error: Test assertion failed
+
+  on tests/simulated.tftest.hcl line 78, in run "a_deleted_file_is_no_work":
+  78:     condition     = output.found.messages == "0"
+    ├────────────────
+    │ Diff:
+    │ --- actual
+    │ +++ expected
+    │ - "1"
+    │ + "0"
+
+
+Deleting a file must not start the worker.
 tests/simulated.tftest.hcl... tearing down

@@ -156,6 +156,11 @@ Terraform will perform the following actions:
 Plan: 1 to add, 0 to change, 1 to destroy.
 aws_dynamodb_table.table: Destroying... [id=none-name]
 aws_dynamodb_table.orders: Creating...
-aws_dynamodb_table.orders: Creation complete after 6s [id=none-name]
-aws_dynamodb_table.table: Still destroying... [id=none-name, 00m10s elapsed]
-aws_dynamodb_table.table: Still destroying... [id=none-name, 00m20s elapsed]
+aws_dynamodb_table.table: Destruction complete after 6s
+
+Error: creating AWS DynamoDB Table (none-name): operation error DynamoDB: CreateTable, https response error StatusCode: 400, RequestID: , ResourceInUseException: Table already exists: none-name
+
+  with aws_dynamodb_table.orders,
+  on main.tf line 25, in resource "aws_dynamodb_table" "orders":
+  25: resource "aws_dynamodb_table" "orders" {
+

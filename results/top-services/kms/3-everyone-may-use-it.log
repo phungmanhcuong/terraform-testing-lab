@@ -23,7 +23,7 @@ Error: Test assertion failed
   on tests/mocked.tftest.hcl line 32, in run "everyone_has_only_the_own_rights":
   32:     condition     = alltrue([for s in jsondecode(aws_kms_key.this.policy).Statement : s.Principal != "*" && try(s.Principal.AWS, "") != "*"])
     ├────────────────
-    │ aws_kms_key.this.policy is "{\"Statement\":[{\"Action\":[\"kms:Describe*\",\"kms:Get*\",\"kms:List*\",\"kms:PutKeyPolicy\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"Account\"},{\"Action\":[\"kms:Create*\",\"kms:Describe*\",\"kms:Enable*\",\"kms:List*\",\"kms:Put*\",\"kms:Update*\",\"kms:Revoke*\",\"kms:Disable*\",\"kms:Get*\",\"kms:TagResource\",\"kms:UntagResource\",\"kms:ScheduleKeyDeletion\",\"kms:CancelKeyDeletion\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/key-admin\"},\"Resource\":\"*\",\"Sid\":\"Admins\"},{\"Action\":[\"kms:DescribeKey\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/shop\"]},\"Resource\":\"*\",\"Sid\":\"Look\"},{\"Action\":[\"kms:CreateGrant\"],\"Condition\":{\"Bool\":{\"kms:GrantIsForAWSResource\":\"true\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/shop\"]},\"Resource\":\"*\",\"Sid\":\"Services\"},{\"Action\":[\"kms:Encrypt\",\"kms:Decrypt\",\"kms:GenerateDataKey*\"],\"Condition\":{\"StringEquals\":{\"kms:EncryptionContext:app\":\"shop-data\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Resource\":\"*\",\"Sid\":\"Users\"}],\"Version\":\"2012-10-17\"}"
+    │ aws_kms_key.this.policy is "{\"Statement\":[{\"Action\":[\"kms:Describe*\",\"kms:Get*\",\"kms:List*\",\"kms:PutKeyPolicy\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:root\"},\"Resource\":\"*\",\"Sid\":\"Account\"},{\"Action\":[\"kms:Create*\",\"kms:Describe*\",\"kms:Enable*\",\"kms:List*\",\"kms:Put*\",\"kms:Update*\",\"kms:Revoke*\",\"kms:Disable*\",\"kms:Get*\",\"kms:Delete*\",\"kms:TagResource\",\"kms:UntagResource\",\"kms:ScheduleKeyDeletion\",\"kms:CancelKeyDeletion\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::111122223333:role/key-admin\"},\"Resource\":\"*\",\"Sid\":\"Admins\"},{\"Action\":[\"kms:Decrypt\",\"kms:GenerateDataKey*\"],\"Condition\":{\"StringLike\":{\"kms:ViaService\":\"s3.*.amazonaws.com\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/shop\"]},\"Resource\":\"*\",\"Sid\":\"Files\"},{\"Action\":[\"kms:DescribeKey\"],\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/shop\"]},\"Resource\":\"*\",\"Sid\":\"Look\"},{\"Action\":[\"kms:CreateGrant\"],\"Condition\":{\"Bool\":{\"kms:GrantIsForAWSResource\":\"true\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":[\"arn:aws:iam::111122223333:role/shop\"]},\"Resource\":\"*\",\"Sid\":\"Services\"},{\"Action\":[\"kms:Encrypt\",\"kms:Decrypt\",\"kms:GenerateDataKey*\"],\"Condition\":{\"StringEquals\":{\"kms:EncryptionContext:app\":\"shop-data\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Resource\":\"*\",\"Sid\":\"Users\"}],\"Version\":\"2012-10-17\"}"
 
 Nobody unknown may use the key.
   run "every_right_can_be_used"... pass
@@ -40,6 +40,7 @@ tests/offline.tftest.hcl... pass
 
 Success! 1 passed, 0 failed.
 tests/simulated.tftest.hcl... in progress
+  run "around"... pass
   run "before"... pass
   run "data_is_encrypted"... pass
   run "changed"... pass
@@ -49,7 +50,7 @@ tests/simulated.tftest.hcl... tearing down
 Terraform encountered an error destroying resources created while executing
 tests/simulated.tftest.hcl/changed.
 
-Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: xVAwFt2xWVLagPC7Ti1tbd8B9WhJMVK8DgMRRNdAIGZnRb5AUW6j, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
+Error: deleting S3 Bucket (shop-data): operation error S3: DeleteBucket, https response error StatusCode: 409, RequestID: request-id, HostID: 9Gjjt1m+cjU4OPvX9O9/8RuvnG41MRb/18Oux2o5H5MY7ISNTlXN+Dz9IG62/ILVxhAGI0qyPfg=, api error BucketNotEmpty: The bucket you tried to delete is not empty
 
 
 Terraform left the following resources in state after executing
@@ -57,4 +58,4 @@ tests/simulated.tftest.hcl/changed, and they need to be cleaned up manually:
   - aws_s3_bucket.this
 tests/simulated.tftest.hcl... fail
 
-Failure! 5 passed, 0 failed.
+Failure! 6 passed, 0 failed.

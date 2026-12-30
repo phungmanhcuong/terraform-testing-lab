@@ -79,8 +79,8 @@ tests/simulated.tftest.hcl... in progress
 
 Error: Test assertion failed
 
-  on tests/simulated.tftest.hcl line 53, in run "a_request_is_followed":
-  53:     condition     = output.found.http == "redirect to HTTPS"
+  on tests/simulated.tftest.hcl line 48, in run "a_request_is_followed":
+  48:     condition     = output.found.http == "redirect to HTTPS"
     ├────────────────
     │ Diff:
     │ --- actual
