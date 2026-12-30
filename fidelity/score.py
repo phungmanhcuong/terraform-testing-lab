@@ -2,7 +2,7 @@
 
     python score.py plain|like-aws <set of recordings, or folder> [flow ...] [--all] [--table file.csv]
 """
-import argparse, gzip, json, re, subprocess, sys, tempfile, time, urllib.request
+import argparse, gzip, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,7 +13,8 @@ import replay
 from replay import GOOD, Replay
 
 LAB = HERE.parent
-SERVER = {"plain": [LAB / "work/sim/bin/moto_server"], "like-aws": [LAB / "work/sim/bin/python", LAB / "simulator/server.py"]}
+BRANCH = Path(os.environ.get("SIMULATOR", LAB / "simulator"))  # another version of the corrections, for first-look numbers
+SERVER = {"plain": [LAB / "work/sim/bin/moto_server"], "like-aws": [LAB / "work/sim/bin/python", BRANCH / "server.py"]}
 
 
 def load(path):
@@ -23,7 +24,7 @@ def load(path):
 
 
 def start(kind):
-    import os, socket
+    import socket
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]

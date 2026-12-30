@@ -3,6 +3,7 @@ import functools, json, re
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 import botocore.parsers, botocore.session
+from botocore.awsrequest import HeadersDict  # finds ETag, etag and Etag
 
 SESSION = botocore.session.get_session()
 NAMES = {"monitoring": "cloudwatch", "elasticloadbalancing": "elbv2", "states": "stepfunctions"}  # name in the signature: name in boto3
@@ -66,7 +67,7 @@ def parse_answer(m, name, proto, status, headers, body):
     """The answer as the AWS SDK sees it. An error is {"Error": {"Code", "Message"}}."""
     shape = m.operation_model(name).output_shape
     try:
-        out = botocore.parsers.create_parser(proto).parse({"status_code": status, "headers": headers, "body": body}, shape)
+        out = botocore.parsers.create_parser(proto).parse({"status_code": status, "headers": HeadersDict(headers), "body": body}, shape)
     except Exception as e:  # an answer that the SDK cannot read is an answer too
         return {"Error": {"Code": "NOT READABLE", "Message": type(e).__name__}}
     out.pop("ResponseMetadata", None)

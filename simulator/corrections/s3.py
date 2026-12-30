@@ -1,5 +1,5 @@
 """S3: buckets are encrypted by default, answers carry checksums, and a queue must allow the bucket to send."""
-import base64, json, zlib
+import base64, secrets
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.etree import ElementTree
@@ -98,6 +98,9 @@ def encryption_and_checksum(call):
             call.answer["SSEKMSKeyId"] = arn_of(used)
         if bucket_key:
             call.answer["BucketKeyEnabled"] = True
+        if call.operation == "PutObject":  # with a KMS key it is not the checksum of the content any more
+            ETAG[b.name, key] = f'"{secrets.token_hex(16)}"'
+        call.answer["ETag"] = ETAG.get((b.name, key), call.answer.get("ETag"))
     asked = call.operation == "PutObject" or call.headers.get("x-amz-checksum-mode", "").upper() == "ENABLED"
     whole = "range" not in call.headers or call.status == 206 and len(stored.value) == len(call.answer.get("Body") or b"")
     for name in [k for k in call.answer if k.startswith("Checksum")]:
@@ -115,7 +118,7 @@ def encryption_and_checksum(call):
         call.answer["Expiration"] = when
 
 
-CHECKSUM = {}
+CHECKSUM, ETAG = {}, {}
 
 
 def arn_of(key):

@@ -166,7 +166,8 @@ class Layer:
             content = call.answer.pop("Body", None) if call.service == "s3" else None
             fresh, new, text = call.written(call.answer)
             if call.service == "s3" and call.operation in ("GetObject", "HeadObject"):
-                kept = {k: v for k, v in headers.items() if k.lower() in ("content-type", "x-amz-request-id") or k.lower().startswith("x-amz-meta-")}
+                have = {k.lower() for k in new}
+                kept = {k: v for k, v in headers.items() if (k.lower() in ("content-type", "x-amz-request-id") or k.lower().startswith("x-amz-meta-")) and k.lower() not in have}
                 new = {**new, **kept}
                 fresh, text = status, content if content is not None else b""
                 if call.method == "HEAD":

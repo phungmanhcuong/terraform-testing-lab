@@ -95,7 +95,7 @@ def tidy(value):
 class Replay:
     def __init__(self, address):
         self.address, self.ids, self.back = address, {}, {}
-        self.op, self.sure, self.rows, self.skipped = "", True, [], Counter()  # one row for each value: operation, path, real, simulated, how
+        self.op, self.secret, self.sure, self.rows, self.skipped = "", False, True, [], Counter()  # one row for each value: operation, path, real, simulated, how
         self.waiting = defaultdict(list)  # messages of the simulator that real AWS has not delivered yet
 
     # -- comparing
@@ -106,6 +106,8 @@ class Replay:
             return "equal" if real is sim else "missing in the simulator" if sim is None else "only in the simulator"
         if type(real) is type(sim) and real == sim:
             return "equal"
+        if field == "ETag" and self.op in ("s3:PutObject", "s3:GetObject", "s3:HeadObject") and not self.secret:
+            return "different"  # without a KMS key it is the checksum of the content
         if isinstance(real, str) and self.ids.get(real) == sim:
             return "same form"
         if isinstance(real, bool) or isinstance(sim, bool):
@@ -221,7 +223,7 @@ class Replay:
     def one(self, r):
         m, name = operation(r)
         op, status = f"{m.service_name}:{name}", r["status"]
-        self.op = op
+        self.op, self.secret = op, r["answer"].get("ServerSideEncryption") == "aws:kms"
         if name == "ReceiveMessage" and status == 200:
             return self.receive(op, r)
         real = tidy(unplain(r["answer"]))

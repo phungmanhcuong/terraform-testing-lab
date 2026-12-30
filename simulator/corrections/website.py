@@ -76,3 +76,8 @@ def distribution(call):
         if not v.get(k):
             v.pop(k, None)
     call.answer.update(no_empty(call.answer))
+
+
+@after("cloudfront", "CreateOriginAccessControl")
+def address(call):
+    call.answer["Location"] = "https://cloudfront.amazonaws.com/2020-05-31/origin-access-control/" + call.answer["OriginAccessControl"]["Id"]
